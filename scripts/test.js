@@ -621,6 +621,47 @@ function checkTreeLessons(name, run) {
   }
 }
 
+function checkStarterLessons(name, run) {
+  const file = basename(name);
+  const rand = sequence(7297);
+  if (file === 'complexity_1.cpp') {
+    for (const n of [0, 1, 2, 3, 4, 7, 8, 15, 16, 1023, 1024, 2000]) {
+      let bits = 0;
+      for (let p = 1; p <= n; p *= 2) ++bits;
+      assert.deepEqual(run(`${n}\n`).trim().split(/\s+/).map(Number), [2 * n, n * (n - 1) / 2, bits].map(x => x || 0));
+    }
+  }
+  if (['enumeration_1.cpp', 'recursion_1.cpp'].includes(file)) {
+    for (let trial = 0; trial < 28; ++trial) {
+      const n = trial === 0 ? 0 : rand(35) + 1;
+      const a = array(n, () => rand(11) - 5), x = rand(21) - 10;
+      if (file.startsWith('recursion')) {
+        assert.equal(Number(run(`${n}\n${a.join(' ')}\n`)), a.reduce((sum, v) => sum + v, 0));
+      } else {
+        const freq = new Map();
+        let ans = 0;
+        for (const v of a) {
+          ans += freq.get(x - v) ?? 0;
+          freq.set(v, (freq.get(v) ?? 0) + 1);
+        }
+        assert.equal(Number(run(`${n} ${x}\n${a.join(' ')}\n`)), ans);
+      }
+    }
+  }
+  if (file === 'gcd_1.cpp') {
+    for (let trial = 0; trial < 28; ++trial) {
+      const a = rand(201) - 100, b = rand(201) - 100;
+      let ans = 0;
+      for (let d = 1; d <= Math.max(Math.abs(a), Math.abs(b)); ++d) {
+        if (a % d === 0 && b % d === 0) ans = d;
+      }
+      assert.equal(Number(run(`${a} ${b}\n`)), ans);
+    }
+    assert.equal(run('0 0\n'), '0\n');
+    assert.equal(run('-1000000000000000000 0\n'), '1000000000000000000\n');
+  }
+}
+
 const built = new Map(pages.map(p => [p.file, read(`dist/${p.file}`)]));
 assert.match(built.get('index.html'), /class="home-hero"/);
 assert.doesNotMatch(built.get('index.html'), /class="demo"/);
@@ -695,6 +736,7 @@ for (const name of sources) {
   checkGraphLessons(name, run);
   checkBatchLessons(name, run);
   checkTreeLessons(name, run);
+  checkStarterLessons(name, run);
   if (name.endsWith('binary-search_1.cpp')) {
     const cases = [[[7], 7], [[7], 3], [[7], 10], [[2, 4], 4], [[2, 4], 2], [[-1, 0, 0, 0, 1], 0],
       [[-1000000000, 1000000000], 1000000000], [Array.from({ length: 100000 }, (_, i) => i), 99999]];
