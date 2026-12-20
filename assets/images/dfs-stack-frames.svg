@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 206" width="360" height="206" role="img" aria-labelledby="title desc">
+  <title id="title">显式栈保留每层下一条边</title>
+  <desc id="desc">入栈 4 后从栈底到栈顶为 (1,1)、(3,0)、(4,4)。退出 4 后剩 (1,1)、(3,0)，退出 3 后只剩 (1,1)，点 1 继续处理边 1。</desc>
+  <style>
+    .bg { fill: #f7fafc; }
+    .line { stroke: #91a2bc; stroke-width: 1; }
+    .frame { fill: #fff; stroke: #8194ae; stroke-width: 1.3; }
+    .active { fill: #d3f0e9; stroke: #087c78; stroke-width: 2; }
+    text { fill: #25334b; font: 14px system-ui, sans-serif; text-anchor: middle; }
+    .phase, .value { font-weight: 700; }
+    .value { font-size: 16px; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #101927; }
+      .line { stroke: #647993; }
+      .frame { fill: #1c293d; stroke: #8194ae; }
+      .active { fill: #133b40; stroke: #66dbca; }
+      text { fill: #e9f1fb; }
+    }
+  </style>
+  <rect class="bg" width="360" height="206" rx="12"/>
+  <path class="line" d="M120 32V172M240 32V172"/>
+  <text class="phase" x="60" y="25">① 进入 4</text>
+  <text class="phase" x="180" y="25">② 退出 4</text>
+  <text class="phase" x="300" y="25">③ 退出 3</text>
+  <rect class="active" x="25" y="52" width="70" height="31" rx="6"/>
+  <rect class="frame" x="25" y="91" width="70" height="31" rx="6"/>
+  <rect class="frame" x="25" y="130" width="70" height="31" rx="6"/>
+  <rect class="active" x="145" y="91" width="70" height="31" rx="6"/>
+  <rect class="frame" x="145" y="130" width="70" height="31" rx="6"/>
+  <rect class="active" x="265" y="130" width="70" height="31" rx="6"/>
+  <g class="value">
+    <text x="60" y="73">(4, 4)</text>
+    <text x="60" y="112">(3, 0)</text>
+    <text x="60" y="151">(1, 1)</text>
+    <text x="180" y="112">(3, 0)</text>
+    <text x="180" y="151">(1, 1)</text>
+    <text x="300" y="151">(1, 1)</text>
+  </g>
+  <text x="180" y="188">栈底在下；每格是（顶点，下一条边编号）</text>
+</svg>

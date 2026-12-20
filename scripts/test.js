@@ -6,6 +6,203 @@ import { groups, pages, difficulty } from './catalog.js';
 
 const read = file => readFileSync(file, 'utf8').replaceAll('\r\n', '\n');
 const sequence = seed => mod => (seed = seed * 48271 % 2147483647) % mod;
+const casesFor = (seed, count, make) => {
+  const rand = sequence(seed);
+  return Array.from({ length: count }, () => make(rand));
+};
+const edgesText = edges => edges.map(edge => `${edge.join(' ')}\n`).join('');
+const answerLines = rows => rows.map(row => `${row.join(' ')}\n`).join('');
+const directed = (n, m, rand) => Array.from({ length: m }, () => [rand(n) + 1, rand(n) + 1]);
+
+// 用小图递归作为显式栈的参照；按题目定义直接查询原始边，不复用链式存储。
+function dfsRef(n, s, neighbors) {
+  const enter = [], exit = [], fa = Array(n).fill(0), seen = new Set();
+  const visit = u => {
+    seen.add(u);
+    enter.push(u);
+    for (const v of neighbors(u)) {
+      if (seen.has(v)) continue;
+      fa[v - 1] = u;
+      visit(v);
+    }
+    exit.push(u);
+  };
+  visit(s);
+  return [enter, exit, fa];
+}
+
+// 全源逐中转点松弛，独立于 Dijkstra 的贪心选点与堆实现。
+function allDistances(n, edges) {
+  const d = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => i === j ? 0 : Infinity));
+  for (const [u, v, w] of edges) d[u - 1][v - 1] = Math.min(d[u - 1][v - 1], w);
+  for (let k = 0; k < n; ++k) {
+    for (let i = 0; i < n; ++i) {
+      for (let j = 0; j < n; ++j) d[i][j] = Math.min(d[i][j], d[i][k] + d[k][j]);
+    }
+  }
+  return d;
+}
+
+function checkGraphLessons(name, run) {
+  if (name === join('graph', 'graph_1.cpp')) {
+    const cases = [[1, 0, []], [1, 0, [[1, 1, 0]]], [2, 1, [[1, 2, 0], [1, 2, -3]]]];
+    cases.push(...casesFor(157, 50, rand => {
+      const n = rand(11) + 1;
+      return [n, rand(2), directed(n, rand(26), rand).map(e => [...e, rand(21) - 10])];
+    }));
+    for (const [n, d, edges] of cases) {
+      const rows = Array.from({ length: n }, (_, i) => {
+        const u = i + 1, a = [];
+        for (const [x, y, w] of [...edges].reverse()) {
+          if (x === u) a.push(y, w);
+          if (d === 0 && y === u) a.push(x, w);
+        }
+        return [a.length / 2, ...a];
+      });
+      assert.equal(run(`${n} ${edges.length} ${d}\n${edgesText(edges)}`), answerLines(rows));
+    }
+    const lines = run(`200000 300000 0\n${'1 1 0\n'.repeat(299999)}200000 200000 -1000000000\n`).trimEnd().split('\n');
+    assert.equal(lines.length, 200000);
+    assert.equal(lines[0], `599998${' 1 0'.repeat(599998)}`);
+    assert.equal(lines.at(-1), '2 200000 -1000000000 200000 -1000000000');
+    console.log(`图的存储：${cases.length} 组按原始边表核对及最大边数通过`);
+  }
+  if (name === join('graph', 'graph_2.cpp') || name === join('dfs', 'dfs_1.cpp') || name === join('dfs', 'dfs_2.cpp')) {
+    const cases = [[1, 1, [[1, 1]]], [6, 1, [[1, 3], [3, 5], [1, 2], [2, 5], [2, 5], [5, 1]]]];
+    cases.push(...casesFor(163, 60, rand => {
+      const n = rand(16) + 1;
+      return [n, rand(n) + 1, directed(n, rand(40) + 1, rand)];
+    }));
+    for (const [n, s, edges] of cases) {
+      let expected, data;
+      if (name === join('dfs', 'dfs_1.cpp')) {
+        const neighbors = u => edges.filter(e => e[0] === u).reverse().map(e => e[1]);
+        expected = answerLines(dfsRef(n, s, neighbors));
+        data = `${n} ${edges.length} ${s}`;
+      } else if (name === join('dfs', 'dfs_2.cpp')) {
+        const d = allDistances(n, edges.map(e => [...e, 1]));
+        const largest = d.map(row => row.reduce((best, x, i) => Number.isFinite(x) ? i + 1 : best, 0));
+        expected = answerLines([largest]);
+        data = `${n} ${edges.length}`;
+      } else {
+        const neighbors = u => edges.filter(e => e[0] === u).map(e => e[1]).sort((a, b) => a - b);
+        const [enter] = dfsRef(n, 1, neighbors);
+        const seen = new Set([1]), bfs = [1];
+        for (let layer = [1]; layer.length;) {
+          const next = [];
+          for (const u of layer) {
+            for (const v of neighbors(u)) {
+              if (seen.has(v)) continue;
+              seen.add(v);
+              next.push(v);
+            }
+          }
+          bfs.push(...next);
+          layer = next;
+        }
+        expected = answerLines([enter, bfs]);
+        data = `${n} ${edges.length}`;
+      }
+      assert.equal(run(`${data}\n${edgesText(edges)}`), expected);
+    }
+    const isDfs1 = name === join('dfs', 'dfs_1.cpp');
+    const n = isDfs1 ? 200000 : 100000;
+    const order = Array.from({ length: n }, (_, i) => i + 1);
+    const chain = order.slice(1).map(v => [v - 1, v]);
+    if (isDfs1) {
+      assert.equal(run('3 0 2\n'), '2\n2\n0 0 0\n');
+      assert.equal(run(`${n} ${n - 1} 1\n${edgesText(chain)}`),
+        answerLines([order, [...order].reverse(), order.map(v => v - 1)]));
+    } else if (name === join('dfs', 'dfs_2.cpp')) {
+      assert.equal(run(`${n} ${n - 1}\n${edgesText(chain)}`), answerLines([Array(n).fill(n)]));
+    } else {
+      assert.equal(run(`${n} 1000000\n${edgesText(chain)}${'1 1\n'.repeat(1000001 - n)}`), answerLines([order, order]));
+    }
+    console.log(`${name}：${cases.length} 组朴素对照及最大点数长链通过`);
+  }
+  if (name === join('topological-sort', 'topological-sort_1.cpp')) {
+    const cases = [[1, []], [1, [[1, 1]]], [3, [[1, 2], [2, 1]]], [4, [[1, 2], [1, 2], [3, 4]]]];
+    cases.push(...casesFor(167, 53, rand => {
+      const n = rand(7) + 1;
+      const edges = directed(n, rand(17), rand);
+      return [n, rand(2) ? edges : edges.filter(([u, v]) => u > v)];
+    }));
+    for (const [n, edges] of cases) {
+      const valid = order => {
+        if (order.length !== n || new Set(order).size !== n || order.some(u => u < 1 || u > n)) return false;
+        return edges.every(([u, v]) => order.indexOf(u) < order.indexOf(v));
+      };
+      // 穷举排列，判断可行性，不要求程序与参考返回同一个合法拓扑序。
+      const any = order => order.length === n ? valid(order) : Array.from({ length: n }, (_, i) => i + 1)
+        .some(u => !order.includes(u) && any([...order, u]));
+      const got = run(`${n} ${edges.length}\n${edgesText(edges)}`);
+      if (any([])) {
+        assert.match(got, /^\d+( \d+)*\n$/);
+        assert.ok(valid(got.trimEnd().split(' ').map(Number)), got);
+      } else {
+        assert.equal(got, '-1\n');
+      }
+    }
+    const n = 200000, order = Array.from({ length: n }, (_, i) => i + 1);
+    const chain = edgesText(order.slice(1).map(u => [u - 1, u]));
+    assert.equal(run(`${n} 300000\n${chain}${'1 2\n'.repeat(100001)}`), answerLines([order]));
+    console.log(`拓扑排序：${cases.length} 组排列穷举及重复边和最大图通过`);
+  }
+  if (name === join('topological-sort', 'topological-sort_2.cpp')) {
+    const cases = [[3, [[1, 9], [2, 1], [3, 2, 2]]]];
+    cases.push(...casesFor(173, 60, rand => {
+      const n = rand(13) + 3;
+      return [n, Array.from({ length: n }, (_, i) => [i + 1, rand(8) + 1,
+        ...Array.from({ length: i }, (_, j) => j + 1).filter(() => rand(4) === 0)])];
+    }));
+    for (const [n, jobs] of cases) {
+      // 逐时刻模拟开工与结束，不按输入顺序计算最早结束时间。
+      const rem = Array(n + 1).fill(0), started = new Set(), done = new Set();
+      let time = 0;
+      while (done.size < n) {
+        for (const [u, len, ...deps] of jobs) {
+          if (!started.has(u) && deps.every(v => done.has(v))) {
+            started.add(u);
+            rem[u] = len;
+          }
+        }
+        for (let u = 1; u <= n; ++u) if (rem[u] > 0 && --rem[u] === 0) done.add(u);
+        ++time;
+      }
+      assert.equal(run(`${n}\n${edgesText(jobs.map(job => [...job, 0]))}`), `${time}\n`);
+    }
+    const chain = Array.from({ length: 10000 }, (_, i) => `${i + 1} 100 ${i ? `${i} ` : ''}0\n`).join('');
+    assert.equal(run(`10000\n${chain}`), '1000000\n');
+    console.log(`并行杂务：${cases.length} 组逐时刻调度及最长依赖链通过`);
+  }
+  if (name === join('dijkstra', 'dijkstra_1.cpp') || name === join('dijkstra', 'dijkstra_2.cpp')) {
+    const round = name.endsWith('_2.cpp');
+    const cases = [[1, 1, [[1, 1, 1]]], [3, 1, [[1, 2, 8], [1, 2, 1], [2, 3, 5], [3, 1, 2]]]];
+    if (!round) cases.push([4, 1, [[1, 2, 4], [1, 3, 0], [3, 2, 0]]], [2, 2, []]);
+    cases.push(...casesFor(round ? 181 : 179, 60, rand => {
+      const n = rand(12) + 1;
+      const edges = directed(n, rand(32), rand).map(e => [...e, rand(30) + Number(round)]);
+      if (round) for (let u = 1; u <= n; ++u) edges.push([u, u % n + 1, rand(30) + 1]);
+      return [n, round ? 1 : rand(n) + 1, edges];
+    }));
+    for (const [n, s, edges] of cases) {
+      const d = allDistances(n, edges);
+      let expected = answerLines([d[s - 1].map(x => Number.isFinite(x) ? x : -1)]);
+      if (round) expected = `${d[0].reduce((sum, x, i) => sum + x + d[i][0], 0)}\n`;
+      assert.equal(run(`${n} ${edges.length}${round ? '' : ` ${s}`}\n${edgesText(edges)}`), expected);
+    }
+    if (round) {
+      const ring = Array.from({ length: 1000 }, (_, i) => `${i + 1} ${((i + 1) % 1000) + 1} 10000\n`).join('');
+      assert.equal(run(`1000 100000\n${ring}${'1 1 10000\n'.repeat(99000)}`), '9990000000\n');
+    } else {
+      const n = 200000;
+      const chain = Array.from({ length: n - 1 }, (_, i) => `${i + 1} ${i + 2} 1000000000\n`).join('');
+      assert.equal(run(`${n} 300000 1\n${chain}${'1 1 0\n'.repeat(100001)}`),
+        answerLines([Array.from({ length: n }, (_, i) => i * 1000000000)]));
+    }
+    console.log(`${name}：${cases.length} 组全源最短路对照及大距离通过`);
+  }
+}
 const built = new Map(pages.map(p => [p.file, read(`dist/${p.file}`)]));
 assert.match(built.get('index.html'), /class="home-hero"/);
 assert.doesNotMatch(built.get('index.html'), /class="demo"/);
@@ -18,6 +215,9 @@ assert.deepEqual(readdirSync('dist').filter(f => f.endsWith('.html')).sort(), [.
 const search = read('dist/assets/search.js');
 assert.doesNotMatch([...built.values(), search].join('\n'), /编写规范|代码风格规范|(?:writing|style)\.html/);
 const index = JSON.parse(search.slice('window.searchIndex='.length, -1));
+for (const [i, [section]] of groups.entries()) {
+  assert.ok(built.get('roadmap.html').includes(`<h2 id="sec-${i + 1}">${section}</h2>`));
+}
 for (const { id, file, section, level, title } of pages) {
   if (['home', 'roadmap'].includes(id)) continue;
   const { label } = difficulty(level);
@@ -30,7 +230,11 @@ for (const { id, file, section, level, title } of pages) {
 }
 const sectionTerms = {
   'bfs.html': ['邻接表', '连通分量', '网格', '最短路计数'],
-  'knapsack.html': ['0-1 背包', '完全背包', '多重背包', '分组背包']
+  'knapsack.html': ['0-1 背包', '完全背包', '多重背包', '分组背包'],
+  'graph.html': ['邻接矩阵', '邻接表'],
+  'dfs.html': ['显式栈', '连通分量'],
+  'topological-sort.html': ['入度', '判环', '唯一性'],
+  'dijkstra.html': ['松弛', '小根堆']
 };
 for (const [file, terms] of Object.entries(sectionTerms)) {
   for (const term of terms) {
@@ -68,6 +272,7 @@ for (const name of sources) {
     assert.equal(run(read(`${sample}.in`)), read(`${sample}.ans`));
     console.log(`${name} ${std} 编译与样例通过`);
   }
+  checkGraphLessons(name, run);
   if (name.endsWith('binary-search_1.cpp')) {
     const cases = [[[7], 7], [[7], 3], [[7], 10], [[2, 4], 4], [[2, 4], 2], [[-1, 0, 0, 0, 1], 0],
       [[-1000000000, 1000000000], 1000000000], [Array.from({ length: 100000 }, (_, i) => i), 99999]];

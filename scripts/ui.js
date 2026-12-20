@@ -4,10 +4,10 @@ import { pathToFileURL } from 'node:url';
 import { groups, pages, difficulty } from './catalog.js';
 
 const channel = process.env.BROWSER_CHANNEL || (process.platform === 'win32' ? 'msedge' : 'chromium');
-const browser = await chromium.launch({ channel });
+const browser = await chromium.launch(channel === 'headless-shell' ? {} : { channel });
 try {
   const page = await browser.newPage();
-  page.setDefaultTimeout(5000);
+  page.setDefaultTimeout(Number(process.env.UI_TIMEOUT_MS || 5000));
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('requestfailed', req => errors.push(req.url()));
@@ -43,6 +43,36 @@ try {
       await $('#theme').click();
     }
   }
+  await size(360);
+  await page.goto(pathToFileURL('dist/topological-sort.html').href);
+  const pick = u => $(`.topo-demo [data-pick="${u}"]`);
+  const topo = selector => $(`.topo-demo ${selector}`);
+  assert.ok(await pick(1).isEnabled());
+  assert.ok(await pick(4).isDisabled());
+  await pick(6).press('Enter');
+  await pick(1).click();
+  await pick(2).click();
+  assert.equal(await pick(4).innerText(), '4 · 入度 1');
+  assert.ok(await pick(4).isDisabled());
+  await topo('[data-back]').click();
+  assert.equal(await pick(4).innerText(), '4 · 入度 2');
+  for (const u of [3, 2, 4, 5]) await pick(u).click();
+  assert.equal(await topo('[data-order]').innerText(), '6 → 1 → 3 → 2 → 4 → 5');
+  assert.match(await topo('[data-message]').innerText(), /合法拓扑序/);
+  await topo('[data-reset]').click();
+  assert.equal(await topo('[data-order]').innerText(), '空');
+  await topo('[data-cycle]').check();
+  assert.ok(await pick(1).isDisabled());
+  await pick(6).click();
+  assert.match(await topo('[data-message]').innerText(), /图中有环/);
+  const lightTopo = await $('.topo-demo').screenshot();
+  await $('#theme').click();
+  assert.ok(!lightTopo.equals(await $('.topo-demo').screenshot({ path: '.test/topological-sort-mobile.png' })));
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 360);
+  await $('#theme').click();
+  await topo('[data-cycle]').uncheck();
+  assert.ok(await pick(1).isEnabled());
+  await size(1501);
   await page.goto(pathToFileURL('dist/index.html').href);
   assert.equal(await $('.home-hero').count(), 1);
   assert.equal(await $('.demo').count(), 0);

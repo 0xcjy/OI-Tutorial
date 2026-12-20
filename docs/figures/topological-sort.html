@@ -1,0 +1,35 @@
+<figure class="topo-demo" aria-labelledby="topo-title">
+  <link rel="stylesheet" href="assets/topological-sort.css">
+  <figcaption id="topo-title"><strong>动手排课：选择零入度顶点</strong></figcaption>
+  <div class="topo-controls" hidden>
+    <label><input type="checkbox" data-cycle> 添加边 4→1</label>
+    <button type="button" data-back disabled>上一步</button>
+    <button type="button" data-reset disabled>重置</button>
+  </div>
+  <svg class="topo-graph" viewBox="0 0 350 211" role="img" aria-labelledby="topo-graph-title topo-graph-desc">
+    <title id="topo-graph-title">从先修课指向后修课</title>
+    <desc id="topo-graph-desc">课程 1 指向 2 和 3，2 和 3 指向 4，3 还指向 5，6 没有邻接边。虚线箭头为可选的 4 到 1。</desc>
+    <defs>
+      <marker id="topo-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+        <path d="M0 0L8 4 0 8z" fill="context-stroke"/>
+      </marker>
+    </defs>
+    <g class="topo-edges" marker-end="url(#topo-arrow)">
+      <path data-from="1" d="M61 79L142 52"/><path data-from="1" d="M61 93L142 120"/>
+      <path data-from="2" d="M179 46H279"/><path data-from="3" d="M177 115L282 56"/>
+      <path data-from="3" d="M179 126H279"/>
+      <path data-cycle-edge data-from="4" d="M295 26Q293 5 266 5H70Q42 5 42 66" stroke-dasharray="5 3" visibility="hidden"/>
+    </g>
+    <g class="topo-node" data-node="1" data-state="ready" transform="translate(42 86)"><circle r="18"/><text y="5">1</text></g>
+    <g class="topo-node" data-node="2" transform="translate(160 46)"><circle r="18"/><text y="5">2</text></g>
+    <g class="topo-node" data-node="3" transform="translate(160 126)"><circle r="18"/><text y="5">3</text></g>
+    <g class="topo-node" data-node="4" transform="translate(298 46)"><circle r="18"/><text y="5">4</text></g>
+    <g class="topo-node" data-node="5" transform="translate(298 126)"><circle r="18"/><text y="5">5</text></g>
+    <g class="topo-node" data-node="6" data-state="ready" transform="translate(42 179)"><circle r="18"/><text y="5">6</text></g>
+    <text class="topo-key" x="195" y="184">粗框：当前可选</text>
+  </svg>
+  <div class="topo-choices" aria-label="按顶点选择并查看当前入度" hidden></div>
+  <p class="topo-order">当前顺序：<strong data-order>空</strong></p>
+  <p class="topo-message" data-message role="status" aria-atomic="true">开始时，课程 1、6 的入度为 0。未启用脚本时，请按正文的表格手算。</p>
+  <script defer src="assets/topological-sort.js"></script>
+</figure>

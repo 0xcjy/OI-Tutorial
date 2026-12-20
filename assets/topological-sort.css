@@ -1,0 +1,19 @@
+.topo-demo { margin: 22px 0; padding: 12px; border: 1px solid var(--edge); border-radius: 12px; background: var(--panel); }
+.topo-demo [hidden] { display: none; }
+.topo-demo figcaption { margin: 0 0 10px; }
+.topo-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.topo-controls label { margin-right: auto; }
+.topo-controls input { accent-color: var(--green); }
+.topo-demo button { color: var(--ink); border: 1px solid var(--edge); border-radius: 7px; min-height: 40px; background: var(--bg); padding: 4px 8px; }
+.topo-demo button:disabled { cursor: default; color: var(--muted); }
+.topo-graph { display: block; width: min(100%, 380px); margin: 12px auto; background: var(--bg); border-radius: 8px; }
+.topo-edges path { fill: none; stroke: var(--muted); stroke-width: 2; }
+.topo-edges path[data-removed] { opacity: .3; stroke-dasharray: 3 3; }
+.topo-node circle { fill: var(--bg); stroke: var(--muted); stroke-width: 2; }
+.topo-node[data-state=ready] circle { fill: var(--mint); stroke: var(--green); stroke-width: 4; }
+.topo-node[data-state=done] circle { fill: var(--panel); stroke-dasharray: 3 3; }
+.topo-graph text { fill: var(--title); text-anchor: middle; font-size: 16px; }
+.topo-graph .topo-key { font-size: 14px; }
+.topo-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.topo-choices button:not(:disabled) { border-color: var(--green); background: var(--mint); }
+.topo-demo .topo-order,.topo-demo .topo-message { margin: 10px 0 0; font-size: 14px; }

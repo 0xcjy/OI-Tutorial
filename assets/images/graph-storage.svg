@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 238" role="img" aria-labelledby="title desc">
+  <title id="title">有向带权图示例</title>
+  <desc id="desc">边上的小数字是边权。点 2 到点 4 权 3，反方向权 0；点 6 没有任何邻接边。</desc>
+  <style>
+    svg { --bg:#f4f7ff; --fg:#202840; --edge:#586d92; --node:#fff; --hot:#ccddff; font:16px system-ui,sans-serif; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#151b2c; --fg:#eaf0ff; --edge:#a4b8db; --node:#263551; --hot:#254779; }
+    }
+    .bg { fill:var(--bg); }
+    .edge { stroke:var(--edge); fill:none; stroke-width:2; }
+    .node { fill:var(--node); stroke:var(--edge); stroke-width:2; }
+    .start { fill:var(--hot); }
+    .tip { fill:var(--edge); }
+    text { text-anchor:middle; fill:var(--fg); }
+    .weight { font-size:15px; paint-order:stroke; stroke:var(--bg); stroke-width:4; }
+    .label { font-size:14px; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="tip" d="M0 0L8 4 0 8z"/>
+    </marker>
+  </defs>
+  <rect class="bg" width="360" height="238" rx="12"/>
+  <g class="edge" marker-end="url(#arrow)">
+    <path d="M59 106L144 58"/>
+    <path d="M59 123L144 160"/>
+    <path d="M178 44H281"/>
+    <path d="M281 55H178"/>
+    <path d="M172 156L285 62"/>
+    <path d="M178 167H281"/>
+  </g>
+  <g class="weight">
+    <text x="103" y="78">4</text><text x="103" y="154">1</text>
+    <text x="230" y="37">3</text><text x="232" y="74">0</text>
+    <text x="223" y="122">2</text><text x="231" y="160">6</text>
+  </g>
+  <circle class="node start" cx="43" cy="115" r="18"/>
+  <circle class="node" cx="160" cy="50" r="18"/>
+  <circle class="node" cx="160" cy="167" r="18"/>
+  <circle class="node" cx="299" cy="50" r="18"/>
+  <circle class="node" cx="299" cy="167" r="18"/>
+  <circle class="node" cx="43" cy="204" r="18"/>
+  <g>
+    <text x="43" y="121">1</text><text x="160" y="56">2</text>
+    <text x="160" y="173">3</text><text x="299" y="56">4</text>
+    <text x="299" y="173">5</text><text x="43" y="210">6</text>
+  </g>
+  <text class="label" x="105" y="210">孤立点</text>
+</svg>

@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 238" width="360" height="238" role="img" aria-labelledby="title desc">
+  <title id="title">有向图中的 DFS 发现边</title>
+  <desc id="desc">从 1 沿记录 2、3 发现 3、4，再回到 1，沿记录 1 发现 2，沿记录 6 发现 5。记录 4 的终点 1 和记录 5 的终点 4 已访问。6 是孤立点。</desc>
+  <style>
+    .bg { fill: #f7fafc; }
+    .tree { fill: none; stroke: #087c78; stroke-width: 2.4; marker-end: url(#tree); }
+    .other { fill: none; stroke: #5a6780; stroke-width: 2; stroke-dasharray: 4 4; marker-end: url(#other); }
+    .tree-tip { fill: #087c78; }
+    .other-tip { fill: #5a6780; }
+    .node { fill: #fff; stroke: #25334b; stroke-width: 1.7; }
+    .start { fill: #d3f0e9; stroke: #087c78; stroke-width: 2.4; }
+    text { fill: #25334b; font: 14px system-ui, sans-serif; text-anchor: middle; }
+    .id { font-size: 17px; font-weight: 700; }
+    .key { text-anchor: start; }
+    .label { font-weight: 600; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #101927; }
+      .tree, .start { stroke: #66dbca; }
+      .other { stroke: #a4afc4; }
+      .tree-tip { fill: #66dbca; }
+      .other-tip { fill: #a4afc4; }
+      .node { fill: #1c293d; stroke: #9eacc2; }
+      .start { fill: #133b40; }
+      text { fill: #e9f1fb; }
+    }
+  </style>
+  <defs>
+    <marker id="tree" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="tree-tip" d="M0 0L10 5 0 10Z"/>
+    </marker>
+    <marker id="other" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="other-tip" d="M0 0L10 5 0 10Z"/>
+    </marker>
+  </defs>
+  <rect class="bg" width="360" height="238" rx="12"/>
+  <path class="tree" d="M70 122L140 165"/>
+  <path class="tree" d="M70 102L147 55"/>
+  <path class="tree" d="M182 51L267 82"/>
+  <path class="other" d="M278 71C242 -8 65 1 53 91"/>
+  <path class="other" d="M173 164L269 100"/>
+  <path class="tree" d="M176 175H257"/>
+  <g class="label">
+    <text x="98" y="154">#1</text>
+    <text x="101" y="76">#2</text>
+    <text x="224" y="53">#3</text>
+    <text x="86" y="29">#4</text>
+    <text x="236" y="139">#5</text>
+    <text x="217" y="196">#6</text>
+  </g>
+  <circle class="start" cx="54" cy="112" r="18"/>
+  <circle class="node" cx="157" cy="175" r="18"/>
+  <circle class="node" cx="164" cy="44" r="18"/>
+  <circle class="node" cx="286" cy="89" r="18"/>
+  <circle class="node" cx="278" cy="175" r="18"/>
+  <circle class="node" cx="57" cy="190" r="18"/>
+  <g class="id">
+    <text x="54" y="118">1</text>
+    <text x="157" y="181">2</text>
+    <text x="164" y="50">3</text>
+    <text x="286" y="95">4</text>
+    <text x="278" y="181">5</text>
+    <text x="57" y="196">6</text>
+  </g>
+  <path class="tree" d="M24 221H56"/>
+  <text class="key" x="66" y="226">首次发现</text>
+  <path class="other" d="M165 221H197"/>
+  <text class="key" x="207" y="226">终点已访问</text>
+</svg>

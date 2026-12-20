@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 336 222" role="img" aria-labelledby="title desc">
+  <title id="title">从顶点 1 出发的带权有向图</title>
+  <desc id="desc">1 到 2 有两条边，权分别为 2 和 6；1 到 3 的权为 7，2 到 3 为 0，2 到 4 为 4，3 到 4 为 1。顶点 5 无边相连。</desc>
+  <style>
+    svg { color: #18253d; font: 16px system-ui, sans-serif; }
+    .bg { fill: #f4f7fd; }
+    .edge { fill: none; stroke: #4d6182; stroke-width: 2; }
+    .tip { fill: #4d6182; }
+    .node { fill: #fff; stroke: #4d6182; stroke-width: 2; }
+    .start { fill: #dce9ff; stroke: #27599e; }
+    .box { fill: none; stroke: #687796; stroke-dasharray: 5 4; }
+    text { fill: currentColor; text-anchor: middle; }
+    .num { font-weight: 700; }
+    .w { font-weight: 600; }
+    @media (prefers-color-scheme: dark) {
+      svg { color: #edf3ff; }
+      .bg { fill: #151d30; }
+      .edge, .node { stroke: #a4b7de; }
+      .tip { fill: #a4b7de; }
+      .node { fill: #202c45; }
+      .start { fill: #24477a; stroke: #a6c5ff; }
+      .box { stroke: #91a3c4; }
+    }
+  </style>
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path class="tip" d="M0 0 L8 4 L0 8 Z"/>
+    </marker>
+  </defs>
+  <rect class="bg" width="336" height="222" rx="12"/>
+  <rect class="box" x="237" y="16" width="83" height="80" rx="10"/>
+  <g marker-end="url(#arrow)">
+    <path class="edge" d="M48 87 V164"/>
+    <path class="edge" d="M36 83 C11 111 11 141 35 168"/>
+    <path class="edge" d="M66 69 H155"/>
+    <path class="edge" d="M62 171 L160 82"/>
+    <path class="edge" d="M66 183 H268"/>
+    <path class="edge" d="M187 83 L274 169"/>
+  </g>
+  <g class="w">
+    <text x="62" y="134">2</text>
+    <text x="7" y="130">6</text>
+    <text x="111" y="59">7</text>
+    <text x="125" y="139">0</text>
+    <text x="168" y="172">4</text>
+    <text x="245" y="131">1</text>
+  </g>
+  <circle class="node start" cx="48" cy="69" r="17"/>
+  <circle class="node" cx="48" cy="183" r="17"/>
+  <circle class="node" cx="174" cy="69" r="17"/>
+  <circle class="node" cx="286" cy="183" r="17"/>
+  <circle class="node" cx="278" cy="43" r="17"/>
+  <g class="num">
+    <text x="48" y="75">1</text>
+    <text x="48" y="189">2</text>
+    <text x="174" y="75">3</text>
+    <text x="286" y="189">4</text>
+    <text x="278" y="49">5</text>
+  </g>
+  <text x="48" y="37">起点</text>
+  <text x="278" y="82">不可达</text>
+</svg>
