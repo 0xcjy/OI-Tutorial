@@ -16,6 +16,9 @@ try {
   for (const { file, level } of pages) {
     await page.goto(pathToFileURL(`dist/${file}`).href);
     await page.evaluate(() => document.fonts.ready);
+    const repo = $('footer .repo-link');
+    assert.equal(await repo.getAttribute('href'), 'https://github.com/0xcjy/OI-Tutorial');
+    assert.ok(await repo.isVisible());
     for (const w of [320, 360, 390, 768, 901, 920, 1061, 1152, 1191, 1280, 1351, 1366, 1440, 1501]) {
       await size(w);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), w, `${file} 在 ${w}px 溢出`);

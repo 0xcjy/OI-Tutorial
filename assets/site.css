@@ -114,7 +114,11 @@ article details:not(.mobile-toc) { border: 1px solid var(--line); border-radius:
 article details summary { color: var(--green); font-weight: 550; font-size: 15px; }
 article details:not(.mobile-toc) summary::before { content: '+'; font: 19px monospace; }
 article details[open]:not(.mobile-toc) summary::before { content: '−'; }
-footer { display: flex; justify-content: space-between; border-top: 1px solid var(--line); margin-top: 42px; padding-top: 24px; color: var(--muted); font-size: 14px; }
+footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; container-type: inline-size; border-top: 1px solid var(--line); margin-top: 42px; padding-top: 24px; color: var(--muted); font-size: 14px; }
+footer .repo-link { min-height: 36px; }
+@container (max-width: 490px) {
+  footer .repo-link { order: 1; flex-basis: 100%; justify-content: center; }
+}
 .outline { padding: 38px 0; }
 .outline h2 { font-size: 15px; font-weight: 650; margin: 0 0 14px; }
 .outline nav { border-left: 1px solid var(--edge); }

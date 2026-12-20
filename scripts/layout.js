@@ -141,7 +141,11 @@ export function layout(page, toc, body) {
        ${body}
       </article>`}
       ${community(page)}
-      <footer><a href="#top">${icon('arrow-up')}返回顶部</a>${home ? 'OI-Tutorial' : `<a href="${next.file}">${next.title}${icon('arrow-right')}</a>`}</footer>
+      <footer>
+        <a href="#top">${icon('arrow-up')}返回顶部</a>
+        <a class="repo-link" href="https://github.com/0xcjy/OI-Tutorial" target="_blank" rel="noopener noreferrer">${icon('github')}GitHub · 0xcjy/OI-Tutorial</a>
+        ${home ? '' : `<a href="${next.file}">${next.title}${icon('arrow-right')}</a>`}
+      </footer>
     </main>
     ${home ? '' : `<aside class="right"><div class="outline">
       <h2>${icon('list')}本文目录</h2><nav aria-label="本文目录">${links}</nav>
