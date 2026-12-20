@@ -1,0 +1,22 @@
+<figure class="mono-demo" data-mode="queue" aria-labelledby="mono-title">
+  <link rel="stylesheet" href="assets/monotone-demo.css">
+  <figcaption id="mono-title"><strong>单调队列演示：观察下标从队首过期、从队尾被替换</strong></figcaption>
+  <div class="mono-body" hidden>
+    <div class="mono-controls">
+      <label>数据 <select data-scenario><option value="article">正文：4 2 2 5 1 3，窗口 3</option><option value="both">两端都删除：5 1 4 2，窗口 2</option></select></label>
+      <div class="mono-buttons" role="group" aria-label="推演操作">
+        <button type="button" data-prev>上一步</button>
+        <button type="button" data-next>下一步</button>
+        <button type="button" data-reset>重置</button>
+      </div>
+    </div>
+    <p>输入序列（粗框为当前扫描位置）</p>
+    <ol class="mono-cells" data-input aria-label="输入序列"></ol>
+    <p>队首 → 队尾</p>
+    <ol class="mono-cells" data-kept aria-label="当前保留下标"></ol>
+    <p class="mono-output" data-output></p>
+    <p class="mono-message" data-status role="status" aria-atomic="true"></p>
+  </div>
+  <noscript><p>未启用脚本，可按正文的表格逐步手算。</p></noscript>
+  <script defer src="assets/monotone-demo.js"></script>
+</figure>

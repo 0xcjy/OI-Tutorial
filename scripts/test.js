@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
-import { resolve, join } from 'node:path';
+import { basename, resolve, join } from 'node:path';
 import { groups, pages, difficulty } from './catalog.js';
 
 const read = file => readFileSync(file, 'utf8').replaceAll('\r\n', '\n');
@@ -203,6 +203,366 @@ function checkGraphLessons(name, run) {
     console.log(`${name}：${cases.length} 组全源最短路对照及大距离通过`);
   }
 }
+// Independent reference: each round reads the previous distances only.
+function shortestRef(n, edges, s) {
+  let d = Array(n).fill(Infinity);
+  d[s] = 0;
+  for (let k = 1; k < n; ++k) {
+    const next = [...d];
+    for (const [u, v, w] of edges) next[v] = Math.min(next[v], d[u] + w);
+    d = next;
+  }
+  return d;
+}
+
+const array = (n, make) => Array.from({ length: n }, (_, i) => make(i));
+const nums = (n, rand) => array(n, () => rand(15) - 7);
+const sub = (a, mask) => [...a].filter((_, i) => (mask >> i) & 1);
+const subseq = (a, b) => {
+  let i = 0;
+  for (const x of b) if (x === a[i]) ++i;
+  return i === a.length;
+};
+
+function checkBatchLessons(name, run) {
+  const file = basename(name);
+  const equal = (input, expected) => assert.equal(run(input), expected, `${file}\n${input.slice(0, 1000)}`);
+  const check = (seed, f) => {
+    const rand = sequence(seed);
+    for (let i = 0; i < 32; ++i) f(rand, i);
+    console.log(`${file}：32 组独立对照通过`);
+  };
+  const raw = rows => edgesText(rows);
+  switch (file) {
+    case 'stack_1.cpp':
+    case 'deque_1.cpp': {
+      const ring = file.startsWith('deque');
+      check(191, (rand, trial) => {
+        const cap = trial % 4 + 1, data = { S: [], Q: [] }, ops = [], out = [];
+        for (let i = 0; i < 50; ++i) {
+          const kind = ring || rand(2) ? 'S' : 'Q', a = data[kind], x = rand(15) - 7;
+          const op = ring ? ['PF', 'PB', 'DF', 'DB', 'F', 'B'][rand(6)] : ['I', 'O', 'P'][rand(3)];
+          const insert = ['PF', 'PB', 'I'].includes(op);
+          const back = ['DB', 'B'].includes(op) || (!ring && kind === 'S');
+          ops.push(`${ring ? '' : `${kind} `}${op}${insert ? ` ${x}` : ''}`);
+          if (insert) {
+            if (ring && a.length === cap) out.push('FULL');
+            else if (op === 'PF') a.unshift(x);
+            else a.push(x);
+          } else if (!a.length) out.push('EMPTY');
+          else if (['O', 'DF', 'DB'].includes(op)) out.push(back ? a.pop() : a.shift());
+          else out.push(back ? a.at(-1) : a[0]);
+        }
+        equal(`${ring ? `${cap} ` : ''}${ops.length}\n${ops.join('\n')}\n`, raw(out.map(x => [x])));
+      });
+      equal(ring ? '1 0\n' : '0\n', '');
+      break;
+    }
+    case 'stack_2.cpp':
+      check(193, rand => {
+        const expr = (depth, count) => {
+          if (!depth || !count) {
+            const x = rand(12);
+            return [x, `${x}.`];
+          }
+          const [a, left] = expr(depth - 1, rand(2)), [b, right] = expr(depth - 1, 1);
+          const op = ['+', '-', '*', b ? '/' : '+'][rand(4)];
+          return [op === '+' ? a + b : op === '-' ? a - b : op === '*' ? a * b : Math.trunc(a / b), `${left}${right}${op}`];
+        };
+        const [ans, text] = expr(3, 1);
+        equal(`${text}@\n`, `${ans}\n`);
+      });
+      equal('0.7.-3./@\n', '-2\n');
+      break;
+    case 'stack_3.cpp':
+      check(197, rand => {
+        const n = rand(35) + 1, m = rand(100) + 1, a = array(n, i => i + 1), out = [];
+        for (let j = 0; a.length;) {
+          j = (j + m - 1) % a.length;
+          out.push(...a.splice(j, 1));
+        }
+        equal(`${n} ${m}\n`, raw([out]));
+      });
+      break;
+    case 'deque_2.cpp':
+      check(199, rand => {
+        const a = [...'abc'], ops = [];
+        for (let i = 0; i < 45; ++i) {
+          if (rand(3) === 0) {
+            a.reverse();
+            ops.push([1]);
+          } else {
+            const front = rand(2) === 0, c = 'xyz'[rand(3)];
+            if (front) a.unshift(c);
+            else a.push(c);
+            ops.push([2, front ? 1 : 2, c]);
+          }
+        }
+        equal(`abc\n${ops.length}\n${raw(ops)}`, `${a.join('')}\n`);
+      });
+      break;
+    case 'heap_1.cpp':
+      check(211, rand => {
+        const initial = nums(rand(15), rand), a = [...initial], out = [], ops = [];
+        for (let i = 0; i < 48; ++i) {
+          const op = rand(3) + 1, x = rand(9) - 4;
+          ops.push(op === 1 ? [op, x] : [op]);
+          if (op === 1) a.push(x);
+          else if (!a.length) out.push('EMPTY');
+          else if (op === 2) out.push(Math.min(...a));
+          else a.splice(a.indexOf(Math.min(...a)), 1);
+        }
+        equal(`${initial.length} ${ops.length}\n${raw([initial, ...ops])}`, raw(out.map(x => [x])));
+      });
+      equal('0 3\n2\n3\n2\n', 'EMPTY\nEMPTY\nEMPTY\n');
+      break;
+    case 'heap_2.cpp':
+      check(223, rand => {
+        const a = array(rand(6) + 1, () => rand(20) + 1), memo = new Map();
+        const allMerges = a => {
+          if (a.length < 2) return 0;
+          const key = [...a].sort((a, b) => a - b).join(',');
+          if (memo.has(key)) return memo.get(key);
+          let ans = Infinity;
+          for (let i = 0; i < a.length; ++i) {
+            for (let j = i + 1; j < a.length; ++j) {
+              const w = a[i] + a[j];
+              ans = Math.min(ans, w + allMerges([...a.filter((_, k) => k !== i && k !== j), w]));
+            }
+          }
+          memo.set(key, ans);
+          return ans;
+        };
+        equal(`${a.length}\n${raw([a])}`, `${allMerges(a)}\n`);
+      });
+      break;
+    case 'heap_3.cpp':
+      check(227, rand => {
+        const a = array(rand(40) + 1, () => rand(28));
+        const out = array(Math.ceil(a.length / 2), i => [a.slice(0, 2 * i + 1).sort((a, b) => a - b)[i]]);
+        equal(`${a.length}\n${raw([a])}`, raw(out));
+      });
+      break;
+    case 'monotone-stack_1.cpp':
+      check(229, rand => {
+        const a = nums(rand(35) + 1, rand);
+        equal(`${a.length}\n${raw([a])}`, raw([a.map((v, i) => a.findIndex((w, j) => j > i && w > v) + 1)]));
+      });
+      equal('1\n7\n', '0\n');
+      break;
+    case 'monotone-stack_2.cpp':
+      check(233, rand => {
+        const n = rand(5) + 1, m = rand(6) + 1, a = array(n, () => array(m, () => rand(3) ? 'F' : 'R'));
+        let best = 0;
+        for (let t = 0; t < n; ++t) {
+          for (let b = t + 1; b <= n; ++b) {
+            for (let l = 0; l < m; ++l) {
+              for (let r = l + 1; r <= m; ++r) {
+                if (a.slice(t, b).every(row => row.slice(l, r).every(x => x === 'F'))) best = Math.max(best, (b - t) * (r - l));
+              }
+            }
+          }
+        }
+        equal(`${n} ${m}\n${raw(a)}`, `${3 * best}\n`);
+      });
+      equal('1 1\nR\n', '0\n');
+      equal(`1000 1000\n${(`${'F '.repeat(999)}F\n`).repeat(1000)}`, '3000000\n');
+      break;
+    case 'monotone-queue_1.cpp':
+    case 'monotone-queue_2.cpp': {
+      const fixed = file.endsWith('_1.cpp');
+      check(239, (rand, i) => {
+        const a = nums(rand(32) + 1, rand), k = i === 0 ? 1 : i === 1 ? a.length : rand(a.length) + 1;
+        let expected;
+        if (fixed) {
+          const windows = array(a.length - k + 1, j => a.slice(j, j + k));
+          expected = raw([windows.map(w => Math.min(...w)), windows.map(w => Math.max(...w))]);
+        } else {
+          let best = -Infinity;
+          for (let j = 0; j < a.length; ++j) {
+            let sum = 0;
+            for (let r = j; r < Math.min(a.length, j + k); ++r) best = Math.max(best, sum += a[r]);
+          }
+          expected = `${best}\n`;
+        }
+        equal(`${a.length} ${k}\n${raw([a])}`, expected);
+      });
+      if (!fixed) equal('4 3\n-5 -2 -5 -7\n', '-2\n');
+      break;
+    }
+    case 'zero-one-bfs_1.cpp':
+    case 'floyd_1.cpp': {
+      const single = file.startsWith('zero');
+      check(241, (rand, i) => {
+        const n = rand(9) + 1, s = rand(n), p = nums(n, rand);
+        // w = nonnegative base + potential difference: every cycle has nonnegative weight.
+        const edges = array(i === 0 ? 0 : rand(38), () => {
+          const u = rand(n), v = rand(n);
+          return [u, v, single ? rand(2) : rand(12) + p[v] - p[u]];
+        });
+        const out = (single ? [s] : array(n, j => j)).map(u => shortestRef(n, edges, u)
+          .map(d => Number.isFinite(d) ? d : single ? -1 : 'INF'));
+        equal(`${n} ${edges.length}${single ? ` ${s + 1}` : ''}\n${raw(edges.map(([u, v, w]) => [u + 1, v + 1, w]))}`, raw(out));
+      });
+      if (single) equal('3 4 1\n1 3 0\n1 2 1\n3 2 0\n2 2 0\n', '0 0 0\n');
+      else equal('4 3\n1 2 1000000000\n2 3 1000000000\n3 4 1000000000\n',
+        '0 1000000000 2000000000 3000000000\nINF 0 1000000000 2000000000\nINF INF 0 1000000000\nINF INF INF 0\n');
+      break;
+    }
+    case 'zero-one-bfs_2.cpp':
+      check(251, rand => {
+        const n = rand(3) + 1, m = rand(3) + 1, a = array(n * m, () => rand(2) ? '/' : '\\');
+        // Enumerate every circuit configuration, then test reachability using only its wires.
+        let best = Infinity;
+        for (let mask = 0; mask < (1 << a.length); ++mask) {
+          const reach = new Set([0]);
+          let flips = 0;
+          const wires = a.map((wire, i) => {
+            const flipped = (mask >> i) & 1;
+            flips += flipped;
+            const forward = (wire === '\\') !== Boolean(flipped), pos = Math.floor(i / m) * (m + 1) + i % m;
+            return forward ? [pos, pos + m + 2] : [pos + 1, pos + m + 1];
+          });
+          if (flips >= best) continue;
+          for (let size = -1; size !== reach.size;) {
+            size = reach.size;
+            for (const [u, v] of wires) {
+              if (reach.has(u) || reach.has(v)) { reach.add(u); reach.add(v); }
+            }
+          }
+          if (reach.has((n + 1) * (m + 1) - 1)) best = flips;
+        }
+        equal(`${n} ${m}\n${array(n, i => a.slice(i * m, (i + 1) * m).join('')).join('\n')}\n`,
+          Number.isFinite(best) ? `${best}\n` : 'NO SOLUTION\n');
+      });
+      equal('1 1\n\\\n', '0\n');
+      break;
+    case 'floyd_2.cpp':
+      check(257, rand => {
+        const n = rand(8) + 1, t = array(n, () => rand(9)).sort((a, b) => a - b);
+        const edges = [];
+        for (let u = 0; u < n; ++u) for (let v = u + 1; v < n; ++v) {
+          if (rand(3) > 0) edges.push([u, v, rand(20) + 1]);
+        }
+        const qs = array(16, () => [rand(n), rand(n), rand(11)]).sort((a, b) => a[2] - b[2]);
+        const out = qs.map(([u, v, s]) => {
+          if (t[u] > s || t[v] > s) return [-1];
+          const open = edges.filter(([x, y]) => t[x] <= s && t[y] <= s).flatMap(([x, y, w]) => [[x, y, w], [y, x, w]]);
+          const d = shortestRef(n, open, u)[v];
+          return [Number.isFinite(d) ? d : -1];
+        });
+        equal(`${n} ${edges.length}\n${raw([t, ...edges, [qs.length], ...qs])}`, raw(out));
+      });
+      break;
+    case 'floyd_3.cpp':
+      check(261, rand => {
+        const n = rand(7) + 1, edges = [], adj = array(n, () => []);
+        for (let e = rand(24) + 1; e > 0; --e) {
+          const u = rand(n), v = rand(n), w = rand(9) + 1;
+          edges.push([u + 1, v + 1, w]);
+          adj[u].push([v, w]);
+          if (u !== v) adj[v].push([u, w]);
+        }
+        let best = Infinity;
+        for (let s = 0; s < n; ++s) {
+          const visit = (u, used, len, sum) => {
+            for (const [v, w] of adj[u]) {
+              if (v === s && len >= 3) best = Math.min(best, sum + w);
+              if (v > s && !(used & (1 << v)) && sum + w < best) visit(v, used | (1 << v), len + 1, sum + w);
+            }
+          };
+          visit(s, 1 << s, 1, 0);
+        }
+        equal(`${n} ${edges.length}\n${raw(edges)}`, Number.isFinite(best) ? `${best}\n` : 'No solution.\n');
+      });
+      equal('3 3\n1 2 1\n2 1 1\n2 3 2\n', 'No solution.\n');
+      break;
+    case 'dp_1.cpp':
+      check(263, (rand, i) => {
+        const n = i === 0 ? 0 : rand(12) + 1, w = nums(n, rand), b = array(n, () => Number(rand(4) === 0));
+        let best = -Infinity;
+        const visit = (i, sum) => {
+          if (i === n) best = Math.max(best, sum);
+          else for (let j = i + 1; j <= Math.min(i + 2, n); ++j) if (!b[j - 1]) visit(j, sum + w[j - 1]);
+        };
+        visit(0, 0);
+        equal(`${n}\n${raw([w, b])}`, Number.isFinite(best) ? `${best}\n` : 'IMPOSSIBLE\n');
+      });
+      equal('4\n1000000000 1000000000 1000000000 1000000000\n0 0 0 0\n', '4000000000\n');
+      break;
+    case 'dp_2.cpp':
+      check(269, rand => {
+        const n = rand(7), m = rand(7), x = rand(n + 1), y = rand(m + 1);
+        const ways = (i, j) => {
+          if (i > n || j > m || (i === x && j === y) || Math.abs((i - x) * (j - y)) === 2) return 0;
+          return i === n && j === m ? 1 : ways(i + 1, j) + ways(i, j + 1);
+        };
+        equal(`${n} ${m} ${x} ${y}\n`, `${ways(0, 0)}\n`);
+      });
+      break;
+    case 'lis_1.cpp':
+    case 'lis_2.cpp': {
+      const peak = file.endsWith('_2.cpp');
+      check(271, (rand, i) => {
+        const a = nums(i === 0 && !peak ? 0 : rand(12) + 1, rand).map(x => peak ? x + 150 : x), mode = rand(2);
+        const increasing = a => a.every((x, i) => i === 0 || (mode ? a[i - 1] <= x : a[i - 1] < x));
+        let best = 0;
+        for (let mask = 0; mask < (1 << a.length); ++mask) {
+          const b = sub(a, mask);
+          if (peak ? b.some((_, k) => b.every((x, j) => j === 0 || (j <= k ? b[j - 1] < x : b[j - 1] > x))) : increasing(b)) {
+            best = Math.max(best, b.length);
+          }
+        }
+        const data = `${a.length}${peak ? '' : ` ${mode}`}\n${raw([a])}`;
+        if (peak) equal(data, `${a.length - best}\n`);
+        else {
+          const out = run(data);
+          assert.match(out, /^\d+\n(?:\d+(?: \d+)*)?\n$/);
+          const [len, row] = out.split('\n'), ix = row ? row.split(' ').map(Number) : [];
+          assert.equal(Number(len), best, data);
+          assert.equal(ix.length, best, data);
+          assert.ok(ix.every((j, i) => j > (ix[i - 1] ?? 0) && j <= a.length), data);
+          assert.ok(increasing(ix.map(j => a[j - 1])), data);
+        }
+      });
+      break;
+    }
+    case 'lcs_1.cpp':
+    case 'lcs_2.cpp': {
+      const perm = file.endsWith('_2.cpp');
+      check(277, (rand, i) => {
+        const n = rand(10) + 1;
+        const word = n => array(n, () => 'abcc'[rand(4)]).join('');
+        const permutation = () => {
+          const a = array(n, j => j + 1);
+          for (let j = n - 1; j > 0; --j) {
+            const k = rand(j + 1);
+            [a[j], a[k]] = [a[k], a[j]];
+          }
+          return a;
+        };
+        const a = perm ? permutation() : word(i === 0 ? 0 : n), b = perm ? permutation() : word(i === 1 ? 0 : rand(12));
+        let best = 0;
+        for (let mask = 0; mask < (1 << a.length); ++mask) {
+          const c = sub(a, mask);
+          if (c.length > best && subseq(c, b)) best = c.length;
+        }
+        if (perm) equal(`${n}\n${raw([a, b])}`, `${best}\n`);
+        else {
+          const out = run(`${a}\n${b}\n`);
+          assert.match(out, /^\d+\n[a-z]*\n$/);
+          const [len, c] = out.split('\n');
+          assert.equal(Number(len), best);
+          assert.equal(c.length, best);
+          assert.ok(subseq(c, a) && subseq(c, b), `${a} / ${b}: ${c}`);
+        }
+      });
+      if (!perm) equal(`${'a'.repeat(3000)}\n${'a'.repeat(3000)}\n`, `3000\n${'a'.repeat(3000)}\n`);
+      break;
+    }
+  }
+}
+
 const built = new Map(pages.map(p => [p.file, read(`dist/${p.file}`)]));
 assert.match(built.get('index.html'), /class="home-hero"/);
 assert.doesNotMatch(built.get('index.html'), /class="demo"/);
@@ -273,6 +633,7 @@ for (const name of sources) {
     console.log(`${name} ${std} 编译与样例通过`);
   }
   checkGraphLessons(name, run);
+  checkBatchLessons(name, run);
   if (name.endsWith('binary-search_1.cpp')) {
     const cases = [[[7], 7], [[7], 3], [[7], 10], [[2, 4], 4], [[2, 4], 2], [[-1, 0, 0, 0, 1], 0],
       [[-1000000000, 1000000000], 1000000000], [Array.from({ length: 100000 }, (_, i) => i), 99999]];

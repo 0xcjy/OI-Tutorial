@@ -1,0 +1,33 @@
+<figure class="deque-demo" aria-labelledby="deque-demo-title">
+  <link rel="stylesheet" href="assets/deque.css">
+  <div class="deque-demo-bar">
+    <strong id="deque-demo-title">环形数组的下标与队列顺序</strong>
+    <label>演示场景
+      <select class="deque-demo-case">
+        <option value="wrap">四格：观察回绕</option>
+        <option value="one">一格：区分空与满</option>
+      </select>
+    </label>
+  </div>
+  <ul class="deque-demo-ring" data-cap="4" aria-label="从下标 0 顺时针排列的物理位置" role="list">
+    <li class="deque-demo-cell" data-index="0"><small>下标 0</small><b>空位</b></li>
+    <li class="deque-demo-cell" data-index="1"><small>下标 1</small><b>空位</b></li>
+    <li class="deque-demo-cell" data-index="2"><small>下标 2</small><b>空位</b></li>
+    <li class="deque-demo-cell" data-index="3"><small>下标 3</small><b>空位</b></li>
+    <li class="deque-demo-arrow" data-dir="right" aria-hidden="true">→</li>
+    <li class="deque-demo-arrow" data-dir="down" aria-hidden="true">↓</li>
+    <li class="deque-demo-arrow" data-dir="left" aria-hidden="true">←</li>
+    <li class="deque-demo-arrow" data-dir="up" aria-hidden="true">↑</li>
+  </ul>
+  <figcaption class="deque-demo-caption" aria-live="polite" aria-atomic="true">
+    <strong class="deque-demo-note">初始状态：尚未插入任何元素。</strong>
+    <span class="deque-demo-order">l = 0，len = 0；逻辑顺序：空</span>
+  </figcaption>
+  <div class="deque-demo-bar deque-demo-controls">
+    <span class="deque-demo-step">第 0 / 9 步</span>
+    <button class="deque-demo-reset" type="button" disabled>重置</button>
+    <button class="deque-demo-prev" type="button" disabled>上一步</button>
+    <button class="deque-demo-next" type="button" disabled>下一步</button>
+  </div>
+  <script defer src="assets/deque.js"></script>
+</figure>

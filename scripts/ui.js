@@ -24,7 +24,8 @@ try {
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), w, `${file} 在 ${w}px 溢出`);
       if (w > 900) assert.ok(await $('.tabs').evaluate(nav => nav.scrollWidth <= nav.clientWidth), `${w}px 顶栏被截断`);
     }
-    assert.ok(!/\$|\*\*|^@include/m.test(await $('article').innerText()), `未渲染的内容：${file}`);
+    const unrendered = (await $('article').innerText()).match(/^.*(?:\$|\*\*|^@include).*$/m);
+    assert.equal(unrendered, null, `未渲染的内容：${file} · ${unrendered?.[0].slice(0, 180)}`);
     if (file !== 'index.html') assert.equal(await $('article h2').count(), await $('.outline a').count());
     assert.equal(await page.evaluate(() => [...document.images].every(img => img.naturalWidth > 0)), true);
     if (level) {
@@ -72,6 +73,41 @@ try {
   await $('#theme').click();
   await topo('[data-cycle]').uncheck();
   assert.ok(await pick(1).isEnabled());
+  await page.goto(pathToFileURL('dist/deque.html').href);
+  const deque = name => $(`.deque-demo .deque-demo-${name}`);
+  await deque('next').press('Enter');
+  await deque('next').click();
+  assert.match(await deque('order').innerText(), /l = 3.*4、8/);
+  await deque('prev').click();
+  assert.match(await deque('order').innerText(), /l = 0.*顺序：8/);
+  await deque('case').selectOption('one');
+  await deque('next').click();
+  await deque('next').click();
+  assert.match(await deque('note').innerText(), /已满/);
+  await deque('reset').click();
+  assert.ok(await deque('prev').isDisabled());
+  for (const [file, scenario, count, reason, out] of [
+    ['monotone-stack.html', 'equal', 3, /第一次遇到更大的值/, '3、3、0'],
+    ['monotone-queue.html', 'both', 4, /队首删去 2.*队尾删去 3/, '1、1、2']
+  ]) {
+    await page.goto(pathToFileURL(`dist/${file}`).href);
+    const mono = name => $(`.mono-demo [data-${name}]`);
+    await mono('scenario').selectOption(scenario);
+    await mono('next').press('Enter');
+    for (let i = 1; i < count; ++i) await mono('next').click();
+    assert.match(await mono('status').innerText(), reason);
+    assert.ok((await mono('output').innerText()).endsWith(out));
+    assert.ok(await mono('next').isDisabled());
+    await mono('prev').click();
+    assert.ok(await mono('next').isEnabled());
+    const light = await $('.mono-demo').screenshot();
+    await $('#theme').click();
+    assert.ok(!light.equals(await $('.mono-demo').screenshot()));
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 360);
+    await $('#theme').click();
+    await mono('reset').click();
+    assert.ok(await mono('prev').isDisabled());
+  }
   await size(1501);
   await page.goto(pathToFileURL('dist/index.html').href);
   assert.equal(await $('.home-hero').count(), 1);

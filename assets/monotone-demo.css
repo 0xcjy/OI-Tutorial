@@ -1,0 +1,51 @@
+.mono-demo {
+  margin: 22px 0;
+  padding: clamp(10px, 3vw, 18px);
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--ink);
+}
+.mono-demo figcaption { color: var(--title); }
+.mono-demo .mono-body p { margin: 10px 0 4px; }
+.mono-controls, .mono-buttons {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.mono-controls { margin-top: 12px; }
+.mono-controls label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.mono-controls button, .mono-controls select {
+  max-width: 100%;
+  min-height: 36px;
+  padding: 3px 8px;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: var(--bg);
+  font-size: .88rem;
+}
+.mono-controls :focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.mono-demo ol.mono-cells {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  list-style: none;
+}
+.mono-demo .mono-cells li {
+  margin: 0;
+  padding: 1px 5px;
+  border: 2px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  white-space: nowrap;
+}
+.mono-demo .mono-cells [aria-current] {
+  border-color: var(--green);
+  background: var(--mint);
+  font-weight: 700;
+}
+.mono-output { color: var(--title); font-weight: 600; }
+.mono-message { min-height: 3em; }
