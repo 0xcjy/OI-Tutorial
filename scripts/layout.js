@@ -1,5 +1,5 @@
 import { icons } from '@iconify-json/lucide';
-import { groups, pages, topicURL } from './catalog.js';
+import { groups, pages, topicURL, levels, difficulty } from './catalog.js';
 
 export const esc = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 export function icon(name) {
@@ -12,12 +12,21 @@ function button(id, label, symbol) {
   return `<button id="${id}" class="icon-btn" title="${label}" aria-label="${label}">${icon(symbol)}</button>`;
 }
 
+export function levelBadge(name) {
+  const { rank, label, description } = difficulty(name);
+  return `<span class="level" data-rank="${rank}" title="${description}">${label}</span>`;
+}
+
 function sidebar(page) {
   const group = groups.find(([section]) => section === page.section) || groups[0];
   const topics = group[2];
   return `<aside id="sidebar" aria-label="文档导航">
     <div class="side-title"><span>${group[0]} · 主题</span>${button('close-menu', '关闭导航', 'x')}</div>
-    <nav>${topics.map(([id, name]) => `<a class="topic-link" ${page.id === id ? 'aria-current="page"' : ''} href="${topicURL(id)}">${name}</a>`).join('')}</nav>
+    <nav>${topics.map(([id, name]) => {
+      const lesson = pages.find(p => p.id === id);
+      const label = lesson ? difficulty(lesson.level).label : '';
+      return `<a class="topic-link" ${page.id === id ? 'aria-current="page"' : ''} href="${topicURL(id)}"${label ? ` data-level="${label}"` : ''}>${name}</a>`;
+    }).join('')}</nav>
     <a class="mobile-route" href="roadmap.html">${icon('route')}学习路线</a>
     <a class="discussion-link" href="#community">${icon('messages-square')}评论与反馈</a>
   </aside>`;
@@ -80,9 +89,16 @@ function homeContent() {
     <div class="home-art" aria-hidden="true"><img src="assets/reader.svg" width="240" height="155" alt=""></div>
   </div>
   <section id="tutorials" class="home-section">
-    <h2>已发布教程</h2>
-    <div class="lesson-list">${tutorials.map(p => `<a class="lesson" href="${p.file}">
-      <div><div class="lesson-meta"><span>${p.level}</span>${p.section} ${icon('clock')} ${p.time} 分钟</div>
+    <h2>已发布教程 <a href="roadmap.html#difficulty">难度说明 ${icon('arrow-right')}</a></h2>
+    <div class="level-filter" role="group" aria-label="按学习难度筛选" hidden>
+      <button type="button" data-filter="all" aria-pressed="true">全部 <span>${tutorials.length}</span></button>
+      ${levels.map(({ name }) => {
+        const count = tutorials.filter(p => p.level === name).length;
+        return count ? `<button type="button" data-filter="${name}" aria-pressed="false">${difficulty(name).label} <span>${count}</span></button>` : '';
+      }).join('')}
+    </div>
+    <div class="lesson-list">${tutorials.map(p => `<a class="lesson" data-level="${p.level}" href="${p.file}">
+      <div><div class="lesson-meta">${levelBadge(p.level)}${p.section} ${icon('clock')} ${p.time} 分钟</div>
       <h3>${esc(p.title)} ${icon('arrow-up-right')}</h3>
       <p>${esc(p.summary || p.tip)}</p></div>
       <div class="lesson-art" aria-hidden="true">${p.id === 'binary-search' ? '<i>2</i><i>4</i><i>7</i><i>9</i><i>12</i>' : icon(groups.find(g => g[0] === p.section)[1])}</div>
@@ -136,7 +152,7 @@ export function layout(page, toc, body) {
       ${home ? `<article>${homeContent()}</article>` : `<div class="crumbs"><a href="index.html" aria-label="首页">${icon('house')}</a>${icon('chevron-right')}${page.level ? `<a href="roadmap.html#sec-${groups.findIndex(g => g[0] === page.section) + 1}">${page.section}</a>` : page.section}${page.title === page.section ? '' : `${icon('chevron-right')}<span>${page.title}</span>`}</div>
       <article>
         <h1>${page.title}${page.english ? `<span lang="en">${page.english}</span>` : ''}</h1>
-        <div class="meta">${page.level ? `<span class="level">${icon('chart-no-axes-column-increasing')}${page.level}</span>` : ''}<span>${icon('clock')}约 ${page.time} 分钟</span>${page.prereq ? `<span>${icon('book-open')}前置知识：${page.prereq}</span>` : ''}</div>
+        <div class="meta">${page.level ? `<a href="roadmap.html#difficulty" aria-label="${difficulty(page.level).label}，查看难度说明">${levelBadge(page.level)}</a>` : ''}<span>${icon('clock')}约 ${page.time} 分钟</span>${page.prereq ? `<span>${icon('book-open')}前置知识：${page.prereq}</span>` : ''}</div>
         <details class="mobile-toc"><summary>${icon('list')}本文目录${icon('chevron-down')}</summary>${links}</details>
        ${body}
       </article>`}

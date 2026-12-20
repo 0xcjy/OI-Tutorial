@@ -6,6 +6,18 @@ const finder = $('#finder');
 const input = $('#finder input');
 const results = $('#results');
 
+const filters = $('.level-filter');
+if (filters) {
+  filters.hidden = false;
+  filters.onclick = event => {
+    const selected = event.target.closest('button');
+    if (!selected) return;
+    const level = selected.dataset.filter;
+    for (const btn of filters.querySelectorAll('button')) btn.setAttribute('aria-pressed', btn === selected);
+    for (const lesson of $$('.lesson')) lesson.hidden = level !== 'all' && lesson.dataset.level !== level;
+  };
+}
+
 function updateButton(selector, label, icon) {
   const button = $(selector);
   button.title = label;
@@ -64,6 +76,8 @@ function showTopics(index) {
     link.className = 'topic-link';
     link.href = topic.getAttribute('href') || '#' + topic.id;
     link.textContent = topic.firstElementChild?.textContent || topic.textContent;
+    const label = topic.querySelector('.level');
+    if (label) link.dataset.level = label.textContent;
     if (link.hash && link.hash === location.hash) link.setAttribute('aria-current', 'location');
     return link;
   }));
@@ -125,7 +139,7 @@ function matches() {
     a.href = item.url;
     a.textContent = item.title;
     const small = document.createElement('small');
-    small.textContent = item.section;
+    small.textContent = [item.section, item.level].filter(Boolean).join(' · ');
     a.append(small);
     a.onclick = () => finder.close();
     if (!i) a.className = 'chosen';

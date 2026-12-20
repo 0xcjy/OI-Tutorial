@@ -2,8 +2,8 @@ import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync } from 'node:fs'
 import { Marked, Renderer } from 'marked';
 import markedKatex from 'marked-katex-extension';
 import { createHighlighter } from 'shiki';
-import { groups, pages, topicURL } from './catalog.js';
-import { icon, layout, esc } from './layout.js';
+import { groups, pages, topicURL, levels, difficulty } from './catalog.js';
+import { icon, layout, esc, levelBadge } from './layout.js';
 
 const read = path => readFileSync(path, 'utf8').replace(/\r\n/g, '\n');
 const highlighter = await createHighlighter({ langs: ['cpp'], themes: ['github-light', 'github-dark'] });
@@ -17,11 +17,16 @@ for (const name of ['fonts', 'katex.min.css', 'katex.min.js', 'contrib/auto-rend
   cpSync(`node_modules/katex/dist/${name}`, `${out}/assets/${name}`, { recursive: true });
 }
 
+function difficultyGuide() {
+  return `<section id="difficulty" aria-label="学习难度说明"><strong>学习难度说明</strong><p>等级表示掌握正文核心算法所需的知识和推理难度，不代表练习题的最高难度。</p><dl>${levels.map(({ name, description }) =>
+    `<div><dt>${levelBadge(name)}</dt><dd>${description}</dd></div>`).join('')}</dl></section>`;
+}
+
 function roadmap() {
   return groups.map(([group, , topics]) => `## ${group}\n\n<div class="topic-grid">` + topics.map(([id, title]) => {
-    const published = pages.some(p => p.id === id);
+    const published = pages.find(p => p.id === id);
     if (!published) search.push({ title, section: `学习路线 · ${group}`, url: topicURL(id), text: '' });
-    return published ? `<a class="topic" id="${id}" href="${topicURL(id)}"><span>${esc(title)}</span><small>阅读教程 ${icon('arrow-right')}</small></a>`
+    return published ? `<a class="topic" id="${id}" href="${topicURL(id)}"><span>${esc(title)}</span>${levelBadge(published.level)}${icon('arrow-right')}</a>`
       : `<span class="topic" id="${id}">${esc(title)}</span>`;
   }).join('') + '</div>').join('\n\n');
 }
@@ -54,7 +59,7 @@ for (const page of pages) {
       }
     }
   });
-  const source = raw.replace(/^@roadmap$/m, roadmap).replace(/^@include ([\w./-]+)$/gm, (_, path) => {
+  const source = raw.replace(/^@difficulty$/m, difficultyGuide).replace(/^@roadmap$/m, roadmap).replace(/^@include ([\w./-]+)$/gm, (_, path) => {
     const lang = { cpp: 'cpp', in: '样例输入', ans: '样例输出' }[path.split('.').at(-1)];
     const content = read(`docs/${path}`).trimEnd();
     if (lang) return `\`\`\`${lang}\n${content}\n\`\`\``;
@@ -63,7 +68,8 @@ for (const page of pages) {
   });
   const body = md.parse(source);
   const parts = raw.split(/^## .+$/gm);
-  search.push({ title: page.title, section: page.section, url: page.file, text: `${page.tags || ''} ${parts[0]}` });
+  const label = page.level ? difficulty(page.level).label : '';
+  search.push({ title: page.title, section: page.section, level: label, url: page.file, text: `${label} ${page.tags || ''} ${parts[0]}` });
   parts.slice(1).forEach((text, i) => search.push({ title: toc[i].title, section: page.title, url: `${page.file}#${toc[i].id}`, text: text.replace(/<[^>]+>|@include .+|```[\s\S]*?```/g, '') }));
   writeFileSync(`${out}/${page.file}`, layout(page, toc, body));
 }

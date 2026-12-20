@@ -22,7 +22,15 @@
 .lesson:hover,.category-list a:hover { text-decoration: none; background: var(--tint); border-color: var(--green); }
 .lesson { position: relative; }
 .lesson-meta { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
-.lesson-meta span { color: var(--green); background: var(--mint); padding: 2px 8px; font-weight: 600; border-radius: 5px; }
+.level-filter { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+.level-filter button { padding: 6px 12px; font-size: 14px; color: var(--muted); border-radius: 8px; }
+.level-filter button:hover { background: var(--panel); }
+.level-filter button[aria-pressed=true] { font-weight: 600; color: var(--green); background: var(--mint); }
+.level-filter span { font-size: 12px; min-width: 20px; line-height: 20px; border-radius: 10px; background: color-mix(in srgb, currentColor 9%, transparent); }
+@media (max-width: 600px) {
+  .level-filter { display: grid; grid-template-columns: repeat(3,1fr); }
+  .level-filter button { font-size: 13px; padding: 9px 2px; gap: 4px; }
+}
 .lesson-meta .icon { width: 14px; margin-left: 7px; }
 .lesson h3 { font-size: 22px; margin: 12px 0 3px; }
 .lesson h3 .icon { color: var(--green); vertical-align: baseline; }

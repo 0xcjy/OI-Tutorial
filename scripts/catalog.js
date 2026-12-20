@@ -61,17 +61,32 @@ export const groups = [
   ]]
 ];
 
+// 难度以掌握正文主算法所需的知识和推理为准，不按练习题的最高难度定级。
+export const levels = [
+  { name: '入门', description: '会使用数组、条件判断和循环，就能跟着例子理解基本步骤。' },
+  { name: '基础', description: '需要掌握一种新的组织数据或扫描序列的方法，并能解释每一步的作用。' },
+  { name: '提高', description: '需要自己设计判断条件、状态或合并规则，并说明它们为什么正确。' },
+  { name: '进阶', description: '需要综合运用多项前置知识，推导相互关联的操作规则，例如树状数组的查询与修改。' },
+  { name: '高阶', description: '需要理解较抽象的结构及其性质，并能分析多步构造的正确性与总开销。' }
+];
+
+export function difficulty(name) {
+  const i = levels.findIndex(level => level.name === name);
+  if (i < 0) throw Error(`未定义的教程难度：${name}`);
+  return { ...levels[i], rank: i + 1, label: `L${i + 1} ${name}` };
+}
+
 export const pages = [
   { id: 'binary-search', file: 'binary-search.html', section: '算法基础', title: '二分查找', english: 'Binary Search', level: '入门', prereq: '数组、循环', time: 11, tags: 'Binary Search 折半查找 有序数组', summary: '在有序数组中查找目标值，并用二分查找确定它的插入位置。', tip: '更新区间端点时，先判断中间元素是否还可能是答案。' },
-  { id: 'prefix-sum', file: 'prefix-sum.html', section: '算法基础', title: '前缀和与差分', english: 'Prefix Sum and Difference', level: '入门', prereq: '数组、循环', time: 14, tags: '区间和 前缀和 差分 数组 二维前缀和', summary: '用前缀和快速查询区间和，用差分记录多次区间加法。', tip: '计算区间 [l, r] 的和时，应减去前 l − 1 项的和，保留第 l 项。' },
-  { id: 'two-pointers', file: 'two-pointers.html', section: '算法基础', title: '双指针', english: 'Two Pointers', level: '入门', prereq: '数组、循环、排序', time: 13, tags: '双指针 有序数组 对撞指针 同向指针 数对', summary: '在有序数组中查找和为给定值的两个数，并统计差为给定值的数对。', tip: '每次移动指针前，先确定这一步会排除哪些数对，以及它们为什么不可能满足条件。' },
-  { id: 'sliding-window', file: 'sliding-window.html', section: '算法基础', title: '滑动窗口', english: 'Sliding Window', level: '入门', prereq: '数组、循环、双指针', time: 14, tags: '滑动窗口 双指针 最短连续区间 区间和 逛画展', summary: '移动区间的左右端点，求区间和达到指定值或包含所有类别的最短区间。', tip: '缩短区间前要先记录当前答案，再更新移出元素对应的和或出现次数。' },
-  { id: 'binary-answer', file: 'binary-answer.html', section: '算法基础', title: '二分答案', english: 'Binary Search on the Answer', level: '入门', prereq: '二分查找、整数除法', time: 12, tags: '二分答案 单调性 可行性 切绳 砍树', summary: '当可行性随候选值单调变化时，用二分查找求最大或最小可行值。', tip: '先证明可行值位于哪一侧，再根据要找的边界确定区间的更新方式。' },
-  { id: 'sam', file: 'sam.html', section: '字符串', title: '后缀自动机', english: 'Suffix Automaton', level: '进阶', prereq: '字符串、集合、有向图', time: 36, tags: 'SAM Suffix Automaton endpos 后缀链接 clone 克隆 不同子串', summary: '用有向图表示字符串的全部子串，统计不同子串的个数和出现次数。', tip: '区分字符转移和后缀链接：前者对应在末尾添加字符，后者对应取后缀。' },
-  { id: 'dsu', file: 'dsu.html', section: '数据结构', title: '并查集', english: 'Disjoint Set Union', level: '入门', prereq: '数组、循环、递归、排序', time: 16, tags: '并查集 DSU 路径压缩 按大小合并 连通性 修复公路', summary: '合并不相交的集合，快速判断两个元素是否已经连通。', tip: '先找出两个元素所在集合的根，只在根不同的时候合并。' },
-  { id: 'fenwick', file: 'fenwick.html', section: '数据结构', title: '树状数组', english: 'Fenwick Tree', level: '入门', prereq: '数组、前缀和与差分、二进制', time: 17, tags: '树状数组 Fenwick BIT lowbit 单点修改 区间求和 区间加', summary: '在数组发生单点修改后，仍能快速查询任意区间的元素之和。', tip: '每个位置存一个以它为右端点的区间和；查询时向左取不重叠的区间。' },
-  { id: 'knapsack', file: 'knapsack.html', section: '动态规划', title: '背包问题', english: '0-1 Knapsack', level: '入门', prereq: '数组、循环、枚举', time: 17, tags: '背包问题 01 背包 动态规划 状态转移 倒序 采药 小 A 点菜', summary: '在容量限制下选取物品，使总价值最大，也可以统计恰好装满的方案数。', tip: '每件物品只能选一次时，倒序更新可保证转移只读取加入它之前的结果。' },
-  { id: 'bfs', file: 'bfs.html', section: '搜索', title: '广度优先搜索', english: 'Breadth-First Search', level: '入门', prereq: '二维数组、循环', time: 15, tags: 'BFS 广度优先搜索 队列 网格 无权最短路 马的遍历', summary: '用队列分层访问网格，求每步代价相同的最短路径长度。', tip: '第一次把一个格子加入队列时就记录距离，避免同一格子重复入队。' },
+  { id: 'prefix-sum', file: 'prefix-sum.html', section: '算法基础', title: '前缀和与差分', english: 'Prefix Sum and Difference', level: '基础', prereq: '数组、循环', time: 14, tags: '区间和 前缀和 差分 数组 二维前缀和', summary: '用前缀和快速查询区间和，用差分记录多次区间加法。', tip: '计算区间 [l, r] 的和时，应减去前 l − 1 项的和，保留第 l 项。' },
+  { id: 'two-pointers', file: 'two-pointers.html', section: '算法基础', title: '双指针', english: 'Two Pointers', level: '基础', prereq: '数组、循环、排序', time: 13, tags: '双指针 有序数组 对撞指针 同向指针 数对', summary: '在有序数组中查找和为给定值的两个数，并统计差为给定值的数对。', tip: '每次移动指针前，先确定这一步会排除哪些数对，以及它们为什么不可能满足条件。' },
+  { id: 'bfs', file: 'bfs.html', section: '搜索', title: '广度优先搜索', english: 'Breadth-First Search', level: '基础', prereq: '二维数组、循环', time: 15, tags: 'BFS 广度优先搜索 队列 网格 无权最短路 马的遍历', summary: '用队列分层访问网格，求每步代价相同的最短路径长度。', tip: '第一次把一个格子加入队列时就记录距离，避免同一格子重复入队。' },
+  { id: 'sliding-window', file: 'sliding-window.html', section: '算法基础', title: '滑动窗口', english: 'Sliding Window', level: '提高', prereq: '数组、循环、双指针', time: 14, tags: '滑动窗口 双指针 最短连续区间 区间和 逛画展', summary: '移动区间的左右端点，求区间和达到指定值或包含所有类别的最短区间。', tip: '缩短区间前要先记录当前答案，再更新移出元素对应的和或出现次数。' },
+  { id: 'binary-answer', file: 'binary-answer.html', section: '算法基础', title: '二分答案', english: 'Binary Search on the Answer', level: '提高', prereq: '二分查找、整数除法', time: 12, tags: '二分答案 单调性 可行性 切绳 砍树', summary: '当可行性随候选值单调变化时，用二分查找求最大或最小可行值。', tip: '先证明可行值位于哪一侧，再根据要找的边界确定区间的更新方式。' },
+  { id: 'dsu', file: 'dsu.html', section: '数据结构', title: '并查集', english: 'Disjoint Set Union', level: '提高', prereq: '数组、循环、递归、排序', time: 16, tags: '并查集 DSU 路径压缩 按大小合并 连通性 修复公路', summary: '合并不相交的集合，快速判断两个元素是否已经连通。', tip: '先找出两个元素所在集合的根，只在根不同的时候合并。' },
+  { id: 'knapsack', file: 'knapsack.html', section: '动态规划', title: '背包问题', english: '0-1 Knapsack', level: '提高', prereq: '数组、循环、枚举', time: 17, tags: '背包问题 01 背包 动态规划 状态转移 倒序 采药 小 A 点菜', summary: '在容量限制下选取物品，使总价值最大，也可以统计恰好装满的方案数。', tip: '每件物品只能选一次时，倒序更新可保证转移只读取加入它之前的结果。' },
+  { id: 'fenwick', file: 'fenwick.html', section: '数据结构', title: '树状数组', english: 'Fenwick Tree', level: '进阶', prereq: '数组、前缀和与差分、二进制', time: 17, tags: '树状数组 Fenwick BIT lowbit 单点修改 区间求和 区间加', summary: '在数组发生单点修改后，仍能快速查询任意区间的元素之和。', tip: '每个位置存一个以它为右端点的区间和；查询时向左取不重叠的区间。' },
+  { id: 'sam', file: 'sam.html', section: '字符串', title: '后缀自动机', english: 'Suffix Automaton', level: '高阶', prereq: '字符串、集合、有向图', time: 36, tags: 'SAM Suffix Automaton endpos 后缀链接 clone 克隆 不同子串', summary: '用有向图表示字符串的全部子串，统计不同子串的个数和出现次数。', tip: '区分字符转移和后缀链接：前者对应在末尾添加字符，后者对应取后缀。' },
   { id: 'roadmap', file: 'roadmap.html', section: '学习路线', title: '学习路线', time: 4, tip: '不必按目录顺序读完。能独立解决一个小问题，就可以试着往前走一步。' },
   { id: 'home', file: 'index.html', section: '首页', title: '首页' }
 ];

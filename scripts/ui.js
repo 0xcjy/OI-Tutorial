@@ -1,7 +1,7 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
-import { groups, pages } from './catalog.js';
+import { groups, pages, difficulty } from './catalog.js';
 
 const channel = process.env.BROWSER_CHANNEL || (process.platform === 'win32' ? 'msedge' : 'chromium');
 const browser = await chromium.launch({ channel });
@@ -28,6 +28,7 @@ try {
     if (file !== 'index.html') assert.equal(await $('article h2').count(), await $('.outline a').count());
     assert.equal(await page.evaluate(() => [...document.images].every(img => img.naturalWidth > 0)), true);
     if (level) {
+      assert.equal(await $('.meta .level').innerText(), difficulty(level).label);
       const links = await $('article a[href^="https://www.luogu.com.cn/problem/"]').evaluateAll(items => items.map(a => a.href));
       assert.ok(new Set(links).size >= 3, `${file} 缺少练习题`);
       const pictures = await $('article img[src$=".svg"]').all();
@@ -48,6 +49,12 @@ try {
   assert.deepEqual(await $('.lesson').evaluateAll(links => links.map(a => a.getAttribute('href'))), pages.filter(p => p.level).map(p => p.file));
   assert.equal(await $('.category-list a').count(), groups.length);
   await size(390, 844);
+  for (const level of new Set(pages.map(p => p.level).filter(Boolean))) {
+    await $(`.level-filter [data-filter="${level}"]`).click();
+    assert.deepEqual(await $('.lesson:visible').evaluateAll(items => items.map(a => a.getAttribute('href'))), pages.filter(p => p.level === level).map(p => p.file));
+  }
+  await $('.level-filter [data-filter="all"]').click();
+  assert.equal(await $('.lesson:visible').count(), pages.filter(p => p.level).length);
   await page.screenshot({ path: '.test/home-mobile.png' });
   assert.ok(await page.evaluate(() => document.querySelector('.home-art img').getBoundingClientRect().bottom <= document.querySelector('.home-hero p').getBoundingClientRect().top));
   await $('#chat-open').click();

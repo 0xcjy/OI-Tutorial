@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve, join } from 'node:path';
-import { groups, pages } from './catalog.js';
+import { groups, pages, difficulty } from './catalog.js';
 
 const read = file => readFileSync(file, 'utf8').replaceAll('\r\n', '\n');
 const sequence = seed => mod => (seed = seed * 48271 % 2147483647) % mod;
@@ -19,7 +19,10 @@ const search = read('dist/assets/search.js');
 assert.doesNotMatch([...built.values(), search].join('\n'), /编写规范|代码风格规范|(?:writing|style)\.html/);
 const index = JSON.parse(search.slice('window.searchIndex='.length, -1));
 for (const { id, file, section, level, title } of pages) {
-  if (!level) continue;
+  if (['home', 'roadmap'].includes(id)) continue;
+  const { label } = difficulty(level);
+  assert.ok(built.get(file).includes(`>${label}</span>`), `${file} 难度标注不一致`);
+  assert.ok(index.some(item => item.url === file && item.level === label));
   assert.ok(groups.find(g => g[0] === section)?.[2].some(t => t[0] === id && t[1] === title));
   assert.ok(built.get('index.html').includes(`href="${file}"`), `首页缺少 ${file}`);
   assert.ok(built.get('roadmap.html').includes(`id="${id}" href="${file}"`), `学习路线缺少 ${file}`);
