@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 330" font-family="Segoe UI, Microsoft YaHei, sans-serif" text-anchor="middle" font-size="17" role="img" aria-labelledby="title desc">
+  <title id="title">沿后缀链接合并结束位置集合</title>
+  <desc id="desc">状态 6 的结束位置 2 和 4 分别来自状态 3 和 5。状态 8 的结束位置 3 和 5 分别来自状态 4 和 7。根汇总状态 2、6 和 8 的全部五个位置。</desc>
+  <style>
+    svg { --bg:#f5f9fa; --text:#243542; --node:#e1f6ee; --line:#289e7b; --arrow:#718594; --clone:#fff0da; --edge:#e9a347; --hint:#526675; fill:var(--text); }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#1e2630; --text:#f0f5fa; --node:#163d35; --line:#54dfb4; --arrow:#a3b1c2; --clone:#473623; --edge:#e9a347; --hint:#c1cfdd; }
+    }
+    .edges { stroke:var(--arrow); fill:none; stroke-width:2; marker-end:url(#up); }
+    .ordinary { fill:var(--node); stroke:var(--line); }
+    .clone { fill:var(--clone); stroke:var(--edge); }
+    .hint { fill:var(--hint); font-size:16px; }
+  </style>
+  <defs><marker id="up" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="var(--arrow)"/></marker></defs>
+  <rect width="660" height="330" rx="14" fill="var(--bg)"/>
+  <rect x="238" y="18" width="184" height="47" rx="10" fill="none" stroke="var(--arrow)" stroke-width="1.6"/>
+  <text x="330" y="48" font-weight="600">根 1　共 5 个位置</text>
+  <g class="edges"><path d="M77 230V92Q77 42 132 42H232"/><path d="M260 121L304 70"/><path d="M509 121L383 70"/><path d="M202 230L238 182"/><path d="M328 230L288 182"/><path d="M455 230L492 182"/><path d="M582 230L544 182"/></g>
+  <g class="clone" stroke-width="1.6"><rect x="169" y="122" width="187" height="55" rx="10"/><rect x="425" y="122" width="187" height="55" rx="10"/></g>
+  <g font-weight="600"><text x="262" y="156">状态 6　{2, 4}</text><text x="518" y="156">状态 8　{3, 5}</text></g>
+  <g class="ordinary" stroke-width="1.6">
+    <rect x="25" y="232" width="104" height="43" rx="9"/><rect x="150" y="232" width="104" height="43" rx="9"/><rect x="276" y="232" width="104" height="43" rx="9"/><rect x="403" y="232" width="104" height="43" rx="9"/><rect x="530" y="232" width="104" height="43" rx="9"/>
+  </g>
+  <g font-weight="600"><text x="77" y="260">状态 2</text><text x="202" y="260">状态 3</text><text x="328" y="260">状态 5</text><text x="455" y="260">状态 4</text><text x="582" y="260">状态 7</text></g>
+  <g class="hint"><text x="77" y="303">位置 1</text><text x="202" y="303">位置 2</text><text x="328" y="303">位置 4</text><text x="455" y="303">位置 3</text><text x="582" y="303">位置 5</text></g>
+</svg>

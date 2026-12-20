@@ -1,0 +1,290 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
+import { resolve, join } from 'node:path';
+import { groups, pages } from './catalog.js';
+
+const read = file => readFileSync(file, 'utf8').replaceAll('\r\n', '\n');
+const sequence = seed => mod => (seed = seed * 48271 % 2147483647) % mod;
+const built = new Map(pages.map(p => [p.file, read(`dist/${p.file}`)]));
+assert.match(built.get('index.html'), /class="home-hero"/);
+assert.doesNotMatch(built.get('index.html'), /class="demo"/);
+assert.match(built.get('binary-search.html'), /class="demo"/);
+assert.equal(pages.find(p => p.id === 'binary-search').file, 'binary-search.html');
+const topics = groups.flatMap(g => g[2]);
+assert.equal(new Set(topics.map(t => t[0])).size, topics.length);
+assert.equal(new Set(topics.map(t => t[1])).size, topics.length);
+assert.deepEqual(readdirSync('dist').filter(f => f.endsWith('.html')).sort(), [...built.keys()].sort());
+assert.doesNotMatch([...built.values(), read('dist/assets/search.js')].join('\n'), /编写规范|代码风格规范|(?:writing|style)\.html/);
+for (const [file, html] of built) {
+  assert.ok(!/<p>@(?:include |roadmap)|katex-error/.test(html), `未渲染的指令或公式：${file}`);
+  const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
+  assert.equal(ids.length, new Set(ids).size, `重复锚点 ${file}`);
+  for (const [, target] of html.matchAll(/href="([^"]+)"/g)) {
+    if (/^https?:|^assets\//.test(target)) continue;
+    const [path, id] = target.split('#');
+    const dest = built.get(path || file);
+    assert.ok(dest && (!id || dest.includes(`id="${id}"`)), `${file} → ${target}`);
+  }
+}
+console.log('静态页面和内部链接检查通过');
+
+mkdirSync('.test', { recursive: true });
+const sources = readdirSync('docs/code', { recursive: true }).filter(name => name.endsWith('.cpp'));
+assert.ok(sources.length);
+for (const name of sources) {
+  const src = join('docs/code', name);
+  const sample = join('docs/examples', name.slice(0, -4));
+  const cpp = read(src);
+  assert.doesNotMatch(cpp, /\t|\n\n\n|[ \t]+$/m, '请检查缩进、空行和行尾空格');
+  assert.doesNotMatch(cpp, /#include\s*<bits\/|#define\s+int\b|using namespace std/);
+  const binary = resolve('.test', 'example' + (process.platform === 'win32' ? '.exe' : ''));
+  const run = input => execFileSync(binary, [], { input, encoding: 'utf8', timeout: 5000 }).replaceAll('\r\n', '\n');
+  for (const std of ['c++14', 'c++17', 'c++20']) {
+    execFileSync(process.env.CXX || 'g++', [`-std=${std}`, '-O2', '-Wall', '-Wextra', '-pedantic-errors', '-Werror', src, '-o', binary], { stdio: 'inherit' });
+    assert.equal(run(read(`${sample}.in`)), read(`${sample}.ans`));
+    console.log(`${name} ${std} 编译与样例通过`);
+  }
+  if (name.endsWith('binary-search_1.cpp')) {
+    const cases = [[[7], 7], [[7], 3], [[7], 10], [[2, 4], 4], [[2, 4], 2], [[-1, 0, 0, 0, 1], 0],
+      [[-1000000000, 1000000000], 1000000000], [Array.from({ length: 100000 }, (_, i) => i), 99999]];
+    let seed = 17;
+    const rand = () => (seed = seed * 48271 % 2147483647);
+    for (let i = 0; i < 60; ++i) {
+      const a = Array.from({ length: rand() % 35 + 1 }, () => rand() % 21 - 10).sort((a, b) => a - b);
+      cases.push([a, rand() % 25 - 12]);
+    }
+    for (const [a, x] of cases) {
+      const input = `${a.length} ${x}\n${a.join(' ')}\n`;
+      const result = run(input);
+      assert.match(result, /^-?\d+\n$/);
+      const ans = Number(result);
+      assert.ok(a.includes(x) ? a[ans - 1] === x : ans === -1, `${input.slice(0, 120)} → ${ans}`);
+    }
+    console.log(`${cases.length} 组边界与随机对照通过`);
+  }
+  if (name.endsWith('sam_2.cpp')) {
+    const cases = ['a', 'abcde', 'abcbc', 'abcbcb', 'abb', 'banana', 'aaaaa', 'mississippi', 'abababab'];
+    for (let i = 2; i < 64; ++i) cases.push(i.toString(2).slice(1).replaceAll('0', 'a').replaceAll('1', 'b'));
+    for (const s of cases) {
+      const count = new Map();
+      let best = 0;
+      for (let l = 0; l < s.length; ++l) {
+        for (let r = l + 1; r <= s.length; ++r) {
+          const sub = s.slice(l, r);
+          const times = (count.get(sub) || 0) + 1;
+          count.set(sub, times);
+          if (times > 1) best = Math.max(best, times * sub.length);
+        }
+      }
+      assert.equal(run(s + '\n'), `${best}\n`, s);
+    }
+    // 对 a^n，长为 k 的串出现 n-k+1 次，最大乘积在中间两种长度之一取得。
+    assert.equal(run('a'.repeat(1000000) + '\n'), '250000500000\n');
+    assert.equal(run('a' + 'b'.repeat(999999) + '\n'), '250000000000\n');
+    console.log(`P3804：${cases.length} 组暴力对照、2 组百万字符输入通过`);
+  }
+  if (name.endsWith('sam_3.cpp')) {
+    const cases = [['abcbc', 'cbcbcx'], ['abcbc', 'c'], ['abc', 'yz'], ['xyz', 'xyz'], ['aaaaa', 'aa'], ['abc', 'ac']];
+    let seed = 37;
+    const rand = () => (seed = seed * 48271 % 2147483647);
+    const word = () => Array.from({ length: 1 + rand() % 25 }, () => 'abcd'[rand() % 4]).join('');
+    for (let i = 0; i < 65; ++i) cases.push([word(), word()]);
+    for (const [s, t] of cases) {
+      let best = 0;
+      for (let l = 0; l < s.length; ++l) {
+        for (let r = l + 1; r <= s.length; ++r) {
+          if (t.includes(s.slice(l, r))) best = Math.max(best, r - l);
+        }
+      }
+      assert.equal(run(`${s}\n${t}\n`), `${best}\n`, `${s} / ${t}`);
+    }
+    const s = 'a' + 'b'.repeat(249999);
+    assert.equal(run(`${s}\n${s}\n`), '250000\n');
+    assert.equal(run(`${s}\n${'b'.repeat(249999)}x\n`), '249999\n');
+    console.log(`SP1811：${cases.length} 组暴力对照、2 组双串满长输入通过`);
+  }
+  if (name.endsWith('sam_1.cpp')) {
+    const cases = new Set(['a', 'aa', 'abb', 'abcb', 'abcbc', 'abcbcb', 'banana', 'mississippi', 'abacaba', 'abcdefghijklmnopqrstuvwxyz']);
+    for (let i = 2; i < 128; ++i) cases.add(i.toString(2).slice(1).replaceAll('0', 'a').replaceAll('1', 'b'));
+    let seed = 47;
+    for (let i = 0; i < 35; ++i) {
+      const rand = () => (seed = seed * 48271 % 2147483647);
+      cases.add(Array.from({ length: 10 + rand() % 40 }, () => 'abcde'[rand() % 5]).join(''));
+    }
+    for (const s of cases) {
+      const subs = new Set();
+      for (let i = 0; i < s.length; ++i) {
+        for (let j = i + 1; j <= s.length; ++j) subs.add(s.slice(i, j));
+      }
+      assert.equal(run(s + '\n'), `${subs.size}\n`, s);
+    }
+    // 两段等长的单字符块：除纯 a 和纯 b 外，每对正长度只产生一种跨界子串。
+    const k = 50000;
+    assert.equal(run('a'.repeat(k) + 'b'.repeat(k) + '\n'), `${k * k + 2 * k}\n`);
+    assert.equal(run('a' + 'b'.repeat(99999) + '\n'), '199999\n');
+    console.log(`SAM：${cases.size} 组暴力对照、2 组十万字符极限输入通过`);
+  }
+  if (name.endsWith('prefix-sum_1.cpp')) {
+    let seed = 59;
+    const rand = () => (seed = seed * 48271 % 2147483647);
+    for (let t = 0; t < 35; ++t) {
+      const n = rand() % 30 + 1;
+      const a = Array.from({ length: n }, () => rand() % 201 - 100);
+      const queries = Array.from({ length: 25 }, () => {
+        const l = rand() % n;
+        const r = l + rand() % (n - l);
+        return [l, r];
+      });
+      const input = `${n} ${queries.length}\n${a.join(' ')}\n` + queries.map(([l, r]) => `${l + 1} ${r + 1}\n`).join('');
+      const expected = queries.map(([l, r]) => `${a.slice(l, r + 1).reduce((sum, x) => sum + x, 0)}\n`).join('');
+      assert.equal(run(input), expected);
+    }
+    assert.equal(run(`200000 1\n${Array(200000).fill(1000000000).join(' ')}\n1 200000\n`), '200000000000000\n');
+    console.log('前缀和：875 组随机区间朴素对照及 20 万项极值通过');
+  }
+  if (name.endsWith('prefix-sum_2.cpp')) {
+    const check = (a, c) => {
+      let best = -Infinity, expected;
+      for (let l = 0; l + c <= a.length; ++l) {
+        for (let u = 0; u + c <= a[0].length; ++u) {
+          let sum = 0;
+          for (let i = l; i < l + c; ++i) {
+            for (let j = u; j < u + c; ++j) sum += a[i][j];
+          }
+          if (sum > best) {
+            best = sum;
+            expected = `${l + 1} ${u + 1}\n`;
+          }
+        }
+      }
+      assert.equal(run(`${a.length} ${a[0].length} ${c}\n${a.map(row => row.join(' ')).join('\n')}\n`), expected);
+    };
+    check([[-8]], 1);
+    check([[-9, -5], [-2, -2]], 1);
+    const rand = sequence(61);
+    for (let t = 0; t < 50; ++t) {
+      const n = rand(7) + 1, m = rand(7) + 1;
+      check(Array.from({ length: n }, () => Array.from({ length: m }, () => rand(21) - 10)), rand(Math.min(n, m)) + 1);
+    }
+    const row = `${Array(1000).fill(1000000000).join(' ')}\n`;
+    assert.equal(run(`1000 1000 1000\n${row.repeat(1000)}`), '1 1\n');
+    console.log('二维前缀和：52 组逐格求和对照及百万格输入通过');
+  }
+  if (name.endsWith('two-pointers_1.cpp')) {
+    let seed = 67;
+    const rand = () => (seed = seed * 48271 % 2147483647);
+    const cases = [[[7], 14], [[-5, 5], 0], [[2, 2], 4], [[-10, 3, 8], -7], [[-1000000000, 1000000000], 0],
+      [[2000000000, 2000000000], 4000000000], [[-2000000000, -2000000000], -4000000000]];
+    for (let t = 0; t < 120; ++t) {
+      const n = rand() % 35 + 1;
+      cases.push([Array.from({ length: n }, () => rand() % 41 - 20), rand() % 81 - 40]);
+    }
+    for (const [a, x] of cases) {
+      let found = false;
+      for (let i = 0; i < a.length; ++i) {
+        for (let j = i + 1; j < a.length; ++j) {
+          if (a[i] + a[j] === x) found = true;
+        }
+      }
+      assert.equal(run(`${a.length} ${x}\n${a.join(' ')}\n`), `${found ? 'Yes' : 'No'}\n`, `${a} / ${x}`);
+    }
+    console.log(`双指针：${cases.length} 组暴力对照通过`);
+  }
+  if (name.endsWith('two-pointers_2.cpp')) {
+    const rand = sequence(71);
+    for (let t = 0; t < 60; ++t) {
+      const a = Array.from({ length: rand(20) + 1 }, () => rand(20) + 1);
+      const c = rand(25) + 1;
+      let count = 0;
+      for (const x of a) for (const y of a) if (x - y === c) ++count;
+      assert.equal(run(`${a.length} ${c}\n${a.join(' ')}\n`), `${count}\n`);
+    }
+    assert.equal(run(`200000 2\n${'3 '.repeat(100000)}${'1 '.repeat(100000)}\n`), '10000000000\n');
+    console.log('数对计数：60 组枚举对照及百亿答案通过');
+  }
+  if (name.endsWith('sliding-window_1.cpp')) {
+    const rand = sequence(73);
+    const cases = [[[0], 1], [[6], 6], [[1, 1, 6], 6], [[0, 2, 0, 2], 4]];
+    for (let t = 0; t < 80; ++t) {
+      cases.push([Array.from({ length: rand(20) + 1 }, () => rand(9)), rand(100) + 1]);
+    }
+    for (const [a, target] of cases) {
+      let best = Infinity;
+      for (let l = 0; l < a.length; ++l) {
+        let sum = 0;
+        for (let r = l; r < a.length; ++r) {
+          sum += a[r];
+          if (sum >= target) best = Math.min(best, r - l + 1);
+        }
+      }
+      assert.equal(run(`${a.length} ${target}\n${a.join(' ')}\n`), `${Number.isFinite(best) ? best : -1}\n`);
+    }
+    assert.equal(run(`100000 100000000000000\n${'1000000000 '.repeat(100000)}\n`), '100000\n');
+    console.log(`滑动窗口：${cases.length} 组枚举对照及十万项极值通过`);
+  }
+  if (name.endsWith('sliding-window_2.cpp')) {
+    const rand = sequence(79);
+    const cases = [[[1], 1], [[1, 2, 1, 2], 2], [[2, 5, 3, 1, 3, 2, 4, 1, 1, 5, 4, 3], 5]];
+    for (let t = 0; t < 60; ++t) {
+      const m = rand(7) + 1;
+      const a = [...Array.from({ length: m }, (_, i) => i + 1), ...Array.from({ length: rand(16) }, () => rand(m) + 1)];
+      for (let i = a.length - 1; i > 0; --i) {
+        const j = rand(i + 1);
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      cases.push([a, m]);
+    }
+    for (const [a, m] of cases) {
+      let x = 0, y = a.length - 1;
+      for (let l = 0; l < a.length; ++l) {
+        const seen = new Set();
+        for (let r = l; r < a.length; ++r) {
+          seen.add(a[r]);
+          if (seen.size === m && r - l < y - x) [x, y] = [l, r];
+        }
+      }
+      assert.equal(run(`${a.length} ${m}\n${a.join(' ')}\n`), `${x + 1} ${y + 1}\n`);
+    }
+    assert.equal(run(`1000000 2\n${'1 '.repeat(999999)}2\n`), '999999 1000000\n');
+    console.log(`逛画展：${cases.length} 组枚举对照及百万项输入通过`);
+  }
+  if (name.endsWith('binary-answer_1.cpp')) {
+    const rand = sequence(83);
+    const cases = [[[1], 1], [[1], 2], [[4, 4], 1], [[2, 5, 5], 13]];
+    for (let t = 0; t < 60; ++t) {
+      cases.push([Array.from({ length: rand(10) + 1 }, () => rand(25) + 1), rand(70) + 1]);
+    }
+    for (const [a, k] of cases) {
+      let best = 0;
+      for (let len = 1; len <= Math.max(...a); ++len) {
+        let count = 0;
+        for (const rope of a) {
+          for (let rem = rope; rem >= len; rem -= len) ++count;
+        }
+        if (count >= k) best = len;
+      }
+      assert.equal(run(`${a.length} ${k}\n${a.join(' ')}\n`), `${best}\n`);
+    }
+    assert.equal(run(`100000 100000000000000\n${'1000000000 '.repeat(100000)}\n`), '1\n');
+    console.log(`切绳：${cases.length} 组枚举对照及 10^14 段计数通过`);
+  }
+  if (name.endsWith('binary-answer_2.cpp')) {
+    const rand = sequence(89);
+    const cases = [[[2], 1], [[1, 1], 1], [[1, 1, 1, 1, 6], 5]];
+    for (let t = 0; t < 60; ++t) {
+      const a = Array.from({ length: rand(10) + 2 }, () => rand(25) + 1);
+      cases.push([a, rand(a.reduce((sum, h) => sum + h, 0) - 1) + 1]);
+    }
+    for (const [a, m] of cases) {
+      let best = 0;
+      for (let h = 0; h <= Math.max(...a); ++h) {
+        const total = a.map(tree => tree > h ? tree - h : 0).reduce((sum, wood) => sum + wood, 0);
+        if (total >= m) best = h;
+      }
+      assert.equal(run(`${a.length} ${m}\n${a.join(' ')}\n`), `${best}\n`);
+    }
+    assert.equal(run(`1000000 2000000000\n${'400000 '.repeat(1000000)}\n`), '398000\n');
+    console.log(`砍树：${cases.length} 组枚举对照及百万项极值通过`);
+  }
+}

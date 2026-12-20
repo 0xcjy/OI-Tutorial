@@ -1,0 +1,46 @@
+.demo { --accent: #008967; --point: #ce6d13; --box: #e3f7ef; --stroke: #7cd5b7; margin: 23px 0; border: 1px solid var(--edge); border-radius: 14px; overflow: hidden; box-shadow: 0 3px 9px #12373b05; container-type: inline-size; }
+[data-theme=dark] .demo { --box: #17473e; --stroke: #2c9479; --point: #ffc072; }
+.demo-head,.demo-head strong,.demo-head label,.demo-controls,.demo figcaption { display: flex; align-items: center; }
+.demo-head { padding: 16px 22px 6px; justify-content: space-between; }
+.demo-head strong { gap: 9px; font-size: 15px; }
+.demo-head svg { color: var(--green); }
+.demo-head label { gap: 9px; font-size: 14px; color: var(--muted); }
+.demo select { background: var(--bg); color: var(--title); font-weight: 600; padding: 4px 7px; border: 1px solid var(--edge); border-radius: 6px; cursor: pointer; }
+.array { display: block; width: 95%; max-width: 720px; margin: 9px auto 0; overflow: visible; text-anchor: middle; dominant-baseline: central; }
+.cell use { fill: var(--box); stroke: var(--stroke); stroke-width: 1.4; }
+.cell text { fill: var(--title); font: 600 22px 'Segoe UI',sans-serif; }
+.cell .index,.cell text:last-child { font-size: 15px; font-weight: 400; fill: var(--muted); }
+.mid use { fill: #fff0d9; stroke: #f4a541; stroke-width: 2; }
+.mid text:not(:last-child) { fill: #b6590b; }
+[data-theme=dark] .mid use { fill: #473623; stroke: #d99d53; }
+[data-theme=dark] .mid text:not(:last-child) { fill: #ffc578; }
+.excluded use { fill: var(--panel); stroke: var(--edge); stroke-dasharray: 4 3; }
+.excluded text { fill: var(--dim); }
+.found use { fill: var(--accent); stroke: var(--accent); }
+.found text:not(:last-child) { fill: white; }
+.pointer { fill: var(--green); color: var(--green); font: italic 600 20px Georgia,serif; }
+.pointer.center { fill: var(--point); color: var(--point); }
+.pointer path,.demo button svg { stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.demo figcaption { gap: 13px; justify-content: center; line-height: 1.65; font-size: 14px; padding: 5px 15px 21px; }
+.demo figcaption b { color: var(--point); font: 600 16px/1.5 Consolas,monospace; white-space: nowrap; }
+.demo-controls { padding: 12px 21px; border-top: 1px solid var(--line); background: var(--side); gap: 10px; }
+.demo button { border: 1px solid var(--edge); border-radius: 7px; padding: 0 12px; background: var(--bg); height: 34px; font-size: 14px; }
+.demo button svg { width: 16px; height: 16px; }
+.demo .reset { border: none; padding: 0 4px; color: var(--muted); background: none; }
+.demo .reset svg { width: 18px; height: 18px; }
+.demo .next { background: var(--accent); color: white; border-color: var(--accent); }
+.demo .next:hover { color: white; background: #047357; }
+.steps { margin-right: auto; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+@container (max-width: 510px) {
+  .demo-head { padding: 12px; }
+  .demo-head label,.demo-head strong,.demo button,.steps { font-size: 13px; gap: 4px; }
+  .array { width: 100%; }
+  .cell text { font-size: 28px; }
+  .cell text:last-child { font-size: 23px; }
+  .pointer { font-size: 27px; }
+  .demo figcaption { flex-wrap: wrap; font-size: 13px; gap: 4px 8px; padding: 9px 8px 14px; text-align: center; }
+  .demo figcaption b { font-size: 14px; }
+  .demo-controls { padding: 10px; gap: 5px; }
+  .demo button { padding: 0 7px; }
+  .demo .reset { padding: 0 2px; }
+}

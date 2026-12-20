@@ -1,0 +1,82 @@
+.sam-card {
+  --amber: #b96112; --gold: #fff1d9; --gold-line: #e9a347; --arrow: #8997a8;
+  margin: 22px 0; padding: 0; border: 1px solid var(--edge); border-radius: 14px;
+  overflow: hidden; container-type: inline-size; font-size: 14px; line-height: 1.65;
+}
+[data-theme=dark] .sam-card { --amber: #ffc578; --gold: #473623; --gold-line: #d99d53; --arrow: #a2b0bf; }
+.sam-card button { font-size: 14px; padding: 5px 13px; border-radius: 7px; }
+.sam-bar,.sam-actions,.sam-progress,.sam-inspect,.sam-ends figcaption,.sam-key { display: flex; align-items: center; gap: 12px; }
+.sam-bar { justify-content: space-between; padding: 17px 21px 6px; }
+.sam-bar strong { font-size: 16px; display: inline-flex; align-items: center; gap: 8px; }
+.sam-bar svg { width: 20px; height: 20px; fill: none; stroke: var(--green); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.sam-tabs { display: flex; background: var(--panel); border-radius: 9px; padding: 3px; color: var(--muted); }
+.sam-tabs [aria-pressed=true] { color: var(--green); background: var(--bg); font-weight: 600; box-shadow: 0 1px 5px #26354120; }
+.sam-align,.sam-net { width: 96%; max-width: 670px; display: block; margin: 6px auto; text-anchor: middle; dominant-baseline: central; fill: var(--title); font: 600 24px Consolas,monospace; }
+.sam-idx { fill: var(--muted); font-size: 17px; font-weight: 400; }
+#sam-letters rect { fill: var(--panel); stroke: var(--edge); stroke-width: 1.4; }
+.sam-hits rect { stroke: var(--green); fill: var(--mint); stroke-width: 1.7; }
+.sam-sub,.sam-set,.sam-dots { fill: var(--green); }
+.sam-set { font-size: 21px; }
+.sam-guide { fill: none; stroke: var(--green); stroke-width: 1.8; stroke-dasharray: 4 4; }
+.different .sam-first .sam-hits rect { stroke: var(--gold-line); fill: var(--gold); }
+.different .sam-first :is(.sam-dots,.sam-set,.sam-sub) { fill: var(--amber); }
+.different .sam-guide { display: none; }
+.sam-card figcaption { padding: 14px 22px; }
+.sam-ends figcaption,.sam-actions { border-top: 1px solid var(--line); background: var(--side); }
+.sam-ends figcaption strong,.sam-inspect strong { color: var(--green); flex-shrink: 0; }
+.different figcaption strong { color: var(--amber); }
+.sam-progress { color: var(--muted); justify-content: center; margin: 17px 0 0; font-size: 13px; }
+.sam-progress div { display: flex; gap: 6px; }
+.sam-progress button { width: 31px; height: 32px; padding: 0; font: 600 18px Consolas,monospace; background: var(--panel); border: 1px solid var(--line); }
+.sam-progress .read { background: var(--mint); color: var(--green); border-color: var(--light-edge); }
+.sam-progress .read[aria-pressed=true],.sam-actions .sam-next { color: white; background: #008665; border-color: #008665; }
+.sam-edge path { fill: none; stroke: var(--arrow); stroke-width: 2.4; }
+#sam-arrow { fill: var(--arrow); }
+#sam-redirect,.sam-edge.changed text { fill: var(--green); }
+.sam-edge.link path { stroke-dasharray: 6 4; }
+.sam-edge.changed path { stroke: var(--green); }
+.sam-edge text { paint-order: stroke; stroke: var(--bg); stroke-width: 9px; font-size: 20px; }
+.sam-node { cursor: pointer; outline: none; }
+.sam-node circle { stroke: var(--arrow); stroke-width: 1.8; fill: var(--panel); }
+.sam-node.clone circle { fill: var(--gold); stroke: var(--gold-line); }
+.sam-node.clone .inner { fill: none; stroke-width: 1.3; }
+.sam-node:is(:focus-visible,:hover,[aria-pressed=true]) circle:first-child { stroke: var(--green); stroke-width: 3; }
+.sam-node[aria-pressed=true]:not(.clone) circle { fill: var(--mint); }
+.sam-node:focus-visible circle:first-child { stroke-dasharray: 5 3; }
+.sam-key { justify-content: center; gap: 20px; font-size: 13px; color: var(--muted); }
+.sam-key span { display: flex; align-items: center; gap: 6px; }
+.sam-key span::before { content: ''; width: 11px; height: 11px; border-radius: 50%; background: var(--panel); border: 1px solid var(--arrow); }
+.sam-key span:nth-child(2)::before { background: var(--gold); border: 3px double var(--gold-line); width: 9px; height: 9px; }
+.sam-key span:last-child::before { content: '→'; color: var(--green); border: 0; background: transparent; width: auto; height: auto; font: bold 18px/1 sans-serif; }
+.sam-inspect { background: var(--tint); border-radius: 8px; padding: 12px 15px; margin: 18px 21px 0; }
+.sam-actions { padding: 12px 20px; color: var(--muted); }
+.sam-actions button { border: 1px solid var(--edge); background: var(--bg); }
+.sam-actions span { margin-right: auto; }
+.sam-actions .sam-reset { border: 0; background: none; padding-left: 0; }
+.sam-actions .sam-next:not(:disabled):hover { background: #007357; color: white; }
+.sam-scroll { overflow-x: auto; margin: 20px 0; }
+article .sam-scroll img { width: 100%; min-width: 460px; margin: 0; }
+@media (max-width: 600px) {
+  article:has(.sam-card) h1 span { display: block; margin: 6px 0 0; }
+}
+@container (max-width: 520px) {
+  .sam-bar { padding: 12px 10px 4px; gap: 4px; }
+  .sam-bar strong { font-size: 14px; gap: 4px; }
+  .sam-bar svg { width: 16px; }
+  .sam-tabs button,.sam-actions button { padding: 5px 8px; font-size: 13px; }
+  .sam-align,.sam-net { width: 100%; font-size: 29px; }
+  .sam-idx,.sam-edge text { font-size: 24px; }
+  .sam-set { font-size: 25px; }
+  .sam-card figcaption,.sam-actions { padding: 12px; gap: 8px; font-size: 13px; }
+  .sam-key { font-size: 12px; gap: 10px; }
+  .sam-progress { gap: 8px; font-size: 12px; }
+  .sam-progress div { gap: 3px; }
+  .sam-progress button { width: 26px; height: 30px; }
+  .sam-inspect { margin: 12px 10px 0; gap: 6px; font-size: 13px; flex-wrap: wrap; padding: 9px; }
+}
+@container (max-width: 315px) {
+  .sam-bar svg { display: none; }
+  .sam-tabs button { padding: 5px; }
+  .sam-progress { gap: 4px; }
+  .sam-key,.sam-key span { gap: 4px; }
+}

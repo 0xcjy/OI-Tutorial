@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 222" role="img" aria-labelledby="title desc">
+  <title id="title">左端点从 1 移到 2 时区间和的变化</title>
+  <desc id="desc">数组为 2、0、3、1、2、4。区间 [1,4] 的和为 6。移出第一个元素 2 后，区间 [2,4] 的和为 4，小于题目要求的 6。</desc>
+  <style>
+    .bg { fill: #f5f9fa; }
+    .box { fill: #e9eff3; stroke: #8296a1; }
+    .in { fill: #d0f2e6; stroke: #16715c; stroke-width: 2.5; }
+    .txt { fill: #223841; }
+    .idx { fill: #435c67; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #1d2832; }
+      .box { fill: #2e3e4b; stroke: #8799a8; }
+      .in { fill: #203f38; stroke: #64dfb5; }
+      .txt { fill: #f3f7fa; }
+      .idx { fill: #c1d0db; }
+    }
+  </style>
+  <rect class="bg" width="360" height="222" rx="12"/>
+  <g font-family="system-ui, sans-serif">
+    <g class="txt" font-size="16" font-weight="600">
+      <text x="27" y="30">移动前：l = 1，r = 4，s = 6</text>
+      <text x="27" y="126">移动后：l = 2，r = 4，s = 6 − 2 = 4</text>
+    </g>
+    <g>
+      <rect class="in" x="27" y="45" width="46" height="33" rx="5"/>
+      <rect class="in" x="79" y="45" width="46" height="33" rx="5"/>
+      <rect class="in" x="131" y="45" width="46" height="33" rx="5"/>
+      <rect class="in" x="183" y="45" width="46" height="33" rx="5"/>
+      <rect class="box" x="235" y="45" width="46" height="33" rx="5"/>
+      <rect class="box" x="287" y="45" width="46" height="33" rx="5"/>
+      <rect class="box" x="27" y="141" width="46" height="33" rx="5"/>
+      <rect class="in" x="79" y="141" width="46" height="33" rx="5"/>
+      <rect class="in" x="131" y="141" width="46" height="33" rx="5"/>
+      <rect class="in" x="183" y="141" width="46" height="33" rx="5"/>
+      <rect class="box" x="235" y="141" width="46" height="33" rx="5"/>
+      <rect class="box" x="287" y="141" width="46" height="33" rx="5"/>
+    </g>
+    <g class="txt" font-size="18" text-anchor="middle">
+      <text x="50 102 154 206 258 310" y="68">203124</text>
+      <text x="50 102 154 206 258 310" y="164">203124</text>
+    </g>
+    <g class="idx" font-size="15" text-anchor="middle">
+      <text x="50 102 154 206 258 310" y="98">123456</text>
+      <text x="50 102 154 206 258 310" y="194">123456</text>
+    </g>
+  </g>
+</svg>

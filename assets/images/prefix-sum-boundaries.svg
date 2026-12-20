@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 166" role="img" aria-labelledby="title desc">
+  <title id="title">用前缀和计算第 2 至第 4 项的和</title>
+  <desc id="desc">前四项 3、1、4、1 的和是 9。减去第一项 3，得到第 2 至第 4 项的和 6。虚线框标出两行共有的第一项，实线框标出所求区间。</desc>
+  <style>
+    svg { --bg:#f4f8fc; --fg:#142b41; --line:#71899f; --box:#e2ebf5; --pick:#c7f1e7; --edge:#006a59; }
+    @media (prefers-color-scheme: dark) { svg { --bg:#142131; --fg:#edf6ff; --line:#96abc1; --box:#2b3c50; --pick:#154a43; --edge:#79dcc7; } }
+    text { fill:var(--fg); font:16px sans-serif; text-anchor:middle; }
+    .base { fill:var(--box); stroke:var(--line); stroke-dasharray:4 3; }
+    .pick { fill:var(--pick); stroke:var(--edge); stroke-width:2; }
+  </style>
+  <rect x="1" y="1" width="358" height="164" rx="12" fill="var(--bg)" stroke="var(--line)"/>
+  <text x="45" y="36">下标</text>
+  <text x="103" y="36">1</text><text x="163" y="36">2</text>
+  <text x="223" y="36">3</text><text x="283" y="36">4</text>
+  <text x="39" y="74">s₄ = 9</text><text x="39" y="118">s₁ = 3</text>
+  <rect class="base" x="76" y="51" width="54" height="32" rx="5"/>
+  <rect class="base" x="76" y="95" width="54" height="32" rx="5"/>
+  <rect class="pick" x="136" y="51" width="174" height="32" rx="5"/>
+  <text x="103" y="74">3</text><text x="103" y="118">3</text>
+  <text x="163" y="74">1</text><text x="223" y="74">4</text><text x="283" y="74">1</text>
+  <text x="180" y="151">第 2 至第 4 项的和：9 − 3 = 6</text>
+</svg>

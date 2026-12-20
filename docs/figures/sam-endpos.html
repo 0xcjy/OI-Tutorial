@@ -1,0 +1,30 @@
+<figure class="sam-card sam-ends" aria-label="比较两组子串的结束位置">
+  <link rel="stylesheet" href="assets/sam.css">
+  <div class="sam-bar">
+    <strong><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M20 4v16M4 8h16M4 16h16M10 4v16"/></svg>结束位置对照</strong>
+    <div class="sam-tabs" role="group" aria-label="选择对照组"><button aria-pressed="true">bc 和 c</button><button aria-pressed="false">b 和 c</button></div>
+  </div>
+  <svg class="sam-align" viewBox="0 0 630 218" role="img" aria-labelledby="align-title align-desc">
+    <title id="align-title">对齐 abcbc 中的结束位置</title>
+    <desc id="align-desc">bc 和 c 的末字符都在第 3 和第 5 位。</desc>
+    <defs>
+      <g id="sam-letters">
+        <rect x="116" y="-25" width="58" height="50" rx="9"/><rect x="188" y="-25" width="58" height="50" rx="9"/><rect x="260" y="-25" width="58" height="50" rx="9"/><rect x="332" y="-25" width="58" height="50" rx="9"/><rect x="404" y="-25" width="58" height="50" rx="9"/>
+      </g>
+      <g id="sam-chars"><text x="145">a</text><text x="217">b</text><text x="289">c</text><text x="361">b</text><text x="433">c</text></g>
+    </defs>
+    <g class="sam-idx"><text x="56" y="23">下标</text><text x="145" y="23">1</text><text x="217" y="23">2</text><text x="289" y="23">3</text><text x="361" y="23">4</text><text x="433" y="23">5</text><text x="552" y="23">endpos</text></g>
+    <path class="sam-guide" d="M289 37v162M433 37v162"/>
+    <g class="sam-first" transform="translate(0 79)">
+      <use href="#sam-letters"/><g class="sam-hits"><rect x="188" y="-25" width="130" height="50" rx="9"/><rect x="332" y="-25" width="130" height="50" rx="9"/></g>
+      <use href="#sam-chars"/><text class="sam-sub" x="56">bc</text><text class="sam-set" x="552">{3, 5}</text>
+      <g class="sam-dots"><circle cx="289" cy="25" r="5"/><circle cx="433" cy="25" r="5"/></g>
+    </g>
+    <g transform="translate(0 163)">
+      <use href="#sam-letters"/><g class="sam-hits"><rect x="260" y="-25" width="58" height="50" rx="9"/><rect x="404" y="-25" width="58" height="50" rx="9"/></g>
+      <use href="#sam-chars"/><text class="sam-sub" x="56">c</text><text class="sam-set" x="552">{3, 5}</text>
+      <g class="sam-dots"><circle cx="289" cy="25" r="5"/><circle cx="433" cy="25" r="5"/></g>
+    </g>
+  </svg>
+  <figcaption aria-live="polite"><strong>可以合并</strong><span>两行的圆点上下对齐，都在第 3、5 位结束。</span></figcaption>
+</figure>

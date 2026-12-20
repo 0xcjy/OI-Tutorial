@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 210" role="img" aria-labelledby="title desc">
+  <title id="title">切绳问题第一次二分后的查找区间</title>
+  <desc id="desc">初始区间为 [0,10)。每段长 5 时最多切出 4 段，不足 7 段，因此排除所有不小于 5 的长度。新区间为 [0,5)，其中 0 是无解时的输出值。</desc>
+  <style>
+    .bg { fill: #f6f9fc; }
+    .label { fill: #25374a; }
+    .axis { stroke: #64758a; }
+    .keep { fill: #c9f0e2; stroke: #16705a; }
+    .stop { fill: #fbe5d5; stroke: #9b4b23; stroke-dasharray: 3 2; }
+    .stop-line { stroke: #9b4b23; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #1e2630; }
+      .label { fill: #f2f6fb; }
+      .axis { stroke: #a6b7c9; }
+      .keep { fill: #254d47; stroke: #78e3bf; }
+      .stop { fill: #573a31; stroke: #ffc093; }
+      .stop-line { stroke: #ffc093; }
+    }
+  </style>
+  <rect class="bg" width="348" height="210" rx="12"/>
+  <g class="label" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="15" text-anchor="middle">
+    <text x="174" y="24" font-weight="600">初始区间 [0, 10)，中点 mid = 5</text>
+    <rect class="keep" x="12" y="37" width="24" height="28" rx="5"/>
+    <rect class="stop" x="310" y="37" width="28" height="28" rx="5"/>
+    <rect class="stop" x="162" y="37" width="24" height="28" rx="5"/>
+    <g>
+      <text x="24" y="56">0</text><text x="54" y="56">1</text><text x="84" y="56">2</text>
+      <text x="114" y="56">3</text><text x="144" y="56">4</text><text x="174" y="56">5</text>
+      <text x="204" y="56">6</text><text x="234" y="56">7</text><text x="264" y="56">8</text>
+      <text x="294" y="56">9</text><text x="324" y="56">10</text>
+    </g>
+    <text x="24" y="84">l</text>
+    <text x="324" y="84">r</text>
+    <path class="stop-line" d="M174 70v30m-5-5 5 5 5-5" fill="none" stroke-width="1.5"/>
+    <text x="252" y="88">最多 4 段，不足 7 段</text>
+    <text x="174" y="120" font-weight="600">令 r = 5，区间缩小为 [0, 5)</text>
+    <rect class="keep" x="12" y="135" width="144" height="28" rx="5"/>
+    <rect class="stop" x="162" y="135" width="176" height="28" rx="5"/>
+    <g>
+      <text x="24" y="154">0</text><text x="54" y="154">1</text><text x="84" y="154">2</text>
+      <text x="114" y="154">3</text><text x="144" y="154">4</text><text x="174" y="154">5</text>
+      <text x="204" y="154">6</text><text x="234" y="154">7</text><text x="264" y="154">8</text>
+      <text x="294" y="154">9</text><text x="324" y="154">10</text>
+    </g>
+    <path class="axis" d="M24 165v11m150-11v11" fill="none"/>
+    <text x="24" y="194">l</text>
+    <text x="174" y="194">r</text>
+    <text x="92" y="194">答案范围</text>
+    <text x="251" y="194">不可行</text>
+  </g>
+</svg>

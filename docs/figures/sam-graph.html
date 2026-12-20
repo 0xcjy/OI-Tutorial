@@ -1,0 +1,21 @@
+<figure id="sam-graph" class="sam-card" aria-label="逐步构造 abcbc 的后缀自动机">
+  <div class="sam-bar">
+    <strong><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="M10.5 7.5l-4 8m7-8 4 8"/></svg>逐步构造</strong>
+    <div class="sam-tabs" role="group" aria-label="选择边的类型"><button aria-pressed="true">字符转移</button><button aria-pressed="false">后缀链接</button></div>
+  </div>
+  <div class="sam-progress"><span>已读前缀</span><div role="group" aria-label="选择已读长度"><button>a</button><button>b</button><button>c</button><button>b</button><button>c</button></div><span class="sam-total"></span></div>
+  <svg class="sam-net" viewBox="0 0 640 280" aria-labelledby="net-title net-desc" role="group">
+    <title id="net-title">后缀自动机的构造过程</title><desc id="net-desc">选择状态可查看它所表示的子串和长度范围。</desc>
+    <defs>
+      <marker id="sam-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker>
+      <marker id="sam-redirect" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker>
+    </defs>
+    <g class="sam-edges"></g><g class="sam-nodes"></g>
+  </svg>
+  <div class="sam-key"><span>普通状态</span><span>克隆状态</span><span>本轮新增或修改的边</span></div>
+  <div class="sam-inspect" aria-live="polite"></div>
+  <figcaption aria-live="polite"></figcaption>
+  <div class="sam-actions"><button class="sam-reset">重置</button><span></span><button class="sam-prev">上一步</button><button class="sam-next">下一步</button></div>
+  <noscript>启用 JavaScript 即可逐步查看构造过程。文中的状态表、两次分裂推演和程序无需脚本也可以阅读。</noscript>
+  <script defer src="assets/sam.js"></script>
+</figure>

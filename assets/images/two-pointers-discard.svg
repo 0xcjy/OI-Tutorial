@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 132" role="img" aria-labelledby="title desc">
+  <title id="title">查找和为 18 的数对：第一轮比较后的区间</title>
+  <desc id="desc">在有序数组 1、2、4、7、11、15 中，1 与最大值 15 的和仍小于 18，因此排除下标 1。新查找区间为下标 2 至 6，下一轮比较 2 与 15 的和。</desc>
+  <style>
+    svg { --bg:#f4f8fc; --fg:#142b41; --line:#71899f; --box:#e2ebf5; --pick:#c7f1e7; --edge:#006a59; }
+    @media (prefers-color-scheme: dark) { svg { --bg:#142131; --fg:#edf6ff; --line:#96abc1; --box:#2b3c50; --pick:#154a43; --edge:#79dcc7; } }
+    text { fill:var(--fg); font:16px sans-serif; text-anchor:middle; }
+    .base { fill:var(--box); stroke:var(--line); }
+    .pick { fill:var(--pick); stroke:var(--edge); stroke-width:2; }
+    .out { fill:none; stroke:var(--line); stroke-dasharray:4 3; }
+  </style>
+  <rect x="1" y="1" width="358" height="130" rx="12" fill="var(--bg)" stroke="var(--line)"/>
+  <text x="45" y="29">1</text><text x="99" y="29">2</text><text x="153" y="29">3</text>
+  <text x="207" y="29">4</text><text x="261" y="29">5</text><text x="315" y="29">6</text>
+  <rect class="out" x="22" y="40" width="46" height="35" rx="5"/>
+  <rect class="pick" x="76" y="40" width="46" height="35" rx="5"/>
+  <rect class="base" x="130" y="40" width="46" height="35" rx="5"/>
+  <rect class="base" x="184" y="40" width="46" height="35" rx="5"/>
+  <rect class="base" x="238" y="40" width="46" height="35" rx="5"/>
+  <rect class="pick" x="292" y="40" width="46" height="35" rx="5"/>
+  <text x="45" y="63">1</text><text x="99" y="63">2</text><text x="153" y="63">4</text>
+  <text x="207" y="63">7</text><text x="261" y="63">11</text><text x="315" y="63">15</text>
+  <path d="M99 100V80m-5 5 5-5 5 5m211 15V80m-5 5 5-5 5 5" fill="none" stroke="var(--edge)" stroke-width="2"/>
+  <text x="99" y="119">l = 2</text><text x="315" y="119">r = 6</text>
+</svg>

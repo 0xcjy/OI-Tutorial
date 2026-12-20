@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 280" font-family="Segoe UI, Microsoft YaHei, sans-serif" text-anchor="middle" font-size="17">
+  <title>状态 5 的长度区间</title><desc>依次删除 abcb 的首字符。abcb、bcb 和 cb 都由状态 5 表示，b 则由状态 6 表示。</desc>
+  <style>
+    @media (prefers-color-scheme: dark) {
+      [fill="#f5f9f9"] { fill: #1e2630; }
+      [fill="#536574"] { fill: #c1cfdd; }
+      [fill="#d8f3e9"] { fill: #163d35; }
+      [fill="#13493e"] { fill: #e0fff4; }
+      [fill="#ffefd6"] { fill: #473623; }
+      [fill="#a2510a"], [fill="#985314"] { fill: #ffc578; }
+      [fill="#007c5d"] { fill: #54dfb4; }
+      [stroke="#13916c"] { stroke: #54dfb4; }
+      [stroke="#b9c9c8"] { stroke: #617483; }
+    }
+  </style>
+  <rect width="600" height="280" fill="#f5f9f9" rx="14"/>
+  <g fill="#536574"><text x="72" y="33">长度</text><text x="153" y="33">1</text><text x="213" y="33">2</text><text x="273" y="33">3</text><text x="333" y="33">4</text><text x="479" y="33">结束位置</text>
+    <text x="72" y="78">4</text><text x="72" y="128">3</text><text x="72" y="178">2</text><text x="72" y="247">1</text></g>
+  <path d="M333 41V263" stroke="#63b59d" stroke-width="2" stroke-dasharray="4 4"/>
+  <g fill="#d8f3e9" stroke="#50b394"><rect x="128" y="52" width="230" height="38" rx="7"/><rect x="188" y="102" width="170" height="38" rx="7"/><rect x="248" y="152" width="110" height="38" rx="7"/></g>
+  <rect x="308" y="221" width="50" height="38" rx="7" fill="#ffefd6" stroke="#e9a347"/>
+  <g fill="#13493e" font-family="Consolas, monospace" font-size="22" font-weight="bold">
+    <text x="153 213 273 333" y="78">abcb</text><text x="213 273 333" y="128">bcb</text><text x="273 333" y="178">cb</text><text x="333" y="247" fill="#a2510a">b</text>
+  </g>
+  <path d="M387 53h8v137h-8M395 121h15" stroke="#13916c" fill="none" stroke-width="2"/>
+  <g fill="#007c5d"><text x="479" y="111">{4}</text><text x="479" y="139" font-weight="bold">状态 5</text></g>
+  <path d="M32 205h536" stroke="#b9c9c8" stroke-dasharray="5 4"/>
+  <text x="479" y="245" fill="#985314">{2, 4}　状态 6</text>
+</svg>

@@ -1,0 +1,283 @@
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+import { pathToFileURL } from 'node:url';
+import { groups, pages } from './catalog.js';
+
+const channel = process.env.BROWSER_CHANNEL || (process.platform === 'win32' ? 'msedge' : 'chromium');
+const browser = await chromium.launch({ channel });
+try {
+  const page = await browser.newPage();
+  page.setDefaultTimeout(5000);
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('requestfailed', req => errors.push(req.url()));
+  const $ = selector => page.locator(selector);
+  const size = (width, height = 880) => page.setViewportSize({ width, height });
+  for (const { file, level } of pages) {
+    await page.goto(pathToFileURL(`dist/${file}`).href);
+    await page.evaluate(() => document.fonts.ready);
+    for (const w of [320, 360, 390, 768, 901, 920, 1061, 1152, 1191, 1280, 1351, 1366, 1440, 1501]) {
+      await size(w);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), w, `${file} 在 ${w}px 溢出`);
+      if (w > 900) assert.ok(await $('.tabs').evaluate(nav => nav.scrollWidth <= nav.clientWidth), `${w}px 顶栏被截断`);
+    }
+    assert.ok(!/\$|\*\*|^@include/m.test(await $('article').innerText()), `未渲染的内容：${file}`);
+    if (file !== 'index.html') assert.equal(await $('article h2').count(), await $('.outline a').count());
+    assert.equal(await page.evaluate(() => [...document.images].every(img => img.naturalWidth > 0)), true);
+    if (level) {
+      const links = await $('article a[href^="https://www.luogu.com.cn/problem/"]').evaluateAll(items => items.map(a => a.href));
+      assert.ok(new Set(links).size >= 3, `${file} 缺少练习题`);
+      const pictures = await $('article img[src$=".svg"]').all();
+      const light = [];
+      for (const pic of pictures) light.push(await pic.screenshot());
+      await $('#theme').click();
+      for (const [i, pic] of pictures.entries()) {
+        const name = (await pic.getAttribute('src')).split('/').at(-1);
+        const dark = await pic.screenshot({ path: `.test/${name}.png` });
+        assert.ok(!dark.equals(light[i]), `${name} 未响应主题切换`);
+      }
+      await $('#theme').click();
+    }
+  }
+  await page.goto(pathToFileURL('dist/index.html').href);
+  assert.equal(await $('.home-hero').count(), 1);
+  assert.equal(await $('.demo').count(), 0);
+  assert.deepEqual(await $('.lesson').evaluateAll(links => links.map(a => a.getAttribute('href'))), pages.filter(p => p.level).map(p => p.file));
+  assert.equal(await $('.category-list a').count(), groups.length);
+  await size(390, 844);
+  await page.screenshot({ path: '.test/home-mobile.png' });
+  assert.ok(await page.evaluate(() => document.querySelector('.home-art img').getBoundingClientRect().bottom <= document.querySelector('.home-hero p').getBoundingClientRect().top));
+  await $('#chat-open').click();
+  assert.match(await $('#chat-state').innerText(), /离线阅读/);
+  await $('#chat-close').click();
+  await size(1440, 960);
+  await page.screenshot({ path: '.test/home.png' });
+  // Redirecting a legacy bookmark intentionally cancels the home page's asset requests.
+  const legacy = await browser.newPage();
+  await legacy.goto(pathToFileURL('dist/index.html').href + '#sec-2', { waitUntil: 'commit' });
+  await legacy.waitForURL(/binary-search\.html#sec-2$/);
+  assert.equal(await legacy.locator('article h2:target').count(), 1);
+  await legacy.close();
+  await $('.lesson[href="binary-search.html"]').click();
+  await page.waitForURL(/binary-search\.html$/);
+  await $('.brand').click();
+  await page.waitForURL(/index\.html$/);
+  await $('#search').click();
+  await $('#finder input').fill('二分查找');
+  await $('#finder input').press('Enter');
+  await page.waitForURL(/binary-search\.html$/);
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: '.test/preview.png' });
+  await $('#theme').click();
+  assert.equal(await $('html').getAttribute('data-theme'), 'dark');
+  await $('#theme').click();
+  await $('#focus').click();
+  assert.equal(await $('#sidebar').isVisible(), false);
+  await $('#focus').click();
+  assert.equal(await $('.tabs > a').count(), groups.length + 1);
+  assert.equal(await $('#sidebar .topic-link').count(), groups[0][2].length);
+  assert.equal(await $('.tabs > a').filter({ hasText: '算法基础' }).getAttribute('href'), 'roadmap.html#sec-1');
+  for (const [target, answer] of [[21, 8], [20, -1], [4, 2], [3, -1], [12, 5], [25, 9]]) {
+    await $('.demo select').selectOption(String(target));
+    let steps = 1;
+    while (await $('.demo .next').isEnabled()) {
+      assert.equal(await $('.found').count(), 0);
+      await $('.demo .next').click();
+      assert.ok(++steps <= 4);
+    }
+    assert.ok((await $('figcaption span').innerText()).endsWith(`${answer}。`));
+    assert.equal(await $('.found').count(), answer > 0 ? 1 : 0);
+    if (steps > 1) await $('.prev').click();
+    await $('.reset').click();
+    assert.ok(await $('.prev').isDisabled());
+  }
+  await $('.outline a[href="#sec-6"]').click();
+  await $('.copy').first().click();
+  await page.waitForFunction(() => document.querySelector('.copy span').textContent !== '复制');
+  assert.match(await $('.copy').first().innerText(), /已复制|请手动复制/);
+  await $('article details:not(.mobile-toc) summary').first().click();
+  assert.equal(await $('article details[open]').count(), 1);
+  await page.keyboard.press('Control+k');
+  await $('#finder input').fill('SAM');
+  await page.keyboard.press('Enter');
+  await page.waitForURL(/sam\.html/);
+  await size(390);
+  await $('.tabs > a').filter({ hasText: '数据结构' }).click();
+  await page.waitForURL(/roadmap\.html#sec-2/);
+  await $('.side-title span').filter({ hasText: '数据结构' }).waitFor({ state: 'attached' });
+  await $('#menu').click();
+  await $('#sidebar a').filter({ hasText: /^线段树$/ }).click();
+  await page.waitForURL(/#segment-tree$/);
+  assert.ok(await $('#sidebar').isHidden());
+  await size(1280);
+  for (const [name, , topics] of groups) {
+    await $('.tabs > a').filter({ hasText: name }).click();
+    await $('.side-title span').filter({ hasText: name }).waitFor();
+    assert.deepEqual(await $('#sidebar .topic-link').allTextContents(), topics.map(t => t[1]));
+  }
+  await size(390);
+  await $('.tabs > a').first().click();
+  await $('.side-title span').filter({ hasText: '算法基础' }).waitFor({ state: 'attached' });
+  await $('#menu').click();
+  await $('#sidebar a[href="binary-search.html"]').click();
+  await page.waitForURL(/binary-search\.html/);
+  await $('.mobile-toc summary').click();
+  await $('.mobile-toc a[href="#sec-2"]').click();
+  assert.equal(await $('.mobile-toc[open]').count(), 0);
+  assert.ok(page.url().endsWith('#sec-2'));
+  await size(1440, 960);
+  await page.keyboard.press('Control+k');
+  await $('#finder input').fill('SAM');
+  await $('#finder input').press('Enter');
+  await page.waitForURL(/sam\.html$/);
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: '.test/sam.png' });
+  for (const id of ['P3804', 'SP1811']) {
+    const answer = $('article details').filter({ hasText: `展开 ${id} 完整程序` });
+    await answer.locator('summary').click();
+    assert.equal(await answer.locator('pre').count(), 3);
+    assert.match(await answer.locator('pre').first().innerText(), /int main\(\)/);
+    await answer.locator('summary').click();
+  }
+  await $('.sam-ends button').last().click();
+  assert.equal(await $('.sam-ends figcaption strong').innerText(), '不能合并');
+  await $('.sam-ends button').first().click();
+  assert.equal(await $('.sam-ends figcaption strong').innerText(), '可以合并');
+  const edges = () => $('.sam-edge').evaluateAll(items => items.map(item => item.dataset.edge).sort());
+  const transitions = ['1-a-2', '1-b-3 2-b-3', '1-c-4 3-c-4', '1-b-6 4-b-5 6-c-4', '1-c-8 5-c-7 6-c-8 8-b-5'];
+  const expected = new Map();
+  await $('.sam-reset').click();
+  for (let i = 0; i < 5; i++) {
+    if (i) await $('.sam-next').click();
+    for (const edge of transitions[i].split(' ')) expected.set(edge.slice(0, 3), edge);
+    assert.deepEqual(await edges(), [...expected.values()].sort());
+    assert.equal(await $('.sam-node').count(), [2, 3, 4, 6, 8][i]);
+    if (i >= 2) await $('#sam-graph').screenshot({ path: `.test/sam-step${i + 1}.png` });
+  }
+  await $('.sam-node[data-id="5"]').press('Enter');
+  assert.match(await $('.sam-inspect').innerText(), /cb、bcb、abcb/);
+  await $('#sam-graph .sam-tabs button').last().click();
+  assert.deepEqual(await edges(), ['2--1', '3--6', '4--8', '5--6', '6--1', '7--8', '8--1']);
+  await $('.sam-prev').click();
+  assert.deepEqual(await edges(), ['2--1', '3--6', '4--1', '5--6', '6--1']);
+  await $('.sam-progress button').last().click();
+  await $('#theme').click();
+  await size(360);
+  await $('#sam-graph').screenshot({ path: '.test/sam-mobile.png' });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 360);
+  await $('#theme').click();
+  await $('#chat-open').click();
+  assert.match(await $('#chat-state').innerText(), /离线阅读/);
+  await $('#chat-close').click();
+  const questions = [], feedback = [];
+  let loggedIn = false, comments = [];
+  await page.route('https://tutorial.invalid/**', async route => {
+    const req = route.request();
+    const path = new URL(req.url()).pathname;
+    if (path === '/api/comments') {
+      if (req.method() === 'GET') return route.fulfill({ json: { loggedIn, loginAvailable: true, items: comments, nextBefore: null } });
+      const item = { id: 42, body: req.postDataJSON().body, createdAt: Date.now(), mine: true };
+      comments.push(item);
+      return route.fulfill({ status: 201, json: item });
+    }
+    if (path === '/api/comments/42' && req.method() === 'DELETE') {
+      comments = [];
+      return route.fulfill({ json: { deleted: true } });
+    }
+    if (path === '/api/feedback') {
+      feedback.push(req.postDataJSON());
+      return route.fulfill({ status: 201, json: { id: 123, received: true } });
+    }
+    if (path === '/api/community/login') return route.fulfill({ json: { url: 'https://login.0xcjy.top/oauth/authorize?community=1' } });
+    if (path !== '/api/ai') return route.fulfill({ path: `dist${path}` });
+    if (req.method() === 'GET') return route.fulfill({ json: { local: true, ready: true, loggedIn: true, remaining: 2, limit: 2 } });
+    questions.push(req.postDataJSON());
+    if (questions.length > 2) return route.fulfill({ status: 429, json: { remaining: 0, error: '今日提问次数已用完' } });
+    return route.fulfill({ json: { remaining: 2 - questions.length, answer: '**结束位置**是最后一个字符所在的下标。\n在 `abcbc` 里，`bc` 和 `c` 的结束位置集合都是 $\\{3,5\\}$。\n```cpp\nint n = 5;\n```\n<img src=x onerror=alert(1)>' } });
+  });
+  await size(1440, 960);
+  await page.goto('https://tutorial.invalid/sam.html');
+  await $('article > p').first().evaluate(p => getSelection().selectAllChildren(p));
+  await $('#ask-ai').click();
+  assert.match(await $('#chat-quote span').innerText(), /abcbc/);
+  await $('#chat-hints button').first().click();
+  await page.screenshot({ path: '.test/chat.png' });
+  await $('#chat-input').press('Enter');
+  await $('.chat-answer .katex').first().waitFor();
+  assert.equal(await $('.chat-answer img').count(), 0);
+  assert.equal(await $('.chat-answer pre').innerText(), 'int n = 5;');
+  assert.match(questions[0].quote, /abcbc/);
+  assert.equal(questions[0].page, 'sam');
+  await $('#chat-input').fill('能再举个例子吗？');
+  await $('#chat-send').click();
+  await $('.chat-answer').nth(1).waitFor();
+  assert.equal(questions[1].history.length, 1);
+  assert.match(await $('#chat-quota').innerText(), /0 \/ 2/);
+  await $('#chat-input').fill('第三问');
+  await $('#chat-input').press('Enter');
+  await $('#chat-state').filter({ hasText: '已用完' }).waitFor();
+  assert.equal(await $('#chat-input').inputValue(), '第三问');
+  for (const w of [1440, 1200, 1080, 920, 768, 390, 320]) {
+    await size(w);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), w, `对话在 ${w}px 溢出`);
+    assert.ok(await $('#chat-send').evaluate(b => b.getBoundingClientRect().right <= innerWidth));
+  }
+  await size(390, 844);
+  await $('#theme').click();
+  await page.screenshot({ path: '.test/chat-mobile.png' });
+  await $('#chat-clear').click();
+  assert.equal(await $('.chat-answer').count(), 0);
+  await page.keyboard.press('Escape');
+  assert.ok(await $('#chat').isHidden());
+  assert.equal(await $('main').evaluate(m => m.inert), false);
+  await page.route('https://tutorial.invalid/api/ai**', route => {
+    if (route.request().url().endsWith('/login')) return route.fulfill({ json: { url: 'https://login.0xcjy.top/oauth/authorize' } });
+    if (route.request().url().endsWith('/logout')) loggedIn = false;
+    return route.fulfill({ json: { ready: true, loggedIn, remaining: loggedIn ? 30 : null, limit: 30 } });
+  });
+  await page.route('https://login.0xcjy.top/**', route => {
+    loggedIn = true;
+    const intent = route.request().url().includes('community=1') ? 'communityLogin' : 'aiLogin';
+    return route.fulfill({ contentType: 'text/html', body: `<script>location.replace("https://tutorial.invalid/sam.html?${intent}=ok")</script>` });
+  });
+  await page.goto('https://tutorial.invalid/sam.html');
+  await $('article > p').first().evaluate(p => getSelection().selectAllChildren(p));
+  await $('#ask-ai').click();
+  await $('#chat-login button').click();
+  await $('#chat-input').waitFor();
+  assert.match(await $('#chat-quote span').innerText(), /abcbc/);
+  assert.equal(page.url(), 'https://tutorial.invalid/sam.html');
+  await $('#chat-out').click();
+  await $('#chat-login button').waitFor();
+  assert.ok(await $('#chat-quote').isHidden());
+  await $('#chat-close').click();
+  await $('#community-login').waitFor();
+  await $('#feedback-open').click();
+  await $('#feedback-dialog[open]').waitFor();
+  assert.ok(await $('#chat').isHidden());
+  await $('#feedback-dialog button[value="cancel"]').last().click();
+  assert.ok(await $('#feedback-dialog').isHidden());
+  assert.equal(feedback.length, 0);
+  page.on('dialog', dialog => dialog.accept());
+  await $('#feedback-open').click();
+  await $('#feedback-form select').selectOption('site');
+  await $('#feedback-form textarea').fill('建议增加练习');
+  await $('#feedback-submit').click();
+  await $('#feedback-dialog').waitFor({ state: 'hidden' });
+  assert.deepEqual(feedback, [{ page: 'sam', kind: 'site', body: '建议增加练习' }]);
+  await $('#comment-form textarea').fill('<b>文字</b>');
+  await $('#comment-form button').last().click();
+  await $('#comments-list .comment').waitFor();
+  assert.equal(await $('#comments-list .comment p').innerText(), '<b>文字</b>');
+  await page.reload();
+  await $('#comments-list .comment button').click();
+  await $('#comments-list .comment').waitFor({ state: 'detached' });
+  assert.equal(comments.length, 0);
+  console.log('评论与反馈：登录回跳、取消与提交、文本渲染、删除通过');
+  console.log('统一登录：返回原文章、恢复引用和退出本站通过');
+  console.log('AI 侧栏：选区、追问、公式、代码、安全渲染、额度、离线提示和移动端通过');
+  assert.deepEqual(errors, []);
+  console.log('离线页面、响应式布局、导航、搜索、阅读模式、复制、练习与演示验证通过');
+} finally {
+  await browser.close();
+}

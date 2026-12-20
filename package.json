@@ -1,0 +1,31 @@
+{
+  "name": "oi-tutorial",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "build": "node scripts/build.js",
+    "dev": "node scripts/dev.js --local",
+    "start": "npm run dev",
+    "serve": "node scripts/dev.js",
+    "test:ai": "node scripts/test-ai.js",
+    "test:community": "node scripts/test-community.js",
+    "agent:check": "npm test && npm run test:community && npm run test:ai",
+    "test": "npm run build && node scripts/test.js",
+    "test:ui": "npm run build && node scripts/ui.js"
+  },
+  "devDependencies": {
+    "@iconify-json/lucide": "1.2.157",
+    "katex": "0.18.11",
+    "marked": "18.2.1",
+    "marked-katex-extension": "5.1.13",
+    "playwright": "1.65.1",
+    "shiki": "4.6.0"
+  },
+  "dependencies": {
+    "openid-client": "6.9.1"
+  }
+}

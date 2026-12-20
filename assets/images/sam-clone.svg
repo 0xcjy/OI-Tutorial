@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 258" font-family="Segoe UI, Microsoft YaHei, sans-serif" text-anchor="middle" font-size="17" fill="#29394b">
+  <title>状态 3 的分裂</title><desc>添加第 4 个字符 b 后，ab 仍只在位置 2 结束，而 b 在位置 2 和 4 结束。表示 ab 的状态 3 和表示 b 的状态 6 都有一条标记为 c 的边指向状态 4。</desc>
+  <style>
+    @media (prefers-color-scheme: dark) {
+      svg { fill: #f0f5fa; }
+      svg > rect { fill: #1e2630; }
+      [fill="#eaf0f4"] { fill: #2b3845; stroke: #8295a8; }
+      [fill="#fff0da"] { fill: #473623; }
+      [fill="#a2540a"] { fill: #ffc578; }
+      [fill="#def5eb"] { fill: #163d35; stroke: #54dfb4; }
+      [fill="#536574"] { fill: #c1cfdd; }
+      [fill="#81909c"] { fill: #a3b1c2; }
+      [stroke="#81909c"] { stroke: #a3b1c2; }
+    }
+  </style>
+  <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#81909c"/></marker></defs>
+  <rect width="620" height="258" rx="14" fill="#f6f9fa"/>
+  <text x="106" y="37" font-weight="600">原串 abc</text><text x="363" y="37" font-weight="600">添加 b 后：abcb</text>
+  <g stroke="#81909c" stroke-width="2.4" marker-end="url(#arr)" fill="none"><path d="M187 135L273 90"/><path d="M187 146L273 192"/><path d="M448 88L524 128"/><path d="M448 195L524 154"/></g>
+  <g stroke-width="1.6"><rect x="24" y="95" width="163" height="90" rx="11" fill="#eaf0f4" stroke="#b4c3cf"/><rect x="280" y="51" width="166" height="76" rx="11" fill="#eaf0f4" stroke="#b4c3cf"/><rect x="280" y="157" width="166" height="76" rx="11" fill="#fff0da" stroke="#e9a347"/><circle cx="558" cy="141" r="32" fill="#def5eb" stroke="#28a986"/></g>
+  <g font-weight="bold"><text x="106" y="130">状态 3</text><text x="363" y="81">状态 3</text><text x="363" y="187" fill="#a2540a">克隆状态 6</text><text x="558" y="148" font-size="23">4</text></g>
+  <g font-family="Consolas, monospace" font-size="20"><text x="106" y="160">b, ab　{2}</text><text x="363" y="108">ab　{2}</text><text x="363" y="215">b　{2, 4}</text><text x="493" y="96">c</text><text x="493" y="199">c</text></g>
+  <g font-size="16" fill="#536574"><text x="215" y="82">保留 ab</text><text x="215" y="209">分离 b</text></g>
+</svg>

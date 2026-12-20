@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 235" role="img" aria-labelledby="title desc">
+  <title id="title">每段长 4 时，五根绳子最多能切出 7 段</title>
+  <desc id="desc">原绳长分别为 9、5、7、4、9，依次切出 2、1、1、1、2 段。实线框表示完整的绳段，虚线框表示余料。不同绳子的余料不能拼接。</desc>
+  <style>
+    .bg { fill: #f6f9fc; }
+    .label { fill: #25374a; }
+    .cut { fill: #c9f0e2; stroke: #16705a; }
+    .rest { fill: #e9eef3; stroke: #526477; stroke-dasharray: 3 2; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #1e2630; }
+      .label { fill: #f2f6fb; }
+      .cut { fill: #254d47; stroke: #78e3bf; }
+      .rest { fill: #303d4c; stroke: #b4c3d4; }
+    }
+  </style>
+  <rect class="bg" width="348" height="235" rx="12"/>
+  <g class="label" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="15" text-anchor="middle">
+    <g font-weight="600">
+      <text x="34" y="27">原绳长</text>
+      <text x="128" y="27">实线：每段长 4</text>
+      <text x="242" y="27">虚线：余料</text>
+      <text x="314" y="27">段数</text>
+    </g>
+    <g class="cut" stroke-width="1.3">
+      <rect x="73" y="44" width="88" height="23" rx="3"/>
+      <rect x="161" y="44" width="88" height="23" rx="3"/>
+      <rect x="73" y="79" width="88" height="23" rx="3"/>
+      <rect x="73" y="114" width="88" height="23" rx="3"/>
+      <rect x="73" y="149" width="88" height="23" rx="3"/>
+      <rect x="73" y="184" width="88" height="23" rx="3"/>
+      <rect x="161" y="184" width="88" height="23" rx="3"/>
+    </g>
+    <g class="rest" stroke-width="1.3">
+      <rect x="249" y="44" width="22" height="23" rx="3"/>
+      <rect x="161" y="79" width="22" height="23" rx="3"/>
+      <rect x="161" y="114" width="66" height="23" rx="3"/>
+      <rect x="249" y="184" width="22" height="23" rx="3"/>
+    </g>
+    <text x="34" y="61">9</text><text x="117" y="61">4</text><text x="205" y="61">4</text><text x="260" y="61">1</text><text x="314" y="61">2</text>
+    <text x="34" y="96">5</text><text x="117" y="96">4</text><text x="172" y="96">1</text><text x="314" y="96">1</text>
+    <text x="34" y="131">7</text><text x="117" y="131">4</text><text x="194" y="131">3</text><text x="314" y="131">1</text>
+    <text x="34" y="166">4</text><text x="117" y="166">4</text><text x="314" y="166">1</text>
+    <text x="34" y="201">9</text><text x="117" y="201">4</text><text x="205" y="201">4</text><text x="260" y="201">1</text><text x="314" y="201">2</text>
+    <text x="314" y="225" font-weight="600">共 7 段</text>
+  </g>
+</svg>

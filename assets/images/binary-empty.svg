@@ -1,0 +1,26 @@
+<svg viewBox="0 0 560 135" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
+  <title id="title">查找 20 失败</title>
+  <desc id="desc">下标 7 的 18 太小，下标 8 的 21 太大，右端点在左端点左侧。</desc>
+  <style>
+    @media (prefers-color-scheme: dark) {
+      svg > rect { fill: #1e2630; }
+      [fill="#e8eef2"] { fill: #2b3845; stroke: #8295a8; }
+      [fill="#293d49"] { fill: #f0f5fa; }
+      [fill="#536875"] { fill: #c1cfdd; }
+      [stroke="#adbfc6"] { stroke: #647785; }
+      [fill="#007a60"] { fill: #54dfb4; }
+      [stroke="#007a60"] { stroke: #54dfb4; }
+    }
+  </style>
+  <rect width="560" height="135" rx="12" fill="#f5f9fa"/>
+  <g font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="16" text-anchor="middle">
+    <path d="M280 15v105" stroke="#adbfc6" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <g fill="#e8eef2" stroke="#9fb2bd" stroke-dasharray="4 3">
+      <rect x="194" y="50" width="65" height="48" rx="7"/><rect x="301" y="50" width="65" height="48" rx="7"/>
+    </g>
+    <g fill="#293d49" font-size="21" font-weight="600"><text x="226" y="81">18</text><text x="333" y="81">21</text></g>
+    <g fill="#536875"><text x="105" y="81">全部小于 20</text><text x="455" y="81">全部大于 20</text><text x="226" y="119">7</text><text x="333" y="119">8</text></g>
+    <g fill="#007a60" font-style="italic" font-size="19" font-weight="bold"><text x="226" y="25">r</text><text x="333" y="25">l</text></g>
+    <path d="M226 30v14m-5-5 5 5 5-5m102-9v14m-5-5 5 5 5-5" fill="none" stroke="#007a60" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+  </g>
+</svg>
