@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 165" role="img" aria-labelledby="title desc">
+  <title id="title">背包容量倒序更新</title>
+  <desc id="desc">处理重量为 3、价值为 5 的物品时，容量 5 先更新。读容量 2 的旧值 4，加上价值 5，得到 9。</desc>
+  <style>
+    svg { color: #202840; font: 16px system-ui, sans-serif; }
+    .bg { fill: #f4f7ff; }
+    .cell { fill: #e3ebfa; stroke: #8393b4; }
+    .key { fill: #ccddff; stroke: #305eb6; stroke-width: 2; }
+    .arrow { fill: none; stroke: currentColor; stroke-width: 2; }
+    text { fill: currentColor; text-anchor: middle; }
+    @media (prefers-color-scheme: dark) {
+      svg { color: #eaf0ff; }
+      .bg { fill: #151b2c; }
+      .cell { fill: #293651; stroke: #687fa5; }
+      .key { fill: #254779; stroke: #97bbff; }
+    }
+  </style>
+  <rect class="bg" width="330" height="165" rx="12"/>
+  <text x="24" y="38">j</text>
+  <text x="24" y="76">f[j]</text>
+  <g transform="translate(48 17)">
+    <text x="21" y="21">0</text><text x="67" y="21">1</text>
+    <text x="113" y="21">2</text><text x="159" y="21">3</text>
+    <text x="205" y="21">4</text><text x="251" y="21">5</text>
+    <rect class="cell" y="32" width="42" height="38" rx="4"/>
+    <rect class="cell" x="46" y="32" width="42" height="38" rx="4"/>
+    <rect class="key" x="92" y="32" width="42" height="38" rx="4"/>
+    <rect class="cell" x="138" y="32" width="42" height="38" rx="4"/>
+    <rect class="cell" x="184" y="32" width="42" height="38" rx="4"/>
+    <rect class="key" x="230" y="32" width="42" height="38" rx="4"/>
+    <text x="21" y="58">0</text><text x="67" y="58">0</text>
+    <text x="113" y="58">4</text><text x="159" y="58">4</text>
+    <text x="205" y="58">4</text><text x="251" y="58">9</text>
+    <path class="arrow" d="M113 77v17h138V77m-5 5 5-5 5 5"/>
+  </g>
+  <text x="218" y="141">读旧值 4，加 5，写入 9</text>
+</svg>

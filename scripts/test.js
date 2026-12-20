@@ -15,7 +15,16 @@ const topics = groups.flatMap(g => g[2]);
 assert.equal(new Set(topics.map(t => t[0])).size, topics.length);
 assert.equal(new Set(topics.map(t => t[1])).size, topics.length);
 assert.deepEqual(readdirSync('dist').filter(f => f.endsWith('.html')).sort(), [...built.keys()].sort());
-assert.doesNotMatch([...built.values(), read('dist/assets/search.js')].join('\n'), /编写规范|代码风格规范|(?:writing|style)\.html/);
+const search = read('dist/assets/search.js');
+assert.doesNotMatch([...built.values(), search].join('\n'), /编写规范|代码风格规范|(?:writing|style)\.html/);
+const index = JSON.parse(search.slice('window.searchIndex='.length, -1));
+for (const { id, file, section, level, title } of pages) {
+  if (!level) continue;
+  assert.ok(groups.find(g => g[0] === section)?.[2].some(t => t[0] === id && t[1] === title));
+  assert.ok(built.get('index.html').includes(`href="${file}"`), `首页缺少 ${file}`);
+  assert.ok(built.get('roadmap.html').includes(`id="${id}" href="${file}"`), `学习路线缺少 ${file}`);
+  assert.ok(index.some(item => item.url === file && item.title === title), `搜索缺少 ${file}`);
+}
 for (const [file, html] of built) {
   assert.ok(!/<p>@(?:include |roadmap)|katex-error/.test(html), `未渲染的指令或公式：${file}`);
   const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
@@ -286,5 +295,171 @@ for (const name of sources) {
     }
     assert.equal(run(`1000000 2000000000\n${'400000 '.repeat(1000000)}\n`), '398000\n');
     console.log(`砍树：${cases.length} 组枚举对照及百万项极值通过`);
+  }
+  if (name === join('dsu', 'dsu_1.cpp')) {
+    const rand = sequence(109);
+    for (let n = 1; n <= 45; ++n) {
+      const label = Array.from({ length: n }, (_, i) => i);
+      let input = `${n} 100\n`, expected = '';
+      for (let i = 0; i < 100; ++i) {
+        const op = i < 95 && rand(3) === 0 ? 1 : 2;
+        const x = rand(n), y = rand(n);
+        input += `${op} ${x + 1} ${y + 1}\n`;
+        if (op === 1) {
+          const from = label[y], to = label[x];
+          for (let j = 0; j < n; ++j) if (label[j] === from) label[j] = to;
+        } else {
+          expected += label[x] === label[y] ? 'Y\n' : 'N\n';
+        }
+      }
+      assert.equal(run(input), expected);
+    }
+    const edges = Array.from({ length: 199999 }, (_, i) => `1 ${i + 1} ${i + 2}\n`).join('');
+    assert.equal(run(`200000 1000000\n2 1 200000\n${edges}${'1 1 200000\n'.repeat(799999)}2 1 200000\n`), 'N\nY\n');
+    console.log('并查集：4500 次操作与朴素重标对照及百万次操作通过');
+  }
+  if (name === join('dsu', 'dsu_2.cpp')) {
+    const rand = sequence(113);
+    const cases = [[1, [[1, 1, 100000]]], [3, [[1, 2, 1], [1, 2, 1]]], [3, [[1, 2, 7], [2, 3, 7]]]];
+    for (let t = 0; t < 55; ++t) {
+      const n = rand(8) + 1;
+      cases.push([n, Array.from({ length: rand(19) + 1 }, () => [rand(n) + 1, rand(n) + 1, rand(10) + 1])]);
+    }
+    for (const [n, edges] of cases) {
+      let ans = -1;
+      for (const time of [0, ...edges.map(e => e[2]).sort((a, b) => a - b)]) {
+        const seen = new Set([1]), pending = [1];
+        while (pending.length) {
+          const u = pending.pop();
+          for (const [x, y, t] of edges) {
+            if (t > time) continue;
+            const v = x === u ? y : y === u ? x : 0;
+            if (v && !seen.has(v)) {
+              seen.add(v);
+              pending.push(v);
+            }
+          }
+        }
+        if (seen.size === n) {
+          ans = time;
+          break;
+        }
+      }
+      assert.equal(run(`${n} ${edges.length}\n${edges.map(e => e.join(' ')).join('\n')}\n`), `${ans}\n`);
+    }
+    console.log(`修复公路：${cases.length} 组枚举时刻对照通过`);
+  }
+  if (name === join('fenwick', 'fenwick_1.cpp') || name === join('fenwick', 'fenwick_2.cpp')) {
+    const diff = name.endsWith('_2.cpp');
+    const rand = sequence(diff ? 131 : 127);
+    for (let n = 1; n <= 45; ++n) {
+      const a = Array.from({ length: n }, () => rand(51) - 25);
+      let input = `${n} 90\n${a.join(' ')}\n`, expected = '';
+      for (let t = 0; t < 90; ++t) {
+        const l = rand(n), r = t % 5 === 0 ? n - 1 : l + rand(n - l), v = rand(101) - 50;
+        if (t % 3 !== 2) {
+          if (diff) {
+            input += `1 ${l + 1} ${r + 1} ${v}\n`;
+            for (let i = l; i <= r; ++i) a[i] += v;
+          } else {
+            input += `1 ${l + 1} ${v}\n`;
+            a[l] += v;
+          }
+        } else if (diff) {
+          input += `2 ${r + 1}\n`;
+          expected += `${a[r]}\n`;
+        } else {
+          input += `2 ${l + 1} ${r + 1}\n`;
+          expected += `${a.slice(l, r + 1).reduce((s, x) => s + x, 0)}\n`;
+        }
+      }
+      assert.equal(run(input), expected);
+    }
+    const a = Array(500000).fill(1).join(' ');
+    if (diff) {
+      assert.equal(run(`500000 3\n${a}\n1 1 500000 2\n2 1\n2 500000\n`), '3\n3\n');
+    } else {
+      assert.equal(run(`500000 3\n${a}\n2 1 500000\n1 500000 2\n2 500000 500000\n`), '500000\n3\n');
+    }
+    console.log(`${name}：4050 次操作与朴素数组对照及最大下标通过`);
+  }
+  if (name === join('bfs', 'bfs_1.cpp') || name === join('bfs', 'bfs_2.cpp')) {
+    const knight = name.endsWith('_2.cpp');
+    const rand = sequence(knight ? 101 : 97);
+    const cases = [[[0], 1, 0, 0], [[0, 1, 0], 3, 0, 2], [[0, 0, 0, 0, 0, 0], 3, 0, 5]];
+    for (let t = 0; t < 45; ++t) {
+      const m = rand(6) + 1, n = rand(6) + 1;
+      const a = Array.from({ length: n * m }, () => Number(rand(4) === 0));
+      const s = rand(a.length), e = rand(a.length);
+      a[s] = a[e] = 0;
+      cases.push([a, m, s, e]);
+    }
+    for (const [a, m, s, e] of cases) {
+      const n = a.length / m;
+      const x = i => Math.floor(i / m) + 1;
+      const y = i => i % m + 1;
+      const rows = (a, sep) => Array.from({ length: n }, (_, i) => a.slice(i * m, (i + 1) * m).join(sep)).join('\n');
+      // 逐轮扫描所有点对，用上一轮结果求至多多走一步的距离，不使用队列。
+      let dis = a.map((_, i) => i === s ? 0 : Infinity);
+      for (let k = 1; k < a.length; ++k) {
+        dis = dis.map((d, v) => {
+          if (!knight && a[v]) return d;
+          for (let u = 0; u < a.length; ++u) {
+            const dx = Math.abs(x(u) - x(v)), dy = Math.abs(y(u) - y(v));
+            if (knight ? dx * dy === 2 : dx + dy === 1) d = Math.min(d, dis[u] + 1);
+          }
+          return d;
+        });
+      }
+      dis = dis.map(d => Number.isFinite(d) ? d : -1);
+      if (knight) {
+        assert.equal(run(`${n} ${m} ${x(s)} ${y(s)}\n`), `${rows(dis, ' ')}\n`);
+      } else {
+        assert.equal(run(`${n} ${m}\n${rows(a, '')}\n${x(s)} ${y(s)} ${x(e)} ${y(e)}\n`), `${dis[e]}\n`);
+      }
+    }
+    if (knight) {
+      const rows = run('400 400 1 1\n').trimEnd().split('\n').map(row => row.split(' ').map(Number));
+      assert.equal(rows.length, 400);
+      assert.ok(rows.every(row => row.length === 400 && row.every(d => Number.isInteger(d) && d >= 0)));
+      assert.equal(rows[0][0], 0);
+      assert.equal(rows[1][2], 1);
+    } else {
+      assert.equal(run(`500 500\n${('0'.repeat(500) + '\n').repeat(500)}1 1 500 500\n`), '998\n');
+    }
+    console.log(`${name}：${cases.length} 组逐步松弛对照及最大网格通过`);
+  }
+  if (name === join('knapsack', 'knapsack_1.cpp') || name === join('knapsack', 'knapsack_2.cpp')) {
+    const count = name.endsWith('_2.cpp');
+    const rand = sequence(count ? 107 : 103);
+    const cases = [[[[2, 4]], 1], [[[2, 4]], 2], [[[2, 4]], 4], [[[2, 3], [2, 5]], 4]];
+    for (let t = 0; t < 65; ++t) {
+      const a = Array.from({ length: rand(11) + 1 }, () => [rand(11) + 1, rand(25) + 1]);
+      cases.push([a, rand(34) + 1]);
+    }
+    for (const [a, c] of cases) {
+      let ans = 0;
+      for (let mask = 0; mask < 2 ** a.length; ++mask) {
+        let w = 0, v = 0;
+        for (const [i, [wi, vi]] of a.entries()) {
+          if ((mask >> i) & 1) {
+            w += wi;
+            v += vi;
+          }
+        }
+        if (count ? w === c : w <= c) ans = count ? ans + 1 : Math.max(ans, v);
+      }
+      const input = count ? `${a.length} ${c}\n${a.map(([w]) => w).join(' ')}\n`
+        : `${c} ${a.length}\n${a.map(item => item.join(' ')).join('\n')}\n`;
+      assert.equal(run(input), `${ans}\n`, input);
+    }
+    if (count) {
+      assert.equal(run(`33 16\n${Array(33).fill(1).join(' ')}\n`), '1166803110\n');
+      assert.equal(run(`100 99\n${Array(100).fill(2).join(' ')}\n`), '0\n');
+      assert.equal(run(`100 10000\n${Array(100).fill(100).join(' ')}\n`), '1\n');
+    } else {
+      assert.equal(run(`1000 100\n${'1 100\n'.repeat(100)}`), '10000\n');
+    }
+    console.log(`${name}：${cases.length} 组子集枚举对照及极值通过`);
   }
 }

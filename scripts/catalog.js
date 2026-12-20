@@ -68,6 +68,10 @@ export const pages = [
   { id: 'sliding-window', file: 'sliding-window.html', section: '算法基础', title: '滑动窗口', english: 'Sliding Window', level: '入门', prereq: '数组、循环、双指针', time: 14, tags: '滑动窗口 双指针 最短连续区间 区间和 逛画展', summary: '移动区间的左右端点，求区间和达到指定值或包含所有类别的最短区间。', tip: '缩短区间前要先记录当前答案，再更新移出元素对应的和或出现次数。' },
   { id: 'binary-answer', file: 'binary-answer.html', section: '算法基础', title: '二分答案', english: 'Binary Search on the Answer', level: '入门', prereq: '二分查找、整数除法', time: 12, tags: '二分答案 单调性 可行性 切绳 砍树', summary: '当可行性随候选值单调变化时，用二分查找求最大或最小可行值。', tip: '先证明可行值位于哪一侧，再根据要找的边界确定区间的更新方式。' },
   { id: 'sam', file: 'sam.html', section: '字符串', title: '后缀自动机', english: 'Suffix Automaton', level: '进阶', prereq: '字符串、集合、有向图', time: 36, tags: 'SAM Suffix Automaton endpos 后缀链接 clone 克隆 不同子串', summary: '用有向图表示字符串的全部子串，统计不同子串的个数和出现次数。', tip: '区分字符转移和后缀链接：前者对应在末尾添加字符，后者对应取后缀。' },
+  { id: 'dsu', file: 'dsu.html', section: '数据结构', title: '并查集', english: 'Disjoint Set Union', level: '入门', prereq: '数组、循环、递归、排序', time: 16, tags: '并查集 DSU 路径压缩 按大小合并 连通性 修复公路', summary: '合并不相交的集合，快速判断两个元素是否已经连通。', tip: '先找出两个元素所在集合的根，只在根不同的时候合并。' },
+  { id: 'fenwick', file: 'fenwick.html', section: '数据结构', title: '树状数组', english: 'Fenwick Tree', level: '入门', prereq: '数组、前缀和与差分、二进制', time: 17, tags: '树状数组 Fenwick BIT lowbit 单点修改 区间求和 区间加', summary: '在数组发生单点修改后，仍能快速查询任意区间的元素之和。', tip: '每个位置存一个以它为右端点的区间和；查询时向左取不重叠的区间。' },
+  { id: 'knapsack', file: 'knapsack.html', section: '动态规划', title: '背包问题', english: '0-1 Knapsack', level: '入门', prereq: '数组、循环、枚举', time: 17, tags: '背包问题 01 背包 动态规划 状态转移 倒序 采药 小 A 点菜', summary: '在容量限制下选取物品，使总价值最大，也可以统计恰好装满的方案数。', tip: '每件物品只能选一次时，倒序更新可保证转移只读取加入它之前的结果。' },
+  { id: 'bfs', file: 'bfs.html', section: '搜索', title: '广度优先搜索', english: 'Breadth-First Search', level: '入门', prereq: '二维数组、循环', time: 15, tags: 'BFS 广度优先搜索 队列 网格 无权最短路 马的遍历', summary: '用队列分层访问网格，求每步代价相同的最短路径长度。', tip: '第一次把一个格子加入队列时就记录距离，避免同一格子重复入队。' },
   { id: 'roadmap', file: 'roadmap.html', section: '学习路线', title: '学习路线', time: 4, tip: '不必按目录顺序读完。能独立解决一个小问题，就可以试着往前走一步。' },
   { id: 'home', file: 'index.html', section: '首页', title: '首页' }
 ];

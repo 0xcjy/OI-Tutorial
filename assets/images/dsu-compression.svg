@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 177" role="img" aria-labelledby="title desc">
+  <title id="title">查找 4 前后的父结点</title>
+  <desc id="desc">查找前，4 经 3 到根 1；查找后，4 直接指向 1。2 和 3 的父结点仍是 1。</desc>
+  <style>
+    .bg { fill: #f3f7fa; }
+    .sep { stroke: #b6c4ce; }
+    .label { fill: #172f40; }
+    .node { fill: #fff; stroke: #536e80; }
+    .root { fill: #dce8f0; stroke: #284a61; }
+    .edge { stroke: #536e80; }
+    .head { fill: #536e80; }
+    .change { stroke: #06755c; }
+    .change-head { fill: #06755c; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #1e2630; }
+      .sep { stroke: #617687; }
+      .label { fill: #eef5fb; }
+      .node { fill: #293744; stroke: #91a9bc; }
+      .root { fill: #34495b; stroke: #b5cddd; }
+      .edge { stroke: #91a9bc; }
+      .head { fill: #91a9bc; }
+      .change { stroke: #62ddba; }
+      .change-head { fill: #62ddba; }
+    }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="head" d="M0 0L8 4 0 8Z"/>
+    </marker>
+    <marker id="changed-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="change-head" d="M0 0L8 4 0 8Z"/>
+    </marker>
+  </defs>
+  <rect class="bg" width="340" height="177" rx="12"/>
+  <path class="sep" d="M170 14V163" fill="none"/>
+  <g fill="none" stroke-width="2">
+    <path class="edge" d="M44 103L69 81" marker-end="url(#arrow)"/>
+    <path class="edge" d="M111 103L91 82" marker-end="url(#arrow)"/>
+    <path class="edge" d="M121 140V126" marker-end="url(#arrow)"/>
+    <path class="edge" d="M214 103L239 81" marker-end="url(#arrow)"/>
+    <path class="edge" d="M281 103L261 82" marker-end="url(#arrow)"/>
+    <path class="change" d="M283 142L256 84" stroke-dasharray="5 3" marker-end="url(#changed-arrow)"/>
+  </g>
+  <g stroke-width="1.5">
+    <circle class="root" cx="80" cy="70" r="14" stroke-width="2.5"/>
+    <circle class="node" cx="32" cy="112" r="13"/>
+    <circle class="node" cx="121" cy="112" r="13"/>
+    <circle class="node" cx="121" cy="154" r="13"/>
+    <circle class="root" cx="250" cy="70" r="14" stroke-width="2.5"/>
+    <circle class="node" cx="202" cy="112" r="13"/>
+    <circle class="node" cx="291" cy="112" r="13"/>
+    <circle class="node" cx="291" cy="154" r="13"/>
+  </g>
+  <g class="label" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="16" text-anchor="middle">
+    <text x="85" y="29" font-weight="600">查找前</text>
+    <text x="255" y="29" font-weight="600">路径压缩后</text>
+    <text x="112" y="76">根</text>
+    <text x="282" y="76">根</text>
+    <text x="80" y="76">1</text>
+    <text x="32" y="118">2</text>
+    <text x="121" y="118">3</text>
+    <text x="121" y="160">4</text>
+    <text x="250" y="76">1</text>
+    <text x="202" y="118">2</text>
+    <text x="291" y="118">3</text>
+    <text x="291" y="160">4</text>
+  </g>
+</svg>
