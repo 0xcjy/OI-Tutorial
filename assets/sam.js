@@ -13,8 +13,8 @@
     ends.querySelector('.sam-set').textContent = different ? '{2, 4}' : '{3, 5}';
     for (const rect of ends.querySelector('.sam-hits').children) rect.setAttribute('width', different ? 58 : 130);
     ends.querySelector('.sam-dots').setAttribute('transform', `translate(${different ? -72 : 0})`);
-    const text = different ? '出现次数相同，但第 2、4 位和第 3、5 位并不重合。' : '两行的圆点上下对齐，都在第 3、5 位结束。';
-    ends.querySelector('figcaption strong').textContent = different ? '不能合并' : '可以合并';
+    const text = different ? '出现次数相同，但第 2、4 位和第 3、5 位并不重合。' : '两行的圆点上下对齐：两个子串都在第 3、5 位结束。';
+    ends.querySelector('figcaption strong').textContent = different ? '结束位置集合不同' : '结束位置集合相同';
     ends.querySelector('figcaption span').textContent = text;
     ends.querySelector('#align-desc').textContent = different ? 'b 在第 2、4 位结束，c 在第 3、5 位结束。' : text;
   });

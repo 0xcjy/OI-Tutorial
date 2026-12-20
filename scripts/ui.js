@@ -216,9 +216,9 @@ try {
     await answer.locator('summary').click();
   }
   await $('.sam-ends button').last().click();
-  assert.equal(await $('.sam-ends figcaption strong').innerText(), '不能合并');
+  assert.equal(await $('.sam-ends figcaption strong').innerText(), '结束位置集合不同');
   await $('.sam-ends button').first().click();
-  assert.equal(await $('.sam-ends figcaption strong').innerText(), '可以合并');
+  assert.equal(await $('.sam-ends figcaption strong').innerText(), '结束位置集合相同');
   const edges = () => $('.sam-edge').evaluateAll(items => items.map(item => item.dataset.edge).sort());
   const transitions = ['1-a-2', '1-b-3 2-b-3', '1-c-4 3-c-4', '1-b-6 4-b-5 6-c-4', '1-c-8 5-c-7 6-c-8 8-b-5'];
   const expected = new Map();
