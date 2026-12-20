@@ -1,21 +1,19 @@
 #include <algorithm>
 #include <iostream>
 
-constexpr int V = 10005;
-constexpr long long LIM = 2147483648LL;
+constexpr int V = 10000005;
 long long f[V];
 
 int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
-  int n, c;
-  std::cin >> n >> c;
-  f[0] = 1;
+  int c, n;
+  std::cin >> c >> n;
   for (int i = 1; i <= n; ++i) {
-    int w;
-    std::cin >> w;
-    for (int j = c; j >= w; --j) {
-      f[j] = std::min(LIM, f[j] + f[j - w]);
+    int w, v;
+    std::cin >> w >> v;
+    for (int j = w; j <= c; ++j) {
+      f[j] = std::max(f[j], f[j - w] + v);
     }
   }
   std::cout << f[c] << '\n';

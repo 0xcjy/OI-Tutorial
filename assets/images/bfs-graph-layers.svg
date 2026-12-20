@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 336 232" role="img" aria-labelledby="title desc">
+  <title id="title">无向图从顶点 1 出发的距离层</title>
+  <desc id="desc">第 0 层是顶点 1，第 1 层是 3 和 2，第 2 层是 4 和 5。顶点 4 分别与 3、2 相邻。下方的 6 和 7 只彼此相邻，从 1 不可达。</desc>
+  <style>
+    svg { color: #202840; font: 16px system-ui, sans-serif; }
+    .bg { fill: #f4f7ff; }
+    .band { fill: #e8effb; }
+    .box { fill: none; stroke: #667387; stroke-dasharray: 4 3; }
+    .edge { fill: none; stroke: #586d92; stroke-width: 2; }
+    .node { fill: #fff; stroke: #586d92; stroke-width: 2; }
+    .start { fill: #ccddff; stroke: #305eb6; }
+    text { fill: currentColor; text-anchor: middle; }
+    .num { font-weight: 650; }
+    @media (prefers-color-scheme: dark) {
+      svg { color: #eaf0ff; }
+      .bg { fill: #151b2c; }
+      .band { fill: #232e46; }
+      .box { stroke: #9aa8c2; }
+      .edge, .node { stroke: #a4b8db; }
+      .node { fill: #192237; }
+      .start { fill: #254779; stroke: #97bbff; }
+    }
+  </style>
+  <rect class="bg" width="336" height="232" rx="12"/>
+  <rect class="band" x="18" y="12" width="84" height="145" rx="8"/>
+  <rect class="band" x="126" y="12" width="84" height="145" rx="8"/>
+  <rect class="band" x="234" y="12" width="84" height="145" rx="8"/>
+  <rect class="box" x="18" y="169" width="300" height="49" rx="8"/>
+  <text x="60" y="36">第 0 层</text>
+  <text x="168" y="36">第 1 层</text>
+  <text x="276" y="36">第 2 层</text>
+  <text x="100" y="199">从 1 不可达</text>
+  <path class="edge" d="M60 100 L168 71 V129 Z M168 71 H276 L168 129 H276 M218 194 H276"/>
+  <circle class="node start" cx="60" cy="100" r="16"/>
+  <circle class="node" cx="168" cy="71" r="16"/>
+  <circle class="node" cx="168" cy="129" r="16"/>
+  <circle class="node" cx="276" cy="71" r="16"/>
+  <circle class="node" cx="276" cy="129" r="16"/>
+  <circle class="node" cx="218" cy="194" r="16"/>
+  <circle class="node" cx="276" cy="194" r="16"/>
+  <g class="num">
+    <text x="60" y="106">1</text>
+    <text x="168" y="77">3</text>
+    <text x="168" y="135">2</text>
+    <text x="276" y="77">4</text>
+    <text x="276" y="135">5</text>
+    <text x="218" y="200">6</text>
+    <text x="276" y="200">7</text>
+  </g>
+</svg>

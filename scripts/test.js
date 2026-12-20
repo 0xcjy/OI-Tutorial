@@ -28,6 +28,17 @@ for (const { id, file, section, level, title } of pages) {
   assert.ok(built.get('roadmap.html').includes(`id="${id}" href="${file}"`), `学习路线缺少 ${file}`);
   assert.ok(index.some(item => item.url === file && item.title === title), `搜索缺少 ${file}`);
 }
+const sectionTerms = {
+  'bfs.html': ['邻接表', '连通分量', '网格', '最短路计数'],
+  'knapsack.html': ['0-1 背包', '完全背包', '多重背包', '分组背包']
+};
+for (const [file, terms] of Object.entries(sectionTerms)) {
+  for (const term of terms) {
+    const item = index.find(item => item.url.startsWith(`${file}#`) && item.title.includes(term));
+    assert.ok(item, `搜索缺少可跳转的章节：${file} · ${term}`);
+    assert.ok(built.get(file).includes(`id="${item.url.split('#')[1]}"`));
+  }
+}
 for (const [file, html] of built) {
   assert.ok(!/<p>@(?:include |roadmap)|katex-error/.test(html), `未渲染的指令或公式：${file}`);
   const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
@@ -51,7 +62,7 @@ for (const name of sources) {
   assert.doesNotMatch(cpp, /\t|\n\n\n|[ \t]+$/m, '请检查缩进、空行和行尾空格');
   assert.doesNotMatch(cpp, /#include\s*<bits\/|#define\s+int\b|using namespace std/);
   const binary = resolve('.test', 'example' + (process.platform === 'win32' ? '.exe' : ''));
-  const run = input => execFileSync(binary, [], { input, encoding: 'utf8', timeout: 5000 }).replaceAll('\r\n', '\n');
+  const run = input => execFileSync(binary, [], { input, encoding: 'utf8', timeout: 5000, maxBuffer: 8 * 1024 * 1024 }).replaceAll('\r\n', '\n');
   for (const std of ['c++14', 'c++17', 'c++20']) {
     execFileSync(process.env.CXX || 'g++', [`-std=${std}`, '-O2', '-Wall', '-Wextra', '-pedantic-errors', '-Werror', src, '-o', binary], { stdio: 'inherit' });
     assert.equal(run(read(`${sample}.in`)), read(`${sample}.ans`));
@@ -386,8 +397,59 @@ for (const name of sources) {
     }
     console.log(`${name}：4050 次操作与朴素数组对照及最大下标通过`);
   }
-  if (name === join('bfs', 'bfs_1.cpp') || name === join('bfs', 'bfs_2.cpp')) {
-    const knight = name.endsWith('_2.cpp');
+  if (name === join('bfs', 'bfs_1.cpp')) {
+    const rand = sequence(137);
+    const cases = [[1, 1, []], [4, 3, [[1, 1], [3, 2], [3, 2]]],
+      [5, 1, [[1, 2], [1, 3], [2, 4], [3, 4]]]];
+    for (let t = 0; t < 65; ++t) {
+      const n = rand(14) + 1, s = rand(n) + 1;
+      cases.push([n, s, Array.from({ length: rand(28) }, () => [rand(n) + 1, rand(n) + 1])]);
+    }
+    for (const [n, s, edges] of cases) {
+      const adj = Array.from({ length: n + 1 }, () => []);
+      for (const [u, v] of edges) {
+        adj[u].unshift(v);
+        adj[v].unshift(u);
+      }
+      // 不用队列：反复扫描原始边，求从 s 到其他点的最少边数。
+      let dis = Array(n + 1).fill(Infinity);
+      dis[s] = 0;
+      for (let i = 1; i < n; ++i) {
+        const next = [...dis];
+        for (const [u, v] of edges) {
+          next[v] = Math.min(next[v], dis[u] + 1);
+          next[u] = Math.min(next[u], dis[v] + 1);
+        }
+        dis = next;
+      }
+      // 按各层重建约定的顺序，并取本层中第一个能到达下一层顶点的父点。
+      let layer = [s];
+      const order = [s], fa = Array(n + 1).fill(0);
+      for (let d = 1; layer.length; ++d) {
+        const next = [];
+        for (const u of layer) {
+          for (const v of adj[u]) {
+            if (dis[v] !== d || fa[v] !== 0) continue;
+            fa[v] = u;
+            next.push(v);
+          }
+        }
+        order.push(...next);
+        layer = next;
+      }
+      const expected = [order, dis.slice(1).map(d => Number.isFinite(d) ? d : -1), fa.slice(1)];
+      const input = [`${n} ${edges.length} ${s}`, ...edges.map(e => e.join(' '))].join('\n');
+      assert.equal(run(`${input}\n`), `${expected.map(row => row.join(' ')).join('\n')}\n`, input);
+    }
+    const n = 200000;
+    const a = Array.from({ length: n }, (_, i) => i);
+    const chain = a.slice(1).map(i => `${i} ${i + 1}\n`).join('');
+    const expected = `${a.map(i => i + 1).join(' ')}\n${a.join(' ')}\n${a.join(' ')}\n`;
+    assert.equal(run(`${n} 300000 1\n${'1 1\n'.repeat(100001)}${chain}`), expected);
+    console.log(`一般图 BFS：${cases.length} 组最短距离、遍历序和父点对照及最大图通过`);
+  }
+  if (name === join('bfs', 'bfs_2.cpp') || name === join('bfs', 'bfs_3.cpp')) {
+    const knight = name.endsWith('_3.cpp');
     const rand = sequence(knight ? 101 : 97);
     const cases = [[[0], 1, 0, 0], [[0, 1, 0], 3, 0, 2], [[0, 0, 0, 0, 0, 0], 3, 0, 5]];
     for (let t = 0; t < 45; ++t) {
@@ -432,8 +494,72 @@ for (const name of sources) {
     }
     console.log(`${name}：${cases.length} 组逐步松弛对照及最大网格通过`);
   }
-  if (name === join('knapsack', 'knapsack_1.cpp') || name === join('knapsack', 'knapsack_2.cpp')) {
-    const count = name.endsWith('_2.cpp');
+  if (name === join('knapsack', 'knapsack_2.cpp') || name === join('knapsack', 'knapsack_3.cpp')) {
+    const bounded = name.endsWith('_3.cpp');
+    const rand = sequence(bounded ? 149 : 139);
+    const cases = [[1, [[2, 4, 1]]], [9, [[2, 4, 3]]], [12, [[2, 4, 5], [3, 5, 2]]]];
+    if (bounded) cases.push([0, [[1, 1, 1]]], [27, [[1, 2, 13], [5, 9, 7]]]);
+    for (let t = 0; t < 55; ++t) {
+      cases.push([rand(19) + 1, Array.from({ length: rand(5) + 1 }, () => [rand(9) + 1, rand(15) + 1, rand(8) + 1])]);
+    }
+    for (const [c, a] of cases) {
+      const best = (i, rem) => {
+        if (i === a.length) return 0;
+        const [w, v, m] = a[i];
+        let ans = 0;
+        for (let k = 0; k * w <= rem && (!bounded || k <= m); ++k) {
+          ans = Math.max(ans, k * v + best(i + 1, rem - k * w));
+        }
+        return ans;
+      };
+      const first = bounded ? `${a.length} ${c}` : `${c} ${a.length}`;
+      const items = a.map(([w, v, m]) => bounded ? `${v} ${w} ${m}` : `${w} ${v}`);
+      const input = `${first}\n${items.join('\n')}\n`;
+      assert.equal(run(input), `${best(0, c)}\n`, input);
+    }
+    if (bounded) {
+      assert.equal(run(`100 40000\n${'1000 1 1000\n'.repeat(100)}`), '40000000\n');
+    } else {
+      assert.equal(run('10000000 1\n1 10000\n'), '100000000000\n');
+    }
+    console.log(`${bounded ? '多重背包' : '完全背包'}：${cases.length} 组逐类枚举及极值通过`);
+  }
+  if (name === join('knapsack', 'knapsack_4.cpp')) {
+    const rand = sequence(151);
+    const cases = [[0, [[0, 5, 0], [0, 4, 0], [0, 3, 10000]]],
+      [8, [[2, 4, 10000], [3, 5, 0], [4, 6, 0]]], [1, [[2, 5, 0]]],
+      [3, [[2, 2147483647, 10000], [1, 2147483647, 42]]]];
+    for (let t = 0; t < 65; ++t) {
+      const g = [0, 19, 120, 10000];
+      const a = Array.from({ length: rand(12) + 1 }, () => [rand(8), rand(16), g[rand(g.length)]]);
+      cases.push([rand(22), a]);
+    }
+    for (const [c, a] of cases) {
+      let ans = 0;
+      for (let mask = 0; mask < 2 ** a.length; ++mask) {
+        const groups = new Set();
+        let w = 0, v = 0, ok = true;
+        for (const [i, [wi, vi, g]] of a.entries()) {
+          if (!((mask >> i) & 1)) continue;
+          if (groups.has(g)) {
+            ok = false;
+            break;
+          }
+          groups.add(g);
+          w += wi;
+          v += vi;
+        }
+        if (ok && w <= c) ans = Math.max(ans, v);
+      }
+      const input = `${c} ${a.length}\n${a.map(item => item.join(' ')).join('\n')}\n`;
+      assert.equal(run(input), `${ans}\n`, input);
+    }
+    const items = Array.from({ length: 1000 }, (_, i) => `10 100 ${10000 - i % 100}\n`).join('');
+    assert.equal(run(`1000 1000\n${items}`), '10000\n');
+    console.log(`分组背包：${cases.length} 组子集枚举及极值通过`);
+  }
+  if (name === join('knapsack', 'knapsack_1.cpp') || name === join('knapsack', 'knapsack_5.cpp')) {
+    const count = name.endsWith('_5.cpp');
     const rand = sequence(count ? 107 : 103);
     const cases = [[[[2, 4]], 1], [[[2, 4]], 2], [[[2, 4]], 4], [[[2, 3], [2, 5]], 4]];
     for (let t = 0; t < 65; ++t) {
