@@ -108,6 +108,40 @@ try {
     await mono('reset').click();
     assert.ok(await mono('prev').isDisabled());
   }
+  for (const [file, scenarios] of [
+    ['treap', [['rotate', '4', '3', 5], ['split', '3', '3', 2]]],
+    ['splay', [['same', '4', '1', 2], ['opposite', '4', '3', 2], ['single', '4', '2', 1]]]
+  ]) {
+    await page.goto(pathToFileURL(`dist/${file}.html`).href);
+    const demo = $('.tree-demo');
+    const get = name => demo.locator(`[data-tree-${name}]`);
+    const roots = () => get('nodes').getAttribute('data-roots');
+    for (const [scenario, start, end, steps] of scenarios) {
+      await get('case').selectOption(scenario);
+      assert.equal(await roots(), start);
+      await get('next').press('Enter');
+      if (scenario === 'split') assert.equal(await roots(), '3,4');
+      if (scenario === 'same') assert.equal(await roots(), '2');
+      if (scenario === 'opposite') assert.match(await get('desc').textContent(), /4 的左孩子是 3/);
+      for (let i = 1; i < steps; ++i) await get('next').click();
+      assert.equal(await roots(), end);
+      assert.ok(await get('next').isDisabled());
+      await get('prev').click();
+      assert.ok(await get('next').isEnabled());
+      if (steps === 1) {
+        assert.ok(await get('reset').isDisabled());
+        await get('next').click();
+      }
+      await get('reset').click();
+      assert.equal(await roots(), start);
+      assert.ok(await get('prev').isDisabled());
+    }
+    const light = await demo.screenshot();
+    await $('#theme').click();
+    assert.ok(!light.equals(await demo.screenshot()));
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 360);
+    await $('#theme').click();
+  }
   await size(1501);
   await page.goto(pathToFileURL('dist/index.html').href);
   assert.equal(await $('.home-hero').count(), 1);

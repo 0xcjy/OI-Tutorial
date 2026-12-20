@@ -563,6 +563,64 @@ function checkBatchLessons(name, run) {
   }
 }
 
+// A sorted list and a directly reversed array are independent of tree shape.
+function checkTreeLessons(name, run) {
+  const file = basename(name);
+  if (['treap_1.cpp', 'treap_2.cpp', 'splay_1.cpp'].includes(file)) {
+    const rand = sequence(311);
+    for (let trial = 0; trial < 48; ++trial) {
+      const a = [], ops = [], ans = [];
+      for (let i = 0; i < 280; ++i) {
+        const op = a.length ? rand(6) + 1 : 1;
+        let x = rand(23) - 11;
+        if (op === 1) {
+          a.push(x);
+          a.sort((a, b) => a - b);
+        } else if (op === 2) {
+          const k = rand(a.length);
+          x = a[k];
+          a.splice(k, 1);
+        } else if (op === 3) {
+          ans.push(a.filter(y => y < x).length + 1);
+        } else if (op === 4) {
+          x = rand(a.length) + 1;
+          ans.push(a[x - 1]);
+        } else if (op === 5) {
+          x = Math.max(x, a[0] + 1);
+          ans.push(a.findLast(y => y < x));
+        } else {
+          x = Math.min(x, a.at(-1) - 1);
+          ans.push(a.find(y => y > x));
+        }
+        ops.push([op, x]);
+      }
+      assert.equal(run(`${ops.length}\n${edgesText(ops)}`), edgesText(ans.map(x => [x])), `${file}, trial ${trial}`);
+    }
+    assert.equal(run('12\n3 0\n2 5\n1 -10000000\n1 10000000\n1 -10000000\n2 -10000000\n5 10000000\n6 -10000000\n2 10000000\n2 -10000000\n1 0\n4 1\n'), '1\n-10000000\n10000000\n0\n', file);
+    const ops = array(99993, i => [1, i - 49996]);
+    ops.push([1, 49996], [2, 49996], [4, 99993], [3, 49996], [5, 49996], [6, -49996], [3, -10000000]);
+    assert.equal(run(`100000\n${edgesText(ops)}`), '49996\n99993\n49995\n-49995\n1\n', file);
+    console.log(`${file}：有序数组对照、重复键删除和十万次操作通过`);
+  }
+  if (['treap_3.cpp', 'splay_2.cpp'].includes(file)) {
+    const rand = sequence(313);
+    for (let trial = 0; trial < 50; ++trial) {
+      const n = rand(41) + 1, a = array(n, i => i + 1), ops = [[1, n], [n, n]];
+      for (let i = 0; i < 120; ++i) {
+        const l = rand(n) + 1;
+        ops.push([l, l + rand(n - l + 1)]);
+      }
+      for (const [l, r] of ops) a.splice(l - 1, r - l + 1, ...a.slice(l - 1, r).reverse());
+      assert.deepEqual(run(`${n} ${ops.length}\n${edgesText(ops)}`).trim().split(/\s+/).map(Number), a,
+        `${file}, trial ${trial}`);
+    }
+    const n = 100000;
+    const result = run(`${n} 100000\n${'1 100000\n'.repeat(99999)}2 99999\n`);
+    assert.deepEqual(result.trim().split(/\s+/).map(Number), [n, ...array(n - 2, i => i + 2), 1], file);
+    console.log(`${file}：逐段逆序对照及十万次整段、局部翻转通过`);
+  }
+}
+
 const built = new Map(pages.map(p => [p.file, read(`dist/${p.file}`)]));
 assert.match(built.get('index.html'), /class="home-hero"/);
 assert.doesNotMatch(built.get('index.html'), /class="demo"/);
@@ -594,7 +652,9 @@ const sectionTerms = {
   'graph.html': ['邻接矩阵', '邻接表'],
   'dfs.html': ['显式栈', '连通分量'],
   'topological-sort.html': ['入度', '判环', '唯一性'],
-  'dijkstra.html': ['松弛', '小根堆']
+  'dijkstra.html': ['松弛', '小根堆'],
+  'treap.html': ['旋转 Treap', '无旋 Treap', '按位置翻转'],
+  'splay.html': ['单旋与双旋', '均摊复杂度', '按位置翻转']
 };
 for (const [file, terms] of Object.entries(sectionTerms)) {
   for (const term of terms) {
@@ -634,6 +694,7 @@ for (const name of sources) {
   }
   checkGraphLessons(name, run);
   checkBatchLessons(name, run);
+  checkTreeLessons(name, run);
   if (name.endsWith('binary-search_1.cpp')) {
     const cases = [[[7], 7], [[7], 3], [[7], 10], [[2, 4], 4], [[2, 4], 2], [[-1, 0, 0, 0, 1], 0],
       [[-1000000000, 1000000000], 1000000000], [Array.from({ length: 100000 }, (_, i) => i), 99999]];

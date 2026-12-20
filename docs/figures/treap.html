@@ -1,0 +1,21 @@
+<figure class="tree-demo" data-tree="treap" aria-labelledby="tree-demo-title">
+  <link rel="stylesheet" href="assets/tree-demo.css">
+  <figcaption id="tree-demo-title"><strong>Treap 的旋转、分裂与合并</strong></figcaption>
+  <div class="tree-controls" hidden>
+    <label>场景 <select data-tree-case><option value="rotate">按优先级旋转</option><option value="split">按键值分裂和合并</option></select></label>
+    <div class="tree-buttons" role="group" aria-label="逐步推演">
+      <button type="button" data-tree-prev>上一步</button>
+      <button type="button" data-tree-next>下一步</button>
+      <button type="button" data-tree-reset>重置</button>
+    </div>
+    <svg viewBox="0 0 320 192" role="img" aria-labelledby="tree-diagram-title tree-diagram-desc">
+      <title id="tree-diagram-title">当前的根和父子关系</title>
+      <desc id="tree-diagram-desc" data-tree-desc></desc>
+      <g data-tree-edges></g>
+      <g data-tree-nodes></g>
+    </svg>
+    <p data-tree-status role="status" aria-atomic="true"></p>
+  </div>
+  <noscript><p>未启用脚本，可按正文的表格手算。</p></noscript>
+  <script defer src="assets/tree-demo.js"></script>
+</figure>

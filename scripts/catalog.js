@@ -101,6 +101,8 @@ export const pages = [
   { id: 'fenwick', file: 'fenwick.html', section: '数据结构', title: '树状数组', english: 'Fenwick Tree', level: '进阶', prereq: '数组、前缀和与差分、二进制', time: 17, tags: '树状数组 Fenwick BIT lowbit 单点修改 区间求和 区间加', summary: '在数组发生单点修改后，仍能快速查询任意区间的元素之和。', tip: '每个位置存一个以它为右端点的区间和；查询时向左取不重叠的区间。' },
   { id: 'floyd', file: 'floyd.html', section: '图论', title: 'Floyd 算法', english: 'Floyd–Warshall Algorithm', level: '进阶', prereq: '有向图、二维数组、状态与转移', time: 28, tags: 'Floyd 全源最短路 负权环 中转点 灾后重建 最小环', summary: '每轮新增一个允许经过的中转点，更新所有点对的最短距离，并用同样的转移处理分时询问和最小环。', tip: '最外层枚举中转点；只有从起点到中转点、从中转点到终点的两段都可达，才计算距离之和。' },
   { id: 'sam', file: 'sam.html', section: '字符串', title: '后缀自动机', english: 'Suffix Automaton', level: '高阶', prereq: '字符串、集合、有向图', time: 36, tags: 'SAM Suffix Automaton endpos 后缀链接 clone 克隆 不同子串', summary: '用有向图表示字符串的全部子串，统计不同子串的个数和出现次数。', tip: '区分字符转移和后缀链接：前者对应在末尾添加字符，后者对应取后缀。' },
+  { id: 'treap', file: 'treap.html', section: '数据结构', title: 'Treap', english: 'Treap', level: '高阶', prereq: '二叉树、递归、堆的父子约束', time: 38, tags: 'Treap FHQ 无旋Treap 平衡树 二叉搜索树 随机优先级 旋转 分裂 合并 排名 区间翻转', summary: '用键值确定搜索顺序，用随机优先级确定树形；对照旋转式 Treap 与 FHQ Treap，维护动态排名和可翻转的序列。', tip: '按键值合并两棵树前，先确认左树的所有键值都小于右树的所有键值。' },
+  { id: 'splay', file: 'splay.html', section: '数据结构', title: 'Splay', english: 'Splay Tree', level: '高阶', prereq: '二叉搜索树、二叉树旋转、对数', time: 39, tags: 'Splay 伸展树 平衡树 旋转 单旋 同向双旋 异向双旋 均摊复杂度 区间翻转', summary: '通过旋转把访问的结点移到根，分析一系列操作的总开销，并把序列中的一段转成可整体翻转的子树。', tip: '同向双旋先转父结点；异向双旋先转目标结点。每次旋转都要更新父子关系和子树大小。' },
   { id: 'roadmap', file: 'roadmap.html', section: '学习路线', title: '学习路线', time: 4, tip: '不必按目录顺序读完。能独立解决一个小问题，就可以试着往前走一步。' },
   { id: 'home', file: 'index.html', section: '首页', title: '首页' }
 ];

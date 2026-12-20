@@ -1,0 +1,27 @@
+.tree-demo {
+  margin: 20px 0;
+  padding: clamp(10px, 3vw, 18px);
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--ink);
+}
+.tree-demo figcaption { color: var(--title); }
+.tree-demo label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+.tree-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.tree-demo button, .tree-demo select {
+  min-height: 36px;
+  max-width: 100%;
+  padding: 3px 9px;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: var(--bg);
+}
+.tree-demo :focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.tree-demo svg { display: block; width: 100%; max-width: 420px; margin: 8px auto 0; }
+.tree-demo line { stroke: var(--muted); stroke-width: 2; }
+.tree-demo circle { fill: var(--bg); stroke: var(--muted); stroke-width: 1.5; }
+.tree-demo [data-active=true] circle { fill: var(--mint); stroke: var(--green); stroke-width: 3; }
+.tree-demo text { fill: var(--title); text-anchor: middle; font-size: 15px; font-weight: 700; }
+.tree-demo .tree-priority { fill: var(--muted); font-size: 10px; font-weight: 400; }
+.tree-demo p[data-tree-status] { margin: 0; min-height: 3.5em; }
