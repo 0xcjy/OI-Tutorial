@@ -1,0 +1,24 @@
+<figure class="seg-trace" aria-label="线段树区间加和查询演示">
+  <link rel="stylesheet" href="assets/segment-tree.css">
+  <div class="seg-nav" role="group" aria-label="演示控制">
+    <button type="button" data-step="-1">上一步</button>
+    <button type="button" data-step="1">下一步</button>
+    <button type="button" data-step="0">重置</button>
+  </div>
+  <div class="seg-key">和 / 待加值　·　粗框表示本步关注的结点</div>
+  <svg viewBox="0 0 360 224" role="img" aria-labelledby="seg-title seg-desc">
+    <title id="seg-title">先把前两项各加 3，再查询第 2 到 4 项的和</title>
+    <desc id="seg-desc">各结点先显示区间，再显示和与待加值。初始总和为 10。</desc>
+    <path d="M180 57L90 83M180 57L270 83M90 140L45 166M90 140L135 166M270 140L225 166M270 140L315 166"/>
+    <g transform="translate(180 30)"><rect/><text y="-5">[1,4]</text><text y="17">10 / 0</text></g>
+    <g transform="translate(90 112)"><rect/><text y="-5">[1,2]</text><text y="17">3 / 0</text></g>
+    <g transform="translate(270 112)"><rect/><text y="-5">[3,4]</text><text y="17">7 / 0</text></g>
+    <g transform="translate(45 194)"><rect/><text y="-5">[1,1]</text><text y="17">2 / 0</text></g>
+    <g transform="translate(135 194)"><rect/><text y="-5">[2,2]</text><text y="17">1 / 0</text></g>
+    <g transform="translate(225 194)"><rect/><text y="-5">[3,3]</text><text y="17">4 / 0</text></g>
+    <g transform="translate(315 194)"><rect/><text y="-5">[4,4]</text><text y="17">3 / 0</text></g>
+  </svg>
+  <figcaption aria-live="polite" aria-atomic="true">初始数组为 2、1、4、3。按下一步开始修改。</figcaption>
+  <div class="seg-key">按钮聚焦时：← 后退，→ 前进，Home 重置。</div>
+  <script defer src="assets/segment-tree.js"></script>
+</figure>

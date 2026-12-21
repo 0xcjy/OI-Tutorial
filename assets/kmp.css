@@ -1,0 +1,14 @@
+#kmp-align { margin: 1em 0; padding: 10px; border: 1px solid var(--edge); border-radius: 12px; background: var(--side); color: var(--title); text-align: center; font-size: 14px; }
+#kmp-align svg { width: min(100%, 470px); height: auto; display: block; margin: auto; }
+#kmp-align rect { fill: var(--bg); stroke: var(--edge); }
+#kmp-align text { font: 600 18px monospace; fill: var(--title); text-anchor: middle; }
+#kmp-align text.kmp-label { font: 14px sans-serif; }
+#kmp-align .kmp-kept { fill: var(--mint); }
+#kmp-align path { stroke: var(--green); stroke-width: 3; }
+#kmp-align rect.kmp-next { stroke: var(--title); stroke-width: 2.5; fill: none; }
+#kmp-align figcaption { font-size: 15px; padding: 8px; margin: 8px 0; color: var(--title); background: var(--mint); border-radius: 8px; min-height: 6em; }
+#kmp-align .kmp-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+#kmp-align button { color: inherit; font: inherit; border-radius: 8px; border: 1px solid var(--edge); background: var(--bg); padding: 5px 10px; min-height: 40px; cursor: pointer; }
+#kmp-align button[aria-disabled=true] { opacity: .55; cursor: default; }
+#kmp-align small { display: block; margin: 6px 0; color: var(--muted); }
+#kmp-align:focus-visible, #kmp-align button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }

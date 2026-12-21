@@ -285,7 +285,7 @@ try {
   await $('.side-title span').filter({ hasText: '数据结构' }).waitFor({ state: 'attached' });
   await $('#menu').click();
   await $('#sidebar a').filter({ hasText: /^线段树$/ }).click();
-  await page.waitForURL(/#segment-tree$/);
+  await page.waitForURL(/\/segment-tree\.html$/);
   assert.ok(await $('#sidebar').isHidden());
   await size(1280);
   for (const [name, , topics] of groups) {

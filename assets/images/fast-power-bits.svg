@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 255" width="100%" role="img" aria-labelledby="title desc">
+  <title id="title">从低位到高位计算三的十三次方模十七</title>
+  <desc id="desc">平方得到的四个余数是三、九、十三、十六。跳过指数中权值为二的一位，其余三位依次乘入，结果为十二。</desc>
+  <style>
+    svg{--bg:#f7fafc;--fg:#192d47;--on:#d4f3e6;--line:#15735c;--skip:#657285}
+    @media(prefers-color-scheme:dark){svg{--bg:#18212f;--fg:#ebf3ff;--on:#124738;--line:#73dab7;--skip:#b1bfd5}}
+    text{font:15px sans-serif;text-anchor:middle;fill:var(--fg)} .num{font:bold 18px monospace} .box{fill:var(--on);stroke:var(--line);stroke-width:1.5} .skip{fill:none;stroke:var(--skip);stroke-width:1.5;stroke-dasharray:4 3} path{stroke:var(--line);fill:none;stroke-width:1.8}
+  </style>
+  <rect width="350" height="255" rx="14" fill="var(--bg)"/>
+  <text x="175" y="25">13 = 1 + 4 + 8　｜　从右往左读 1101</text>
+  <g transform="translate(0 57)">
+    <text x="42">位权</text><text x="96">1</text><text x="164">2</text><text x="232">4</text><text x="300">8</text>
+    <text x="42" y="29">该位</text><text x="96" y="29">1</text><text x="164" y="29">0</text><text x="232" y="29">1</text><text x="300" y="29">1</text>
+    <rect class="box" x="73" y="43" width="46" height="36" rx="6"/><rect class="skip" x="141" y="43" width="46" height="36" rx="6"/><rect class="box" x="209" y="43" width="46" height="36" rx="6"/><rect class="box" x="277" y="43" width="46" height="36" rx="6"/>
+    <path d="M121 61h16l-5 -5m5 5-5 5M189 61h16l-5 -5m5 5-5 5M257 61h16l-5 -5m5 5-5 5"/>
+    <text x="42" y="67">底数</text><text class="num" x="96" y="67">3</text><text class="num" x="164" y="67">9</text><text class="num" x="232" y="67">13</text><text class="num" x="300" y="67">16</text>
+    <text x="96" y="102">乘入</text><text x="164" y="102">跳过</text><text x="232" y="102">乘入</text><text x="300" y="102">乘入</text>
+    <text x="42" y="136">累积</text><text x="96" y="136" class="num">3</text><text x="164" y="136" class="num">3</text><text x="232" y="136" class="num">5</text><text x="300" y="136" class="num">12</text>
+  </g>
+  <text x="175" y="232">箭头表示平方后对 17 取余</text>
+</svg>

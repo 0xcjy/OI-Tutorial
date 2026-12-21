@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 250" role="img" aria-labelledby="title desc">
+  <title id="title">各分量独立染色</title>
+  <desc id="desc">圆为颜色一，方为颜色二。虚线若加入，五与七同色冲突。</desc>
+  <style>
+    svg { --bg:#f7fafc; --fg:#162b44; --edge:#056456; --dim:#7a495b; --tint:#c5efe6 }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#152234; --fg:#eff6ff; --edge:#63dfc3; --dim:#ffb0c7; --tint:#164942 }
+    }
+    text { font: 16px sans-serif; fill:var(--fg); text-anchor:middle }
+    .edge { stroke:var(--edge); stroke-width:3 }
+    .alt { stroke:var(--dim); stroke-width:2; stroke-dasharray:6 4 }
+    .node { stroke:var(--fg); stroke-width:1.8; fill:var(--bg) }
+    .tint { fill:var(--tint) }
+    .weight { stroke:var(--bg); stroke-width:6; paint-order:stroke; font-weight:600 }
+  </style>
+  <rect width="360" height="250" rx="12" fill="var(--bg)"/>
+  <text x="180" y="21">圆：颜色 1　方：颜色 2　虚线：新增边</text>
+  <line class="edge" x1="70.0" y1="56.0" x2="168.0" y2="56.0"/>
+  <line class="edge" x1="194.0" y1="56.0" x2="292.0" y2="56.0"/>
+  <line class="edge" x1="118.0" y1="127.0" x2="210.0" y2="127.0"/>
+  <line class="edge" x1="222.0" y1="141.0" x2="222.0" y2="199.0"/>
+  <line class="edge" x1="208.0" y1="211.0" x2="116.0" y2="211.0"/>
+  <line class="edge" x1="104.0" y1="197.0" x2="104.0" y2="139.0"/>
+  <line class="alt" x1="210.6" y1="135.1" x2="113.8" y2="204.0"/>
+  <circle cx="56" cy="56" r="16" class="node"/>
+  <text x="56" y="61">1</text>
+  <rect x="165" y="41" width="30" height="30" rx="3" class="node tint"/>
+  <text x="180" y="61">2</text>
+  <circle cx="304" cy="56" r="16" class="node"/>
+  <text x="304" y="61">3</text>
+  <circle cx="104" cy="127" r="16" class="node"/>
+  <text x="104" y="132">4</text>
+  <rect x="207" y="112" width="30" height="30" rx="3" class="node tint"/>
+  <text x="222" y="132">5</text>
+  <circle cx="222" cy="211" r="16" class="node"/>
+  <text x="222" y="216">6</text>
+  <rect x="89" y="196" width="30" height="30" rx="3" class="node tint"/>
+  <text x="104" y="216">7</text>
+  <circle cx="307" cy="166" r="16" class="node"/>
+  <text x="307" y="171">8</text>
+</svg>

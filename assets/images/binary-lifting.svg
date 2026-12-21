@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 266" role="img" aria-labelledby="title desc">
+<title id="title">把十三步拆成一、四、八步</title>
+<desc id="desc">从一到二，再经四步到三，最后经八步到五。四步由从二到四和从四到三的两段两步组成。</desc>
+<style>
+svg{--bg:#f7fafc;--fg:#22344b;--line:#536e88;--a:#007058;--fill:#d7f6e9}
+@media(prefers-color-scheme:dark){svg{--bg:#18232f;--fg:#eef6ff;--line:#a9bdcd;--a:#6de5bf;--fill:#153f37}}
+text{text-anchor:middle;fill:var(--fg);font:16px sans-serif}circle{fill:var(--fill);stroke:var(--a);stroke-width:2}path{fill:none;stroke:var(--line);stroke-width:2}.note{fill:var(--a);font-weight:bold}
+</style>
+<defs><marker id="tip" orient="auto" refX="5" refY="3" markerWidth="6" markerHeight="6"><polygon points="0,0 6,3 0,6" fill="var(--line)"/></marker></defs>
+<rect width="360" height="266" rx="12" fill="var(--bg)"/>
+<text x="180" y="27" class="note">13 步：从上一次的终点继续</text>
+<g marker-end="url(#tip)"><path d="M49 85H110"/><path d="M150 85H211"/><path d="M251 85H312"/><path d="M74 207H160"/><path d="M200 207H286"/></g>
+<path d="M130 105 55 187 M231 105 305 187" stroke-dasharray="4 4"/>
+<circle cx="29" cy="85" r="18"/><circle cx="130" cy="85" r="18"/><circle cx="231" cy="85" r="18"/><circle cx="332" cy="85" r="18"/>
+<text x="29 130 231 332" y="91">1235</text>
+<text x="80" y="68">1 步</text><text x="180" y="68">4 步</text><text x="281" y="68">8 步</text>
+<text x="180" y="143" class="note">展开中间的 4 步</text>
+<circle cx="55" cy="207" r="18"/><circle cx="180" cy="207" r="18"/><circle cx="305" cy="207" r="18"/>
+<text x="55 180 305" y="213">243</text><text x="117" y="192">2 步</text><text x="243" y="192">2 步</text>
+<text x="180" y="251">第二段从 4 出发，而不是从 2 出发</text>
+</svg>

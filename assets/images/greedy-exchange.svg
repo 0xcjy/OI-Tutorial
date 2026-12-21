@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 205" role="img" aria-labelledby="t d">
+  <title id="t">替换第一场，后两场不动</title>
+  <desc id="d">上排选三到五、五到七、七到九，下排用一到四替换三到五，留下四到五的空档。</desc>
+  <style>
+    svg{background:#f6f8f9;color:#243846}text{fill:currentColor;font:15px sans-serif;text-anchor:middle}path{stroke:#7a8a98;stroke-dasharray:3 4}rect{fill:#e5edf8;stroke:#45618c}.new{fill:#d8f6ed;stroke:#008665;stroke-width:2}.old{stroke-dasharray:4 2}
+    @media(prefers-color-scheme:dark){svg{background:#1e2630;color:#e6eef4}path{stroke:#98aabc}rect{fill:#273956;stroke:#a9c6f5}.new{fill:#163d35;stroke:#54dfb4}}
+  </style>
+  <path d="M59 34V159M123 34V159M155 34V159M187 34V159M251 34V159M315 34V159"/>
+  <text x="59" y="24">1</text><text x="123" y="24">3</text><text x="155" y="24">4</text><text x="187" y="24">5</text><text x="251" y="24">7</text><text x="315" y="24">9</text>
+  <rect class="old" x="123" y="48" width="64" height="37" rx="6"/><rect class="new" x="59" y="111" width="96" height="37" rx="6"/>
+  <g id="rest"><rect x="187" y="48" width="64" height="37" rx="6"/><rect x="251" y="48" width="64" height="37" rx="6"/><text x="219" y="72">B</text><text x="283" y="72">C</text></g>
+  <use href="#rest" y="63"/>
+  <text x="30" y="72">原解</text><text x="30" y="135">替换</text><text x="155" y="72">A</text><text x="107" y="135">G</text>
+  <text x="180" y="187">G 在 4 结束，B 仍可在 5 开始</text>
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 252" role="img" aria-labelledby="t d">
+  <title id="t">按长度从下到上填表</title>
+  <desc id="d">每格上行是区间，下行是最小代价。区间一到二和三到四各花七，最后花十四，得到二十八。</desc>
+  <style>
+    svg{background:#f6f8f9;color:#253644}text{font:15px sans-serif;text-anchor:middle;fill:currentColor}rect{fill:#fff;stroke:#98aaba}.hit rect{fill:#d8f6ed;stroke:#008665;stroke-width:2}path{fill:none;stroke:#008665;stroke-width:2}
+    @media(prefers-color-scheme:dark){svg{background:#1e2630;color:#e6eef4}rect{fill:#253446;stroke:#95a6b8}.hit rect{fill:#163d35;stroke:#54dfb4}path{stroke:#54dfb4}}
+  </style>
+  <path d="M100 130V109H54V33H143m-8 -5 8 5 -8 5M260 130V109H306V33H217m8 -5 -8 5 8 5"/>
+  <g class="cell" transform="translate(60.0 213)"><rect x="-34" y="-24" width="68" height="48" rx="7"/><text y="-4">[1,1]</text><text y="16">0</text></g>
+  <g class="cell" transform="translate(140.0 213)"><rect x="-34" y="-24" width="68" height="48" rx="7"/><text y="-4">[2,2]</text><text y="16">0</text></g>
+  <g class="cell" transform="translate(220.0 213)"><rect x="-34" y="-24" width="68" height="48" rx="7"/><text y="-4">[3,3]</text><text y="16">0</text></g>
+  <g class="cell" transform="translate(300.0 213)"><rect x="-34" y="-24" width="68" height="48" rx="7"/><text y="-4">[4,4]</text><text y="16">0</text></g>
+  <g class="hit" transform="translate(100.0 153)"><rect x="-34" y="-24" width="68" height="48" rx="7"/><text y="-4">[1,2]</text><text y="16">7</text></g>
+  <g class="cell" transform="translate(180.0 153)"><rect x="-34" y="-24" width="68" height="48" rx="7"/><text y="-4">[2,3]</text><text y="16">6</text></g>
+  <g class="hit" transform="translate(260.0 153)"><rect x="-34" y="-24" width="68" height="48" rx="7"/><text y="-4">[3,4]</text><text y="16">7</text></g>
+  <g class="cell" transform="translate(140.0 93)"><rect x="-34" y="-24" width="68" height="48" rx="7"/><text y="-4">[1,3]</text><text y="16">16</text></g>
+  <g class="cell" transform="translate(220.0 93)"><rect x="-34" y="-24" width="68" height="48" rx="7"/><text y="-4">[2,4]</text><text y="16">16</text></g>
+  <g class="hit" transform="translate(180.0 33)"><rect x="-34" y="-24" width="68" height="48" rx="7"/><text y="-4">[1,4]</text><text y="16">28</text></g>
+</svg>

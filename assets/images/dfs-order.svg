@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 318" role="img" aria-labelledby="title desc">
+<title id="title">从树上结点到先序区间</title>
+<desc id="desc">根为一，二的孩子为四和五；子树二在先序表占据第二至四格，三在第五格才出现。</desc>
+<style>
+svg{--bg:#f7fafc;--fg:#22344b;--line:#607789;--a:#007058;--fill:#d7f6e9}
+@media(prefers-color-scheme:dark){svg{--bg:#18232f;--fg:#eef6ff;--line:#a9bdcd;--a:#6de5bf;--fill:#153f37}}
+text{fill:var(--fg);font:16px sans-serif;text-anchor:middle}path,circle{fill:none;stroke:var(--line);stroke-width:1.6}circle{fill:var(--bg)}.sub{fill:var(--fill);stroke:var(--a);stroke-dasharray:5 3}.note{fill:var(--a);font-weight:bold}
+</style>
+<rect width="360" height="318" rx="12" fill="var(--bg)"/>
+<rect class="sub" x="26" y="60" width="157" height="110" rx="18"/>
+<path d="M180 28 104 86 60 144 M104 86 148 144 M180 28 270 86 V144"/>
+<circle cx="180" cy="28" r="18"/><circle cx="104" cy="86" r="18"/><circle cx="270" cy="86" r="18"/><circle cx="60" cy="144" r="18"/><circle cx="148" cy="144" r="18"/><circle cx="270" cy="144" r="18"/>
+<text x="180" y="34">1</text><text x="104" y="92">2</text><text x="270" y="92">3</text><text x="60" y="150">4</text><text x="148" y="150">5</text><text x="270" y="150">6</text>
+<rect x="111" y="185" width="141" height="84" rx="8" class="sub"/>
+<path d="M64 227H346 M64 192V262 M158 192V262 M205 192V262 M299 192V262"/>
+<text x="34" y="213">位置</text><text x="34" y="253">结点</text>
+<text x="87 134 181 228 275 322" y="213">123456</text><text x="87 134 181 228 275 322" y="253">124536</text>
+<text class="note" x="180" y="299">子树 2：位置 2 至 4，共 3 个点</text>
+</svg>
