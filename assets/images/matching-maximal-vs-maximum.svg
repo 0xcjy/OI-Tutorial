@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 628 286" role="img" aria-labelledby="mm-title mm-desc">
+  <title id="mm-title">同一张二分图上的极大匹配与最大匹配对照</title>
+  <desc id="mm-desc">左图选中 u1—v2 与 u2—v3 共 2 条边，其余 4 条边都至少有一个已匹配端点，无法直接再选，属于极大匹配；右图让 u1 改配 v1、u2 改配 v2、u3 配 v3，得到 3 条边的最大匹配。</desc>
+  <style>
+    svg {
+      --bg: #f6f8f9;
+      --card: #ffffff;
+      --border: #dce3e7;
+      --title: #18232f;
+      --fg: #344150;
+      --muted: #657283;
+      --idle: #8a99a8;
+      --accent: #008665;
+      --mint: #e2f6ee;
+      --node: #ffffff;
+      font: 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      svg {
+        --bg: #1e2630;
+        --card: #151b22;
+        --border: #384651;
+        --title: #f0f5fa;
+        --fg: #d1dbe3;
+        --muted: #a3b1c2;
+        --idle: #6f8296;
+        --accent: #54dfb4;
+        --mint: #163d35;
+        --node: #1e2630;
+      }
+    }
+    .bg { fill: var(--bg); }
+    .panel { fill: var(--card); stroke: var(--border); stroke-width: 1.2; }
+    .heading { fill: var(--title); font-size: 15px; font-weight: 700; text-anchor: middle; }
+    .sub { fill: var(--muted); font-size: 12.5px; text-anchor: middle; }
+    .part { fill: var(--muted); font-size: 12.5px; font-weight: 600; text-anchor: middle; }
+    .edge-idle { stroke: var(--idle); stroke-width: 1.7; stroke-dasharray: 5 4; fill: none; }
+    .edge-match { stroke: var(--accent); stroke-width: 3.6; stroke-linecap: round; fill: none; }
+    .node-free { fill: var(--node); stroke: var(--idle); stroke-width: 1.8; stroke-dasharray: 4 3; }
+    .node-match { fill: var(--mint); stroke: var(--accent); stroke-width: 2.8; }
+    .label { fill: var(--title); font-size: 14px; font-weight: 600; text-anchor: middle; }
+    .legend { fill: var(--fg); font-size: 12.5px; }
+  </style>
+  <rect class="bg" width="628" height="286" rx="12"/>
+
+  <!-- 左面板：极大匹配（2 条边） -->
+  <rect class="panel" x="12" y="12" width="294" height="236" rx="10"/>
+  <text class="heading" x="159" y="35">极大匹配（2 条边）</text>
+  <text class="sub" x="159" y="53">剩余每条边都碰到已匹配点，无法直接加边</text>
+  <text class="part" x="76" y="74">左部 L</text>
+  <text class="part" x="242" y="74">右部 R</text>
+
+  <g>
+    <line class="edge-idle" x1="93" y1="96" x2="225" y2="96"/>
+    <line class="edge-idle" x1="93" y1="136" x2="225" y2="136"/>
+    <line class="edge-idle" x1="93" y1="176" x2="225" y2="176"/>
+    <line class="edge-idle" x1="93" y1="216" x2="225" y2="136"/>
+    <line class="edge-match" x1="93" y1="96" x2="225" y2="136"/>
+    <line class="edge-match" x1="93" y1="136" x2="225" y2="176"/>
+  </g>
+
+  <g>
+    <circle class="node-match" cx="76" cy="96" r="16"/><text class="label" x="76" y="101">u₁</text>
+    <circle class="node-match" cx="76" cy="136" r="16"/><text class="label" x="76" y="141">u₂</text>
+    <circle class="node-free" cx="76" cy="176" r="16"/><text class="label" x="76" y="181">u₃</text>
+    <circle class="node-free" cx="76" cy="216" r="16"/><text class="label" x="76" y="221">u₄</text>
+
+    <circle class="node-free" cx="242" cy="96" r="16"/><text class="label" x="242" y="101">v₁</text>
+    <circle class="node-match" cx="242" cy="136" r="16"/><text class="label" x="242" y="141">v₂</text>
+    <circle class="node-match" cx="242" cy="176" r="16"/><text class="label" x="242" y="181">v₃</text>
+    <circle class="node-free" cx="242" cy="216" r="16"/><text class="label" x="242" y="221">v₄</text>
+  </g>
+
+  <!-- 右面板：最大匹配（3 条边） -->
+  <rect class="panel" x="322" y="12" width="294" height="236" rx="10"/>
+  <text class="heading" x="469" y="35">最大匹配（3 条边）</text>
+  <text class="sub" x="469" y="53">u₁ 改配 v₁、u₂ 改配 v₂，腾出 v₃ 配给 u₃</text>
+  <text class="part" x="386" y="74">左部 L</text>
+  <text class="part" x="552" y="74">右部 R</text>
+
+  <g>
+    <line class="edge-idle" x1="403" y1="96" x2="535" y2="136"/>
+    <line class="edge-idle" x1="403" y1="136" x2="535" y2="176"/>
+    <line class="edge-idle" x1="403" y1="216" x2="535" y2="136"/>
+    <line class="edge-match" x1="403" y1="96" x2="535" y2="96"/>
+    <line class="edge-match" x1="403" y1="136" x2="535" y2="136"/>
+    <line class="edge-match" x1="403" y1="176" x2="535" y2="176"/>
+  </g>
+
+  <g>
+    <circle class="node-match" cx="386" cy="96" r="16"/><text class="label" x="386" y="101">u₁</text>
+    <circle class="node-match" cx="386" cy="136" r="16"/><text class="label" x="386" y="141">u₂</text>
+    <circle class="node-match" cx="386" cy="176" r="16"/><text class="label" x="386" y="181">u₃</text>
+    <circle class="node-free" cx="386" cy="216" r="16"/><text class="label" x="386" y="221">u₄</text>
+
+    <circle class="node-match" cx="552" cy="96" r="16"/><text class="label" x="552" y="101">v₁</text>
+    <circle class="node-match" cx="552" cy="136" r="16"/><text class="label" x="552" y="141">v₂</text>
+    <circle class="node-match" cx="552" cy="176" r="16"/><text class="label" x="552" y="181">v₃</text>
+    <circle class="node-free" cx="552" cy="216" r="16"/><text class="label" x="552" y="221">v₄</text>
+  </g>
+
+  <!-- 底部图例（颜色 + 线型双重区分） -->
+  <line class="edge-match" x1="36" y1="268" x2="68" y2="268"/>
+  <circle class="node-match" cx="84" cy="268" r="7"/>
+  <text class="legend" x="98" y="273">粗实线与实框：匹配边、已匹配点</text>
+
+  <line class="edge-idle" x1="326" y1="268" x2="358" y2="268"/>
+  <circle class="node-free" cx="374" cy="268" r="7"/>
+  <text class="legend" x="388" y="273">虚线与虚框：非匹配边、未匹配点</text>
+</svg>

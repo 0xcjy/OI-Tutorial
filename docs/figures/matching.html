@@ -1,0 +1,92 @@
+<figure class="matching-demo" tabindex="0" aria-labelledby="matching-demo-title" data-matching-scenario-active="augment" data-matching-step-index="0">
+  <link rel="stylesheet" href="assets/matching.css">
+  <div class="matching-head">
+    <strong id="matching-demo-title">增广路逐步腾挪与受阻演示</strong>
+    <label>轮次
+      <select data-matching-scenario aria-label="选择演示轮次">
+        <option value="augment">第 3 轮：从 u₃ 增广重配（2 → 3 条）</option>
+        <option value="blocked">第 4 轮：从 u₄ 搜索受阻（保持 3 条）</option>
+      </select>
+    </label>
+  </div>
+  <div class="matching-stage">
+    <svg class="matching-svg" viewBox="0 0 560 262" role="img" aria-labelledby="matching-svg-title matching-svg-desc">
+      <title id="matching-svg-title">四对四二分图上的交错路径搜索</title>
+      <desc id="matching-svg-desc" data-matching-desc>前两轮结束后匹配边为 u₁—v₂、u₂—v₃；准备从左部未匹配点 u₃ 出发寻找增广路。</desc>
+      <text class="md-part" x="128" y="22">左部 L（调用 dfs(u)）</text>
+      <text class="md-part" x="392" y="22">右部 R（记录 match[v] 与 vis[v]）</text>
+      <g data-matching-edges>
+        <line class="md-edge" data-edge="1-1" data-edge-state="idle" x1="147" y1="54" x2="373" y2="54"/>
+        <line class="md-edge" data-edge="1-2" data-edge-state="matched" x1="147" y1="54" x2="373" y2="104"/>
+        <line class="md-edge" data-edge="2-2" data-edge-state="idle" x1="147" y1="104" x2="373" y2="104"/>
+        <line class="md-edge" data-edge="2-3" data-edge-state="matched" x1="147" y1="104" x2="373" y2="154"/>
+        <line class="md-edge" data-edge="3-3" data-edge-state="idle" x1="147" y1="154" x2="373" y2="154"/>
+        <line class="md-edge" data-edge="4-2" data-edge-state="idle" x1="147" y1="204" x2="373" y2="104"/>
+      </g>
+      <g data-matching-nodes>
+        <g data-node="L1" data-node-matched="true" data-node-active="false" transform="translate(128 54)">
+          <circle class="md-halo" r="22"/><circle class="md-circle" r="17"/><text class="md-label" y="5">u₁</text>
+        </g>
+        <g data-node="L2" data-node-matched="true" data-node-active="false" transform="translate(128 104)">
+          <circle class="md-halo" r="22"/><circle class="md-circle" r="17"/><text class="md-label" y="5">u₂</text>
+        </g>
+        <g data-node="L3" data-node-matched="false" data-node-active="true" data-node-focus="explore" transform="translate(128 154)">
+          <circle class="md-halo" r="22"/><circle class="md-circle" r="17"/><text class="md-label" y="5">u₃</text>
+        </g>
+        <g data-node="L4" data-node-matched="false" data-node-active="false" transform="translate(128 204)">
+          <circle class="md-halo" r="22"/><circle class="md-circle" r="17"/><text class="md-label" y="5">u₄</text>
+        </g>
+        <g data-node="R1" data-node-matched="false" data-node-vis="false" data-node-active="false" transform="translate(392 54)">
+          <circle class="md-halo" r="22"/><circle class="md-circle" r="17"/><text class="md-label" y="5">v₁</text>
+          <rect class="md-tag-box" x="25" y="-11" width="118" height="22" rx="5"/>
+          <text class="md-tag-text" data-rtag="1" x="32" y="4">match=0</text>
+        </g>
+        <g data-node="R2" data-node-matched="true" data-node-vis="false" data-node-active="false" transform="translate(392 104)">
+          <circle class="md-halo" r="22"/><circle class="md-circle" r="17"/><text class="md-label" y="5">v₂</text>
+          <rect class="md-tag-box" x="25" y="-11" width="118" height="22" rx="5"/>
+          <text class="md-tag-text" data-rtag="2" x="32" y="4">match=1</text>
+        </g>
+        <g data-node="R3" data-node-matched="true" data-node-vis="false" data-node-active="false" transform="translate(392 154)">
+          <circle class="md-halo" r="22"/><circle class="md-circle" r="17"/><text class="md-label" y="5">v₃</text>
+          <rect class="md-tag-box" x="25" y="-11" width="118" height="22" rx="5"/>
+          <text class="md-tag-text" data-rtag="3" x="32" y="4">match=2</text>
+        </g>
+        <g data-node="R4" data-node-matched="false" data-node-vis="false" data-node-active="false" transform="translate(392 204)">
+          <circle class="md-halo" r="22"/><circle class="md-circle" r="17"/><text class="md-label" y="5">v₄</text>
+          <rect class="md-tag-box" x="25" y="-11" width="118" height="22" rx="5"/>
+          <text class="md-tag-text" data-rtag="4" x="32" y="4">match=0</text>
+        </g>
+      </g>
+      <g transform="translate(18 248)">
+        <line class="md-edge" data-edge-state="matched" x1="0" y1="-4" x2="26" y2="-4"/>
+        <text class="md-legend" x="32" y="0">粗实线：匹配边</text>
+        <line class="md-edge" data-edge-state="explore" x1="142" y1="-4" x2="168" y2="-4"/>
+        <text class="md-legend" x="174" y="0">长虚线：本轮探查非匹配边</text>
+        <line class="md-edge" data-edge-state="retract" x1="348" y1="-4" x2="374" y2="-4"/>
+        <text class="md-legend" x="380" y="0">宽断线：待退让的旧匹配边</text>
+      </g>
+    </svg>
+  </div>
+  <dl class="matching-readout">
+    <div><dt>当前匹配</dt><dd data-matching-pairs>u₁—v₂, u₂—v₃（2 条）</dd></div>
+    <div><dt>match[1..4]</dt><dd data-matching-arr>[0, 1, 2, 0]</dd></div>
+    <div><dt>调用栈与 vis</dt><dd data-matching-vis>栈: dfs(3) · vis: 无</dd></div>
+  </dl>
+  <figcaption class="matching-caption" data-matching-status role="status" aria-live="polite" aria-atomic="true">
+    <span class="matching-step-badge" data-matching-step>第 1 / 7 步</span><span data-matching-note>前两轮已选 u₁—v₂、u₂—v₃。第 3 轮令 tag = 3，从左部未匹配点 u₃ 调用 dfs(3)。</span>
+  </figcaption>
+  <div class="matching-bar" data-matching-controls hidden>
+    <div class="matching-buttons" role="group" aria-label="逐步推演控制">
+      <button type="button" data-matching-prev disabled>上一步</button>
+      <button type="button" data-matching-next>下一步</button>
+      <button type="button" data-matching-reset disabled>重置</button>
+    </div>
+    <span class="matching-hint">焦点在图内时可按 ← / → 单步，Home 重置</span>
+  </div>
+  <noscript>
+    <div class="matching-fallback">
+      未启用脚本：第 3 轮从 u₃ 走非匹配边到 v₃，沿旧匹配退回 u₂，改走 v₂ 退回 u₁，最后找到未匹配点 v₁；把路径 u₃ → v₃ ⇒ u₂ → v₂ ⇒ u₁ → v₁ 上的 3 条非匹配边与 2 条旧匹配边互换，匹配由 {u₁—v₂, u₂—v₃} 增至 {u₁—v₁, u₂—v₂, u₃—v₃}。第 4 轮从 u₄ 探查 v₂、u₂、v₃、u₃ 均无未匹配出口，保持 3 条边结束。
+    </div>
+  </noscript>
+  <script defer src="assets/matching.js"></script>
+</figure>
