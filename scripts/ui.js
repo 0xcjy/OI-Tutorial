@@ -210,6 +210,33 @@ try {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 360);
     await $('#theme').click();
   }
+  await size(360);
+  await page.goto(pathToFileURL('dist/parallel-binary-search.html').href);
+  const pbs = $('.pbs-trace');
+  const pbsNext = pbs.getByRole('button', { name: '下一步' });
+  const pbsPrev = pbs.getByRole('button', { name: '上一步' });
+  const pbsCaption = pbs.locator('figcaption');
+  const pbsInitial = await pbsCaption.innerText();
+  await pbsNext.press('Enter');
+  assert.match(await pbsCaption.innerText(), /各加 1/);
+  await pbsPrev.click();
+  assert.equal(await pbsCaption.innerText(), pbsInitial);
+  for (const [k, answer] of [['5', '8'], ['3', '4']]) {
+    await pbs.locator('select').selectOption(k);
+    await pbsNext.evaluate(button => {
+      for (let i = 0; i < 50 && !button.disabled; ++i) button.click();
+    });
+    assert.ok(await pbsNext.isDisabled());
+    assert.match(await pbs.locator('.pbs-result').innerText(), new RegExp(`A：${answer}.*B：4.*C：6`));
+  }
+  await pbs.getByRole('button', { name: '重置' }).click();
+  assert.equal(await pbs.locator('select').inputValue(), '5');
+  assert.equal(await pbsCaption.innerText(), pbsInitial);
+  const pbsLight = await pbs.screenshot();
+  await $('#theme').click();
+  assert.ok(!pbsLight.equals(await pbs.screenshot()));
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 360);
+  await $('#theme').click();
   await size(1501);
   await page.goto(pathToFileURL('dist/index.html').href);
   assert.equal(await $('.home-hero').count(), 1);

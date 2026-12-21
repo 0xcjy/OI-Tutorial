@@ -18,7 +18,7 @@ for (const name of ['fonts', 'katex.min.css', 'katex.min.js', 'contrib/auto-rend
 }
 
 function difficultyGuide() {
-  return `<section id="difficulty" aria-label="学习难度说明"><strong>学习难度说明</strong><p>等级表示掌握正文核心算法所需的知识和推理难度，不代表练习题的最高难度。</p><dl>${levels.map(({ name, description }) =>
+  return `<section id="difficulty" aria-label="学习难度说明"><strong>学习难度说明</strong><p>难度分为 L1 至 L8，表示具备所列前置知识后，独立理解并实现正文主算法的门槛。不与做题平台的题色或评分直接换算，也不按篇幅或最难的练习定级。</p><dl>${levels.map(({ name, description }) =>
     `<div><dt>${levelBadge(name)}</dt><dd>${description}</dd></div>`).join('')}</dl></section>`;
 }
 

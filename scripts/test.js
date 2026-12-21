@@ -662,7 +662,26 @@ function checkStarterLessons(name, run) {
   }
 }
 
+function checkOverallBinarySearch(run) {
+  const rand = sequence(5297);
+  for (let trial = 0; trial < 72; ++trial) {
+    const n = trial === 0 ? 1 : rand(45) + 1;
+    const a = array(n, () => trial === 1 ? -7 : rand(13) - 6);
+    const qs = [[1, n, 1], [1, n, n]];
+    for (let i = 0; i < 30; ++i) {
+      const l = rand(n) + 1, r = l + rand(n - l + 1);
+      qs.push([l, r, rand(r - l + 1) + 1]);
+    }
+    const ans = qs.map(([l, r, k]) => a.slice(l - 1, r).sort((x, y) => x - y)[k - 1]);
+    assert.equal(run(`${n} ${qs.length}\n${a.join(' ')}\n${edgesText(qs)}`), `${ans.join('\n')}\n`);
+  }
+  console.log('整体二分：72 组区间排序对照通过');
+}
+
 const built = new Map(pages.map(p => [p.file, read(`dist/${p.file}`)]));
+const ranks = pages.filter(p => p.level).map(p => difficulty(p.level).rank);
+assert.deepEqual([...new Set(ranks)], [1, 2, 3, 4, 5, 6, 7, 8], '难度档位或排序不一致');
+assert.ok(ranks.every((rank, i) => i === 0 || ranks[i - 1] <= rank), '文章难度未按升序排列');
 assert.match(built.get('index.html'), /class="home-hero"/);
 assert.doesNotMatch(built.get('index.html'), /class="demo"/);
 assert.match(built.get('binary-search.html'), /class="demo"/);
@@ -737,7 +756,8 @@ for (const name of sources) {
   checkBatchLessons(name, run);
   checkTreeLessons(name, run);
   checkStarterLessons(name, run);
-  if (name.endsWith('binary-search_1.cpp')) {
+  if (basename(name) === 'parallel-binary-search_1.cpp') checkOverallBinarySearch(run);
+  if (basename(name) === 'binary-search_1.cpp') {
     const cases = [[[7], 7], [[7], 3], [[7], 10], [[2, 4], 4], [[2, 4], 2], [[-1, 0, 0, 0, 1], 0],
       [[-1000000000, 1000000000], 1000000000], [Array.from({ length: 100000 }, (_, i) => i), 99999]];
     let seed = 17;
