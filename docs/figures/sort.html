@@ -1,8 +1,9 @@
 <link rel="stylesheet" href="assets/starter-demo.css">
+<link rel="stylesheet" href="assets/starter-operations.css">
 <figure class="starter-demo" data-demo="sort" aria-label="冒泡、选择与插入排序的逐步演示">
-  <figcaption>用同一组记录比较三种排序：留意同级的 3A、3B 谁在前。</figcaption>
+  <figcaption>只比柱高，移动整条记录。排完后，3A 还在 3B 前面吗？</figcaption>
   <div data-player hidden></div>
-  <noscript><p>未启用脚本时，请按正文手算三种排序，比较 3A、3B 的先后顺序。</p></noscript>
+  <noscript><p>冒泡时 3B 先到末尾，插入时 3B 不越过 3A，两者都得到 1C、2D、3A、3B。选择排序先交换位置 1 和 3，得到 1C、3B、3A、2D，最终为 1C、2D、3B、3A。</p></noscript>
 </figure>
 <script defer src="assets/starter-operations.js"></script>
 <script defer src="assets/starter-demo.js"></script>

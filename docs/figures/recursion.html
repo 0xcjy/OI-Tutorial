@@ -1,8 +1,9 @@
 <link rel="stylesheet" href="assets/starter-demo.css">
+<link rel="stylesheet" href="assets/starter-search.css">
 <figure class="starter-demo" data-demo="recursion" aria-label="区间求和的调用栈演示">
-  <figcaption>区间求和：看栈顶怎样入栈和返回</figcaption>
+  <figcaption>区间求和：栈顶返回后，谁保存结果？</figcaption>
   <div data-player hidden></div>
-  <noscript><p>未启用脚本时，请沿正文的手算顺序追踪各层入栈和返回。</p></noscript>
+  <noscript><p>沿上方的缩进记录追踪调用。sum(1, 2) 返回 2 后，它的栈帧消失，sum(1, 3) 先保存 2，再调用 sum(3, 3)。</p></noscript>
 </figure>
 <script defer src="assets/starter-search.js"></script>
 <script defer src="assets/starter-demo.js"></script>

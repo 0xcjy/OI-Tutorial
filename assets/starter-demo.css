@@ -1,45 +1,66 @@
 .starter-demo {
-  margin: 20px 0;
-  padding: clamp(10px, 3vw, 18px);
+  --sd-active-fill: #dceeea;
+  --sd-accent: #126e5e;
+  --sd-warn: #a35227;
+  --sd-warn-fill: #fbe9d8;
+  max-width: 100%;
+  margin: 24px 0;
   border: 1px solid var(--edge);
   border-radius: 12px;
-  background: var(--panel);
+  background: var(--bg);
   color: var(--ink);
 }
-.starter-demo figcaption { color: var(--title); font-weight: 700; }
-.starter-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; }
-.starter-controls label { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; }
-.starter-controls :is(button, select) {
-  min-height: 38px;
+:root[data-theme=dark] .starter-demo {
+  --sd-active-fill: #203b37;
+  --sd-accent: #8be1c7;
+  --sd-warn: #efb088;
+  --sd-warn-fill: #412d29;
+}
+.starter-demo figcaption {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--line);
+  color: var(--title);
+  font-weight: 700;
+}
+.starter-demo [data-player] { padding: 0 clamp(10px, 3vw, 18px) 14px; }
+.starter-header:empty { display: none; }
+.starter-header { padding: 9px 0 2px; }
+.starter-header label { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: .875rem; color: var(--muted); }
+.starter-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 11px; }
+.starter-demo :is(button, select) {
+  min-height: 36px;
   min-width: 0;
   max-width: 100%;
   padding: 3px 9px;
   border: 1px solid var(--edge);
   border-radius: 6px;
   background: var(--bg);
+  font-size: .875rem;
 }
-.starter-controls :focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
-.starter-row { margin: 4px 0 9px; }
-.starter-cells { display: flex; flex-wrap: wrap; gap: 4px; }
-.starter-cell {
-  max-width: 100%;
-  overflow-wrap: anywhere;
-  padding: 1px 6px;
-  border: 2px solid var(--line);
-  border-radius: 5px;
-  background: var(--bg);
+.starter-demo .starter-next:not(:disabled) {
+  border-color: var(--sd-accent);
+  background: var(--sd-active-fill);
+  color: var(--title);
+  font-weight: 700;
 }
-.starter-cell[data-state=active] { border-color: var(--green); font-weight: 700; }
-.starter-cell[data-state=done] { background: var(--mint); }
-.starter-cell[data-state=seen] { border-style: dashed; }
-.starter-cell[data-state=blocked] { border-style: dotted; color: var(--muted); }
-.starter-demo[data-demo=sparse-table] .starter-cells {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-@media (min-width: 700px) {
-  .starter-demo[data-demo=sparse-table] .starter-cells {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-}
-.starter-demo .starter-status { margin: 6px 0 0; }
+.starter-demo :focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.starter-progress { flex: 1 1 45px; min-width: 32px; height: 6px; accent-color: var(--sd-accent); margin-inline-start: 4px; }
+.starter-visual { margin-top: 9px; background: var(--panel); border-radius: 8px; }
+.starter-svg { display: block; width: 100%; max-width: 540px; height: auto; margin-inline: auto; }
+.starter-svg text { fill: var(--title); font-family: inherit; }
+.starter-svg .sd-label { fill: var(--muted); }
+.starter-svg :is(rect,circle,path,polyline).sd-node { fill: var(--bg); stroke: var(--edge); }
+.starter-svg :is(rect,circle,path,polyline).sd-active { fill: var(--sd-active-fill); stroke: var(--sd-accent); stroke-width: 2; }
+.starter-svg :is(rect,circle,path,polyline).sd-done { fill: var(--sd-active-fill); stroke: var(--line); }
+.starter-svg :is(rect,circle,path,polyline).sd-muted { fill: var(--panel); stroke: var(--edge); }
+.starter-svg .sd-edge { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+.starter-svg text.sd-accent { fill: var(--sd-accent); font-weight: 700; }
+.starter-svg :is(line,path).sd-accent { stroke: var(--sd-accent); }
+.starter-svg text.sd-warn { fill: var(--sd-warn); }
+.starter-svg :is(rect,circle,path).sd-warn { fill: var(--sd-warn-fill); stroke: var(--sd-warn); }
+.starter-details { margin: 0; padding: 10px 12px; font-size: .875rem; }
+.starter-details div + div { border-top: 1px solid var(--line); }
+.starter-details div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 4fr); gap: 8px; padding: 3px 0; }
+.starter-details dd { margin: 0; overflow-wrap: anywhere; }
+.starter-demo .starter-status { margin: 10px 0 0; font-size: .875rem; min-height: 3.1em; }
+.starter-step { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--sd-accent); }

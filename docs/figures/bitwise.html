@@ -1,8 +1,9 @@
 <link rel="stylesheet" href="assets/starter-demo.css">
+<link rel="stylesheet" href="assets/starter-operations.css">
 <figure class="starter-demo" data-demo="bitwise" aria-label="逐位运算、移位和开关掩码的逐步演示">
-  <figcaption>按位编号对照输入、掩码和结果，只显示低四位。</figcaption>
+  <figcaption>从右往左数位，沿同一列读出运算结果。</figcaption>
   <div data-player hidden></div>
-  <noscript><p>未启用脚本时，请按正文手算逐位运算、移位和开关样例。</p></noscript>
+  <noscript><p>以清除第 3 位为例：掩码 1000 取反后低四位为 0111。1011 与 0111 按位做与，得到 0011。只有最左一列从 1 变为 0。</p></noscript>
 </figure>
 <script defer src="assets/starter-operations.js"></script>
 <script defer src="assets/starter-demo.js"></script>

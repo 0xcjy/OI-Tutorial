@@ -1,8 +1,9 @@
 <link rel="stylesheet" href="assets/starter-demo.css">
+<link rel="stylesheet" href="assets/starter-operations.css">
 <figure class="starter-demo" data-demo="linked-list" aria-label="单向链表插入、删除和错误赋值顺序的逐步演示">
-  <figcaption>逐条读写后继数组，再从表头检查哪些结点仍可到达。</figcaption>
+  <figcaption>从 1 沿箭头走，什么时候能走到 4？</figcaption>
   <div data-player hidden></div>
-  <noscript><p>未启用脚本时，请按正文手算插入、删除，并在「常见错误」一节核对颠倒赋值顺序的结果。</p></noscript>
+  <noscript><p>先让 4 指向 7，从表头仍只能走 1 → 7 → 0。再让 1 指向 4，就能走 1 → 4 → 7 → 0。若交换这两步，4 会指回自己，走成 1 → 4 → 4 → …。</p></noscript>
 </figure>
 <script defer src="assets/starter-operations.js"></script>
 <script defer src="assets/starter-demo.js"></script>

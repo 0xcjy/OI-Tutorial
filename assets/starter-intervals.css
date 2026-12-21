@@ -1,0 +1,18 @@
+.starter-demo:is([data-demo=divide], [data-demo=sparse-table]) .starter-svg {
+  max-width: 430px;
+  font-variant-numeric: tabular-nums;
+}
+.starter-demo:is([data-demo=divide], [data-demo=sparse-table]) noscript p { padding: 0 16px; }
+.starter-demo .iv-number { font-weight: 650; }
+.starter-demo .iv-solid { fill: var(--sd-accent); }
+.starter-demo .iv-bar { fill: var(--muted); opacity: .56; }
+.starter-demo :is(.iv-axis, .iv-guide, .iv-outline, .iv-split, .iv-overlap, .iv-pick) {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.starter-demo .iv-guide { stroke: var(--edge); stroke-width: 1; }
+.starter-demo .iv-outline { stroke-dasharray: 4 4; }
+.starter-demo :is(.iv-split, .iv-overlap) { stroke: var(--sd-warn); stroke-dasharray: 5 4; stroke-width: 2; }
+.starter-demo .iv-pick { stroke: var(--sd-accent); stroke-width: 2.5; stroke-linecap: round; }

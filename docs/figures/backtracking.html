@@ -1,8 +1,9 @@
 <link rel="stylesheet" href="assets/starter-demo.css">
+<link rel="stylesheet" href="assets/starter-search.css">
 <figure class="starter-demo" data-demo="backtracking" aria-label="全排列选数和撤销标记的演示">
-  <figcaption>全排列：从占用表看选数和撤销</figcaption>
+  <figcaption>全排列：沿树选数，返回时撤销</figcaption>
   <div data-player hidden></div>
-  <noscript><p>未启用脚本时，请用正文手算表对照前两个排列及其撤销过程。</p></noscript>
+  <noscript><p>按前缀从左到右枚举：123、132、213、231、312、321。输出 123 后先撤销 3，再撤销 2，才能从前缀 1 改走 13。</p></noscript>
 </figure>
 <script defer src="assets/starter-search.js"></script>
 <script defer src="assets/starter-demo.js"></script>

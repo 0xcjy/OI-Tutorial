@@ -1,26 +1,47 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="320" height="212" viewBox="0 0 320 212" role="img" aria-labelledby="title desc">
-  <title id="title">1071 对 462 取余后，下一对数从哪里来</title>
-  <desc id="desc">1071 分成两段 462 和一段 147。灰色的 462 是旧除数，成为下一对的第一个数；粗框的 147 是余数，成为下一对的第二个数。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="414" height="460" viewBox="0 0 360 400" role="img" aria-labelledby="title desc">
+  <title id="title">从 1071 和 462 到最大公约数 21</title>
+  <desc id="desc">首轮把 1071 分为两段 462 和余数 147。沿箭头把旧除数 462 和余数 147 用作下一对。再把 462 分成三段 147 和余数 21，最后 147 正好分为七段 21。</desc>
   <style>
-    svg { --bg:#f4f8fc; --fg:#142b41; --line:#71899f; --box:#e2ebf5; --pick:#c7f1e7; --edge:#006a59; }
-    @media (prefers-color-scheme: dark) { svg { --bg:#142131; --fg:#edf6ff; --line:#96abc1; --box:#2b3c50; --pick:#154a43; --edge:#79dcc7; } }
-    text { fill:var(--fg); font:16px sans-serif; text-anchor:middle; }
-    .base { fill:var(--box); stroke:var(--line); }
-    .rem { fill:var(--pick); stroke:var(--edge); stroke-width:2; }
-    .arrow { fill:none; stroke:var(--line); stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; }
-    .rem-arrow { stroke:var(--edge); }
-    .result { font-weight:700; }
+    svg { --paper:#f8fafb; --ink:#18232f; --sub:#506172; --rule:#cad6dc; --line:#718493; --accent:#106c59; --tint:#dcefe9; }
+    @media (prefers-color-scheme: dark) {
+      svg { --paper:#1e2630; --ink:#f0f5fa; --sub:#b4c4d1; --rule:#41515e; --line:#93a8b9; --accent:#8be1c7; --tint:#21443d; }
+    }
+    text { fill:var(--ink); font:17px -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; font-variant-numeric:tabular-nums; text-anchor:middle; }
+    .title { font-size:20px; font-weight:700; text-anchor:start; }
+    .label { font-size:16px; fill:var(--sub); }
+    .key { fill:var(--accent); font-weight:700; }
+    .rule { stroke:var(--rule); fill:none; }
+    .line { stroke:var(--line); fill:none; stroke-width:1.5; }
+    .trace { stroke:var(--accent); fill:none; stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
+    .eq { font-size:20px; font-weight:600; text-anchor:start; }
+    .bar { fill:var(--tint); stroke:var(--accent); stroke-width:1.5; }
+    .rem { fill:var(--accent); stroke:var(--accent); stroke-width:3; }
+    .reverse { fill:var(--paper); font-size:17px; font-weight:700; }
+    .trace { stroke-width:2; }
   </style>
-  <rect x="1" y="1" width="318" height="210" rx="12" fill="var(--bg)" stroke="var(--line)"/>
-  <text x="160" y="30">1071 = 2 × 462 + 147</text>
-  <rect class="base" x="22" y="48" width="231" height="38"/>
-  <path d="M137.5 48v38" stroke="var(--line)"/>
-  <rect class="rem" x="253" y="48" width="36.75" height="38"/>
-  <text x="79.75" y="73">462</text><text x="195.25" y="73">462</text><text x="271.375" y="73">147</text>
-  <path class="arrow" d="M79.75 86V120m-4-4 4 4 4-4"/>
-  <path class="arrow rem-arrow" d="M271.375 87V102L229 120m2-6-2 6 6 1"/>
-  <rect class="base" x="15" y="122" width="130" height="42" rx="6"/>
-  <rect class="rem" x="164" y="122" width="130" height="42" rx="6"/>
-  <text x="80" y="149">旧除数 b = 462</text><text x="229" y="149">余数 r = 147</text>
-  <text class="result" x="160" y="192">下一对：(462, 147)</text>
+  <rect x="0.5" y="0.5" width="359" height="399" rx="12" fill="var(--paper)" stroke="var(--rule)"/>
+  <text class="title" x="24" y="35">下一轮用哪两个数？</text>
+  <text class="eq" x="25" y="75">1071 = 2 × 462 + <tspan class="key">147</tspan></text>
+  <!-- 6 units per 21: 51 = 22 + 22 + 7. -->
+  <rect class="bar" x="27" y="91" width="264" height="40"/>
+  <path class="trace" d="M159 91v40"/>
+  <rect class="rem" x="291" y="91" width="42" height="40"/>
+  <text x="93" y="117">462</text><text x="225" y="117">462</text><text class="reverse" x="312" y="117">147</text>
+  <path class="trace" d="M93 133V153Q93 167 79 167H47V185m-5-5 5 5 5-5M312 133V153Q312 167 298 167H173Q159 167 159 181V185m-5-5 5 5 5-5"/>
+  <text class="label" x="51" y="154">旧除数</text><text class="label" x="273" y="154">余数</text>
+  <text class="eq" x="29" y="208"><tspan class="key">462</tspan><tspan x="75">= 3 ×</tspan><tspan class="key" x="141">147</tspan><tspan x="188">+ 21</tspan></text>
+  <!-- Same scale: 22 = 7 + 7 + 7 + 1. -->
+  <rect class="bar" x="27" y="222" width="126" height="36"/>
+  <path class="trace" d="M69 222v36M111 222v36"/>
+  <rect class="rem" x="153" y="222" width="6" height="36"/>
+  <text x="48" y="246">147</text><text x="90" y="246">147</text><text x="132" y="246">147</text>
+  <path class="trace" d="M161 240H186"/><text class="key" x="225" y="246">余 21</text>
+  <text class="eq" x="27" y="297">147 = 7 × 21 + 0</text>
+  <!-- Same scale: 7 equal units. -->
+  <rect class="bar" x="27" y="310" width="42" height="26"/>
+  <path stroke="var(--accent)" d="M33 310v26M39 310v26M45 310v26M51 310v26M57 310v26M63 310v26"/>
+  <text class="label" x="179" y="329">每段长 21，正好分完</text>
+  <path class="rule" d="M24 353H336"/>
+  <text class="label" x="81" y="382">余数为 0，停止</text>
+  <text class="key" x="263" y="382">最大公约数是 21</text>
 </svg>

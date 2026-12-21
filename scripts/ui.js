@@ -161,6 +161,9 @@ try {
     const sceneIds = await select.locator('option').evaluateAll(opts => opts.map(o => o.value));
     for (const scene of sceneIds.length ? sceneIds : [null]) {
       if (scene !== null) await select.selectOption(scene);
+      const svg = demo.locator('.starter-svg[role="img"]');
+      assert.ok(await svg.isVisible(), `${file} ${scene} 缺少专用图形`);
+      assert.ok(await svg.getAttribute('aria-label'));
       const initial = await status.innerText();
       const match = initial.match(/^第 1 \/ (\d+) 步/);
       assert.ok(match && Number(match[1]) >= 3, `${file} ${scene}: ${initial}`);

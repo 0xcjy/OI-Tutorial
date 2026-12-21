@@ -1,0 +1,32 @@
+.starter-demo:is([data-demo=recursion], [data-demo=backtracking], [data-demo=flood-fill], [data-demo=trie]) .starter-svg {
+  max-width: 440px;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  text-anchor: middle;
+}
+.starter-svg :is(.ss-text, .ss-value, .ss-sub, .ss-strong, .ss-warn) {
+  dominant-baseline: central;
+  font-size: 15px;
+}
+.starter-svg .ss-value { font-size: 21px; font-weight: 650; }
+.starter-svg .ss-sub { fill: var(--muted); }
+.starter-svg .ss-strong { fill: var(--sd-accent); font-weight: 700; }
+.starter-svg .ss-warn { fill: var(--sd-warn); font-weight: 700; }
+.starter-svg .ss-rule { stroke: var(--edge); }
+.starter-svg .ss-node { fill: var(--bg); stroke: var(--edge); stroke-width: 1.3; }
+.starter-svg .ss-current { fill: var(--sd-active-fill); stroke: var(--sd-accent); stroke-width: 2.4; }
+.starter-svg .ss-filled { fill: var(--mint); stroke: var(--light-edge); stroke-width: 1.4; }
+.starter-svg .ss-queued { fill: var(--bg); stroke: var(--sd-accent); stroke-width: 2; stroke-dasharray: 5 3; }
+.starter-svg .ss-wall { fill: var(--line); }
+.starter-svg :is(.ss-guide, .ss-link, .ss-past, .ss-trace, .ss-missing) {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.starter-svg .ss-guide { stroke-dasharray: 4 5; opacity: .55; }
+.starter-svg .ss-link { opacity: .55; }
+.starter-svg .ss-past { stroke: var(--sd-accent); stroke-width: 1.8; }
+.starter-svg .ss-trace { stroke: var(--sd-accent); stroke-width: 3; }
+.starter-svg .ss-missing { stroke: var(--sd-warn); stroke-width: 2; }

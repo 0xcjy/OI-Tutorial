@@ -1,8 +1,9 @@
 <link rel="stylesheet" href="assets/starter-demo.css">
+<link rel="stylesheet" href="assets/starter-search.css">
 <figure class="starter-demo" data-demo="trie" aria-label="字典树按层显示结点、边和计数的演示">
-  <figcaption>字典树：沿边读字符，分别看前缀次数和整词次数</figcaption>
+  <figcaption>字典树：沿边读字符，在哪里计数？</figcaption>
   <div data-player hidden></div>
-  <noscript><p>未启用脚本时，请按正文手算表记录新建结点和两种计数。</p></noscript>
+  <noscript><p>从根读 a，再读 n 到达 an；四次插入后，这里有 3 个词经过，只有 1 个词结束。沿 t 边再走一步，ant 的两种计数都是 2。</p></noscript>
 </figure>
 <script defer src="assets/starter-search.js"></script>
 <script defer src="assets/starter-demo.js"></script>

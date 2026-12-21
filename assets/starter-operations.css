@@ -1,0 +1,22 @@
+.starter-demo:is([data-demo=sort], [data-demo=bitwise], [data-demo=linked-list]) .starter-svg {
+  max-width: 460px;
+  font-variant-numeric: tabular-nums;
+}
+.starter-demo .op-number { font-weight: 700; }
+.starter-demo .op-foot { font-weight: 600; }
+.starter-demo :is(.op-arrow, .op-rule, .op-axis, .op-loop, .op-halo, .op-empty) {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.starter-demo .op-rule { stroke: var(--edge); stroke-width: 1.2; }
+.starter-demo .op-arrow { stroke: var(--sd-accent); stroke-width: 2.4; }
+.starter-demo .op-loop { stroke: var(--sd-warn); stroke-width: 2.4; }
+.starter-demo .op-halo { stroke: var(--panel); stroke-width: 7; }
+.starter-demo .op-dash, .starter-demo .op-empty { stroke-dasharray: 4 4; }
+.starter-demo .op-empty { fill: var(--panel); }
+.starter-demo:is([data-demo=sort], [data-demo=bitwise], [data-demo=linked-list]) noscript p {
+  padding: 12px 16px;
+}

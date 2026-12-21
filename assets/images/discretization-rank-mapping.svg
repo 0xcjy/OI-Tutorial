@@ -1,30 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="320" height="268" viewBox="0 0 320 268" role="img" aria-labelledby="title desc">
-  <title id="title">排序、去重，再按原顺序查编号</title>
-  <desc id="desc">原序列 100、−7、100、20、−7 的有序副本是 −7、−7、20、100、100。去掉虚线框中的重复项后，−7、20、100 对应编号 0、1、2；按原顺序输出 2、0、2、1、0。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="450" height="380" viewBox="0 0 360 304" role="img" aria-labelledby="title desc">
+  <title id="title">相等的值共用一个编号</title>
+  <desc id="desc">有序副本中，两个 −7 归入编号 0，20 编号 1，两个 100 归入编号 2。按原序列 100、−7、100、20、−7 逐项查表，得到 2、0、2、1、0。</desc>
   <style>
-    svg { --bg:#f4f8fc; --fg:#142b41; --line:#71899f; --box:#e2ebf5; --pick:#c7f1e7; --edge:#006a59; }
-    @media (prefers-color-scheme: dark) { svg { --bg:#142131; --fg:#edf6ff; --line:#96abc1; --box:#2b3c50; --pick:#154a43; --edge:#79dcc7; } }
-    text { fill:var(--fg); font:16px sans-serif; text-anchor:middle; }
-    .cell { fill:var(--box); stroke:var(--line); stroke-linejoin:round; }
-    .remove { fill:none; stroke:var(--line); stroke-dasharray:4 3; }
-    .rank { fill:var(--pick); stroke:var(--edge); stroke-width:1.5; stroke-linejoin:round; }
-    .arrow { fill:none; stroke:var(--line); stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; }
+    svg { --panel:#f6f8f9; --ink:#18232f; --sub:#526275; --line:#dce3e7; --green:#126e5e; --fill:#dceeea; }
+    @media (prefers-color-scheme: dark) {
+      svg { --panel:#1e2630; --ink:#f0f5fa; --sub:#afbfce; --line:#41505e; --green:#8be1c7; --fill:#203b37; }
+    }
+    text { font: 17px system-ui, sans-serif; font-variant-numeric:tabular-nums; fill:var(--ink); text-anchor:middle; }
+    .heading { font-size:16px; font-weight:650; text-anchor:start; }
+    .label { font-size:15px; fill:var(--sub); }
+    .rank { font-size:19px; font-weight:700; fill:var(--green); }
+    .branch { fill:none; stroke:var(--green); stroke-width:1.75; stroke-linejoin:round; stroke-linecap:round; }
   </style>
-  <rect x="1" y="1" width="318" height="266" rx="12" fill="var(--bg)" stroke="var(--line)"/>
-  <text x="45" y="40">原序列 a</text>
-  <path class="cell" d="M84 18H304V52H84ZM128 18V52M172 18V52M216 18V52M260 18V52"/>
-  <text x="106" y="41">100</text><text x="150" y="41">−7</text><text x="194" y="41">100</text><text x="238" y="41">20</text><text x="282" y="41">−7</text>
-  <text x="45" y="97">排序副本</text>
-  <path class="cell" d="M84 76h44v34H84z M172 76h88v34h-88z M216 76v34"/>
-  <rect class="remove" x="131" y="76" width="38" height="34" rx="5"/><rect class="remove" x="263" y="76" width="38" height="34" rx="5"/>
-  <text x="106" y="99">−7</text><text x="150" y="99">−7</text><text x="194" y="99">20</text><text x="238" y="99">100</text><text x="282" y="99">100</text>
-  <path class="arrow" d="M194 55v17m-4-4 4 4 4-4 M150 113v17m-4-4 4 4 4-4 M150 201v17m-4-4 4 4 4-4"/>
-  <text x="45" y="156">去重表 b</text><text x="45" y="186">编号</text>
-  <path class="cell" d="M84 134H216V167H84ZM128 134V167M172 134V167"/>
-  <path class="rank" d="M84 167H216V198H84ZM128 167V198M172 167V198"/>
-  <text x="106" y="157">−7</text><text x="150" y="157">20</text><text x="194" y="157">100</text>
-  <text x="106" y="188">0</text><text x="150" y="188">1</text><text x="194" y="188">2</text>
-  <text x="45" y="242">原序输出</text>
-  <path class="rank" d="M84 222H304V254H84ZM128 222V254M172 222V254M216 222V254M260 222V254"/>
-  <text x="106" y="244">2</text><text x="150" y="244">0</text><text x="194" y="244">2</text><text x="238" y="244">1</text><text x="282" y="244">0</text>
+  <rect x=".5" y=".5" width="359" height="303" rx="12" fill="var(--panel)" stroke="var(--line)"/>
+  <text class="heading" x="18" y="30">排序后，相同的值合到一处</text>
+  <text class="label" x="34" y="65">副本</text>
+  <text x="88" y="65">−7</text><text x="146" y="65">−7</text><text x="204" y="65">20</text><text x="262" y="65">100</text><text x="320" y="65">100</text>
+  <path class="branch" d="M88 74C88 90 117 82 117 101C117 82 146 90 146 74M204 74V101M262 74C262 90 291 82 291 101C291 82 320 90 320 74"/>
+  <rect x="73.5" y="101" width="261" height="68" rx="7" fill="var(--fill)"/>
+  <path d="M160.5 106V164M247.5 106V164" stroke="var(--green)" opacity=".35"/>
+  <text class="label" x="34" y="126">表 b</text>
+  <text x="117" y="126">−7</text><text x="204" y="126">20</text><text x="291" y="126">100</text>
+  <text class="label" x="34" y="156">编号</text>
+  <g class="ranks"><text class="rank" x="117" y="156">0</text><text class="rank" x="204" y="156">1</text><text class="rank" x="291" y="156">2</text></g>
+  <path d="M18 185H342" stroke="var(--line)"/>
+  <text class="heading" x="18" y="211">回到原序列，逐项查表</text>
+  <text class="label" x="34" y="242">原值</text>
+  <text x="88" y="242">100</text><text x="146" y="242">−7</text><text x="204" y="242">100</text><text x="262" y="242">20</text><text x="320" y="242">−7</text>
+  <path class="branch" d="M88 250v12m-4-4 4 4 4-4M146 250v12m-4-4 4 4 4-4M204 250v12m-4-4 4 4 4-4M262 250v12m-4-4 4 4 4-4M320 250v12m-4-4 4 4 4-4"/>
+  <text class="label" x="34" y="286">输出</text>
+  <text class="rank" x="88" y="286">2</text><text class="rank" x="146" y="286">0</text><text class="rank" x="204" y="286">2</text><text class="rank" x="262" y="286">1</text><text class="rank" x="320" y="286">0</text>
 </svg>
