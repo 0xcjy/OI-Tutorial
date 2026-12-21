@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="334" viewBox="0 0 320 334" role="img" aria-labelledby="title desc">
+  <title id="title">同一串乒乓球得分在两种赛制下的结算</title>
+  <desc id="desc">十次 WL 后是 10:10，两个 W 先后变成 11:10 和 12:10。11 分制此时输出 12:10 并清零，遇到 E 输出 0:0；21 分制不清零，遇到 E 才输出 12:10。</desc>
+  <style>
+    svg { --bg:#f4f8fc; --fg:#142b41; --line:#71899f; --box:#e2ebf5; --pick:#c7f1e7; --edge:#006a59; }
+    @media (prefers-color-scheme: dark) { svg { --bg:#142131; --fg:#edf6ff; --line:#96abc1; --box:#2b3c50; --pick:#154a43; --edge:#79dcc7; } }
+    text { fill:var(--fg); font:16px sans-serif; text-anchor:middle; }
+    .label { font-weight:700; }
+    .arrow { fill:none; stroke:var(--line); stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; }
+    .state { fill:var(--box); stroke:var(--line); }
+    .reset { fill:var(--pick); stroke:var(--edge); stroke-width:2; }
+  </style>
+  <rect x="1" y="1" width="318" height="332" rx="12" fill="var(--bg)" stroke="var(--line)"/>
+  <rect class="state" x="66" y="14" width="188" height="32" rx="6"/>
+  <text x="160" y="36">十次 WL 后：10:10</text>
+  <path class="arrow" d="M160 46v19m-4-4 4 4 4-4 M160 101v19m-4-4 4 4 4-4"/>
+  <rect class="state" x="120" y="66" width="80" height="35" rx="6"/><text x="160" y="89">11:10</text>
+  <text x="95" y="88">W</text><text x="247" y="88">只领先 1 分</text>
+  <rect class="state" x="120" y="121" width="80" height="35" rx="6"/><text x="160" y="144">12:10</text>
+  <text x="95" y="143">W</text><text x="247" y="143">已领先 2 分</text>
+  <path class="arrow" d="M160 156v13H82v13m-4-4 4 4 4-4 M160 169h78v13m-4-4 4 4 4-4"/>
+  <rect class="reset" x="12" y="183" width="140" height="78" rx="7"/>
+  <rect class="state" x="168" y="183" width="140" height="78" rx="7"/>
+  <text class="label" x="82" y="205">11 分制</text><text class="label" x="238" y="205">21 分制</text>
+  <text x="82" y="228">输出 12:10</text><text x="238" y="228">未到 21 分</text>
+  <text x="82" y="251">清零为 0:0</text><text x="238" y="251">保留 12:10</text>
+  <path class="arrow" d="M82 261v19m-4-4 4 4 4-4 M238 261v19m-4-4 4 4 4-4"/>
+  <text x="82" y="308">E：输出 0:0</text><text x="238" y="308">E：输出 12:10</text>
+</svg>

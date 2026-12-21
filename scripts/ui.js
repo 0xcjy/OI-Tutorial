@@ -142,6 +142,71 @@ try {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 360);
     await $('#theme').click();
   }
+  for (const file of ['complexity', 'enumeration', 'discretization', 'gcd']) {
+    await page.goto(pathToFileURL(`dist/${file}.html`).href);
+    const images = await $('article img[src$=".svg"]').all();
+    assert.ok(images.length > 0, `${file} 缺少 SVG 插图`);
+    for (const image of images) {
+      assert.ok(await image.getAttribute('alt'), `${file} 的 SVG 缺少替代文字`);
+    }
+  }
+  for (const file of ['recursion', 'backtracking', 'flood-fill', 'trie', 'sort', 'bitwise',
+    'linked-list', 'divide', 'sparse-table']) {
+    await page.goto(pathToFileURL(`dist/${file}.html`).href);
+    const demo = $(`.starter-demo[data-demo="${file}"]`);
+    const button = name => demo.getByRole('button', { name, exact: true });
+    const status = demo.getByRole('status');
+    const [prev, next, reset] = ['上一步', '下一步', '重置'].map(button);
+    const select = demo.locator('select');
+    const sceneIds = await select.locator('option').evaluateAll(opts => opts.map(o => o.value));
+    for (const scene of sceneIds.length ? sceneIds : [null]) {
+      if (scene !== null) await select.selectOption(scene);
+      const initial = await status.innerText();
+      const match = initial.match(/^第 1 \/ (\d+) 步/);
+      assert.ok(match && Number(match[1]) >= 3, `${file} ${scene}: ${initial}`);
+      assert.ok(await prev.isDisabled());
+      await next.press('Enter');
+      assert.match(await status.innerText(), /^第 2 \/ /);
+      await prev.click();
+      assert.equal(await status.innerText(), initial);
+      await next.click();
+      assert.ok(await reset.isEnabled());
+      await reset.click();
+      assert.equal(await status.innerText(), initial);
+      assert.ok(await reset.isDisabled());
+      await next.evaluate((button, count) => {
+        for (let i = 1; i < count; ++i) button.click();
+      }, Number(match[1]));
+      assert.ok(await next.isDisabled());
+      const result = {
+        'range-sum': /返回 7/,
+        permutations: /六个排列已全部输出/,
+        'four-neighbors': /共 2 块/,
+        'eight-neighbors': /共 1 块/,
+        'prefix-tree': /ant 的 end 由 2 变 1/,
+        cross: /整段答案为 6/,
+        '2-6': /最大值得 8/,
+        '3-6': /最大值得 8/,
+        '2-2': /最大值得 -2/,
+        bubble: /3A 仍在 3B 前/,
+        selection: /3B 在 3A 前/,
+        insertion: /3A 仍在 3B 前/,
+        switches: /十进制值 1/,
+        operators: /更高位也会翻转/,
+        shifts: /5 等于 10 整除 2/,
+        'insert-delete': /0 不是待删结点/,
+        'wrong-order': /4 指回自己/,
+      }[scene ?? ({ recursion: 'range-sum', backtracking: 'permutations', trie: 'prefix-tree', divide: 'cross' })[file]];
+      if (result) assert.match(await status.innerText(), result);
+      await reset.click();
+      assert.equal(await status.innerText(), initial);
+    }
+    const light = await demo.screenshot();
+    await $('#theme').click();
+    assert.ok(!light.equals(await demo.screenshot()), `${file} 演示未响应主题切换`);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 360);
+    await $('#theme').click();
+  }
   await size(1501);
   await page.goto(pathToFileURL('dist/index.html').href);
   assert.equal(await $('.home-hero').count(), 1);
