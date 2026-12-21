@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 263" role="img" aria-labelledby="title desc">
-  <title id="title">指定起点与不可达的来边</title>
-  <desc id="desc">从二出发，四只接收二和三的贡献。一到四仍参与入度计算。</desc>
+  <title id="title">起点为 2 时无法到达点 1</title>
+  <desc id="desc">点 1 无法从起点 2 到达。处理 1 到 4 的边时，只将点 4 的剩余入度减一，不更新它的路径数或最大边权和。</desc>
   <style>
     svg { --bg:#f7fafc; --fg:#162b44; --edge:#056456; --dim:#7a495b; --tint:#c5efe6 }
     @media (prefers-color-scheme: dark) {

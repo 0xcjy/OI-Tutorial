@@ -1,14 +1,14 @@
-<figure class="seg-trace" aria-label="线段树区间加和查询演示">
+<figure class="seg-trace" aria-label="线段树的区间加与区间求和演示">
   <link rel="stylesheet" href="assets/segment-tree.css">
   <div class="seg-nav" role="group" aria-label="演示控制">
     <button type="button" data-step="-1">上一步</button>
     <button type="button" data-step="1">下一步</button>
     <button type="button" data-step="0">重置</button>
   </div>
-  <div class="seg-key">和 / 待加值　·　粗框表示本步关注的结点</div>
+  <div class="seg-key">区间和 / 尚未下传的每项增量　·　粗框标出当前步骤涉及的结点</div>
   <svg viewBox="0 0 360 224" role="img" aria-labelledby="seg-title seg-desc">
     <title id="seg-title">先把前两项各加 3，再查询第 2 到 4 项的和</title>
-    <desc id="seg-desc">各结点先显示区间，再显示和与待加值。初始总和为 10。</desc>
+    <desc id="seg-desc">每个结点的上方显示区间，下方显示区间和与尚未下传的每项增量。初始总和为 10。</desc>
     <path d="M180 57L90 83M180 57L270 83M90 140L45 166M90 140L135 166M270 140L225 166M270 140L315 166"/>
     <g transform="translate(180 30)"><rect/><text y="-5">[1,4]</text><text y="17">10 / 0</text></g>
     <g transform="translate(90 112)"><rect/><text y="-5">[1,2]</text><text y="17">3 / 0</text></g>

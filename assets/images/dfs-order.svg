@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 318" role="img" aria-labelledby="title desc">
 <title id="title">从树上结点到先序区间</title>
-<desc id="desc">根为一，二的孩子为四和五；子树二在先序表占据第二至四格，三在第五格才出现。</desc>
+<desc id="desc">根 1 的孩子是 2 和 3，结点 2 的孩子是 4 和 5，结点 3 的孩子是 6。按编号从小到大访问各点的孩子，先序为 1、2、4、5、3、6。以 2 为根的子树对应第 2 至第 4 项。</desc>
 <style>
 svg{--bg:#f7fafc;--fg:#22344b;--line:#607789;--a:#007058;--fill:#d7f6e9}
 @media(prefers-color-scheme:dark){svg{--bg:#18232f;--fg:#eef6ff;--line:#a9bdcd;--a:#6de5bf;--fill:#153f37}}

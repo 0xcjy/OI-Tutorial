@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 250" role="img" aria-labelledby="title desc">
   <title id="title">各分量独立染色</title>
-  <desc id="desc">圆为颜色一，方为颜色二。虚线若加入，五与七同色冲突。</desc>
+  <desc id="desc">圆表示颜色 1，方表示颜色 2。虚线连接的点 5 和 7 都是颜色 2，不能加入这条边而保持当前染色。</desc>
   <style>
     svg { --bg:#f7fafc; --fg:#162b44; --edge:#056456; --dim:#7a495b; --tint:#c5efe6 }
     @media (prefers-color-scheme: dark) {

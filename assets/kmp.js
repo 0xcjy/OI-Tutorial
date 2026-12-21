@@ -65,7 +65,7 @@
     const compare = f.i < s.length && f.j < p.length;
     if (compare) add('rect', { x: 42 + 34 * f.i, y: 29, width: 34, height: 91, rx: 7, class: 'kmp-next' });
     const pair = compare ? `待比较：${s[f.i]} 与 ${p[f.j]}。` : '';
-    caption.textContent = `第 ${step + 1}/${frames.length} 帧，i = ${f.i}，j = ${f.j}。${f.note}${pair}已报告起点：${f.starts}。`;
+    caption.textContent = `第 ${step + 1}/${frames.length} 帧，i = ${f.i}，j = ${f.j}。${f.note}${pair}已报告起点（从 1 开始）：${f.starts}。`;
     prev.setAttribute('aria-disabled', String(step === 0));
     next.setAttribute('aria-disabled', String(step === frames.length - 1));
   }

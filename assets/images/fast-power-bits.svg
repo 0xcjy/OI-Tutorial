@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 255" width="100%" role="img" aria-labelledby="title desc">
-  <title id="title">从低位到高位计算三的十三次方模十七</title>
-  <desc id="desc">平方得到的四个余数是三、九、十三、十六。跳过指数中权值为二的一位，其余三位依次乘入，结果为十二。</desc>
+  <title id="title">从低位到高位计算 3 的 13 次方除以 17 的余数</title>
+  <desc id="desc">从 3 开始，每次平方后对 17 取余，依次得到 9、13、16。位权为 2 的一位是 0，所以不把对应的 9 乘入累积值，但仍要将 9 平方后取余。最终余数为 12。</desc>
   <style>
     svg{--bg:#f7fafc;--fg:#192d47;--on:#d4f3e6;--line:#15735c;--skip:#657285}
     @media(prefers-color-scheme:dark){svg{--bg:#18212f;--fg:#ebf3ff;--on:#124738;--line:#73dab7;--skip:#b1bfd5}}

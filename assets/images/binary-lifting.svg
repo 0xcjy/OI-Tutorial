@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 266" role="img" aria-labelledby="title desc">
 <title id="title">把十三步拆成一、四、八步</title>
-<desc id="desc">从一到二，再经四步到三，最后经八步到五。四步由从二到四和从四到三的两段两步组成。</desc>
+<desc id="desc">从站 1 走 1 步到站 2，再走 4 步到站 3，最后走 8 步到站 5。中间的 4 步先从站 2 走 2 步到站 4，再从站 4 走 2 步到站 3。</desc>
 <style>
 svg{--bg:#f7fafc;--fg:#22344b;--line:#536e88;--a:#007058;--fill:#d7f6e9}
 @media(prefers-color-scheme:dark){svg{--bg:#18232f;--fg:#eef6ff;--line:#a9bdcd;--a:#6de5bf;--fill:#153f37}}

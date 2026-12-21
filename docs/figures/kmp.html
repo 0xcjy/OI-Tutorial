@@ -2,7 +2,7 @@
   <link rel="stylesheet" href="assets/kmp.css">
   <svg viewBox="0 0 324 132" role="img" aria-labelledby="kmp-title kmp-desc">
     <title id="kmp-title">模式串 AABA 在文本 AAABAABA 下方的对齐位置</title>
-    <desc id="kmp-desc">第一行是从零开始的文本下标。下划线标出已匹配部分，粗框圈出待比较的一列。失配回退时只有模式行右移。</desc>
+    <desc id="kmp-desc">第一行是从 0 开始的文本下标。下划线标出已匹配的字符，粗框圈出下一对要比较的字符。失配后缩短已匹配长度时，模式行向右移动，粗框仍圈着同一个文本字符。</desc>
     <g></g>
   </svg>
   <div>下划线：已匹配　粗框：待比较</div>

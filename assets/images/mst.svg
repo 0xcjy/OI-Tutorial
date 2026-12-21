@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 246" role="img" aria-labelledby="title desc">
-  <title id="title">两条等价的跨块边</title>
-  <desc id="desc">两条权为三的边连接同样的两个块，任取其一即可。</desc>
+  <title id="title">两棵边权和相同的生成树</title>
+  <desc id="desc">把实线中的边 2 到 4 换成边 3 到 4，仍得到一棵边权和为 8 的生成树。</desc>
   <style>
     svg { --bg:#f7fafc; --fg:#162b44; --edge:#056456; --dim:#7a495b; --tint:#c5efe6 }
     @media (prefers-color-scheme: dark) {
