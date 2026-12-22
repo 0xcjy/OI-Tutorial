@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 408 250" role="img" aria-labelledby="title desc">
+  <title id="title">两次遍历的起点和最远点</title>
+  <desc id="desc">从点一出发，最远点是四，距离九。从四出发，沿实线经三、二到五，长度十二。虚线边不属于直径。</desc>
+  <style>
+    svg{--bg:#f6f9ff;--fg:#152e47;--line:#566e89;--ink:#086551;--tint:#d4f5e9}
+    @media(prefers-color-scheme:dark){svg{--bg:#121c2c;--fg:#ecf4ff;--line:#b6c6d9;--ink:#8cf0cf;--tint:#143f3c}}
+    text{font:19px system-ui,sans-serif;fill:var(--fg);text-anchor:middle}
+    circle{fill:var(--bg);stroke:var(--ink);stroke-width:2.5}
+    .end{fill:var(--tint)}.note{font-weight:bold;fill:var(--ink)}
+  </style>
+  <rect width="408" height="250" rx="14" fill="var(--bg)"/>
+  <path d="M236 42V140" stroke="var(--line)" stroke-width="3" stroke-dasharray="6 5"/>
+  <path d="M36 140H372" stroke="var(--ink)" stroke-width="6"/>
+  <circle cx="236" cy="42" r="21" style="stroke:var(--line)"/><text x="236" y="49">1</text>
+  <text x="144" y="49">第一次起点</text><text x="257" y="97">2</text>
+  <circle class="end" cx="36" cy="140" r="21"/><text x="36" y="147">4</text>
+  <circle cx="148" cy="140" r="21"/><text x="148" y="147">3</text>
+  <circle cx="236" cy="140" r="21"/><text x="236" y="147">2</text>
+  <circle class="end" cx="372" cy="140" r="21"/><text x="372" y="147">5</text>
+  <text x="92" y="126">4</text><text x="192" y="126">3</text><text x="304" y="126">5</text>
+  <text x="204" y="196">从 1 到 4：2 + 3 + 4 = 9</text>
+  <text x="204" y="229" class="note">直径 4 到 5：4 + 3 + 5 = 12</text>
+</svg>

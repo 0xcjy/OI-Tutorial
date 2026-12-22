@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 352 222" role="img" aria-labelledby="zt zd">
+  <title id="zt">在 abaababa 中用区间 [3,6) 求 z[5]</title>
+  <desc id="zd">前缀 aba 与下标 3 到 5 的 aba 相同。下标 2 对应下标 5；再往右已不在已知区间内。</desc>
+  <style>
+    svg{--paper:#f8fafc;--ink:#162f45;--line:#117962;--wash:#d9f4eb;--out:#944714;--extra:#fff0d8}
+    @media(prefers-color-scheme:dark){svg{--paper:#152330;--ink:#ecf4ff;--line:#7ee7c6;--wash:#18403e;--out:#ffc88f;--extra:#493423}}
+    text{font:16px sans-serif;fill:var(--ink);text-anchor:middle}
+    .chars text{font:bold 23px monospace}.idx text{font:15px monospace}
+    .frame{fill:var(--wash);stroke:var(--line);stroke-width:2}
+  </style>
+  <rect width="352" height="222" rx="12" fill="var(--paper)"/>
+  <rect class="frame" x="91" y="55" width="141" height="38" rx="6"/>
+  <rect class="frame" x="91" y="133" width="141" height="38" rx="6"/>
+  <rect x="240" y="32" width="45" height="143" rx="7" stroke="var(--out)" fill="var(--extra)" stroke-width="2" stroke-dasharray="5 4"/>
+  <text x="161" y="22">相等的三列</text><text x="263" y="22" style="fill:var(--out)">区间外</text>
+  <text x="46" y="80">前缀</text><text x="46" y="158">[3, 6)</text>
+  <g class="idx"><text x="114 161 208 262 310" y="49">01234</text><text x="114 161 208 262 310" y="126">34567</text></g>
+  <g class="chars"><text x="114 161 208 262 310" y="81">abaab</text><text x="114 161 208 262 310" y="159">ababa</text></g>
+  <path d="M195 86h26m-26 78h26M208 94v13" fill="none" stroke="var(--line)" stroke-width="3"/>
+  <text x="176" y="204">i = 5，先沿用 1 位，再比较 s[1] 和 s[6]</text>
+</svg>

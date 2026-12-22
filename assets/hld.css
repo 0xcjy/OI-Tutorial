@@ -1,0 +1,16 @@
+#hld-path { margin: 1.2em auto; padding: 12px; border: 1px solid var(--edge); border-radius: 14px; background: var(--side); text-align: center; font-size: 15px; color: var(--title); }
+#hld-path svg { display: block; width: min(100%, 430px); height: auto; margin: auto; }
+#hld-path path { fill: none; stroke: var(--muted); stroke-width: 4; }
+#hld-path .light { stroke-dasharray: 4 4; stroke-width: 2; }
+#hld-path .jump { stroke: var(--green); stroke-width: 5; }
+#hld-path :is(circle,rect) { fill: var(--bg); stroke: var(--muted); stroke-width: 1.4; }
+#hld-path text { fill: var(--title); text-anchor: middle; font: bold 18px system-ui,sans-serif; }
+#hld-path text[y="-26"] { fill: var(--muted); font-size: 16px; }
+#hld-path .past :is(circle,rect) { stroke: var(--green); stroke-dasharray: 4 3; stroke-width: 2; }
+#hld-path .current :is(circle,rect) { fill: var(--mint); stroke: var(--green); stroke-width: 4; }
+#hld-path figcaption { color: var(--title); padding: 10px; margin: 10px 0; border-radius: 9px; background: var(--mint); }
+#hld-path .ranges { font-weight: bold; overflow-wrap: anywhere; }
+#hld-path button { background: var(--bg); color: inherit; border: 1px solid var(--edge); border-radius: 8px; padding: 6px 10px; min-height: 40px; margin: 3px; cursor: pointer; }
+#hld-path button[aria-disabled=true] { opacity: .55; cursor: default; }
+#hld-path:focus-visible, #hld-path button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+#hld-path small { display: block; margin-top: 6px; }

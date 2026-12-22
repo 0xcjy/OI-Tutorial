@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 302" role="img" aria-labelledby="title desc">
+  <title id="title">从五个点缩成两个分量</title>
+  <desc id="desc">1 与 2 双向，1 到 5，5 到 2；3 与 4 双向。跨组边为 2 到 3 和 5 到 4。</desc>
+  <style>
+    svg{--bg:#f8fafc;--fg:#172c44;--a:#e1efff;--b:#dcf6ed;--line:#354d67;--accent:#a34113}
+    @media(prefers-color-scheme:dark){svg{--bg:#121d2b;--fg:#f0f6ff;--a:#1c3855;--b:#124237;--line:#c0d5ed;--accent:#ffb47c}}
+    text{font:18px system-ui,sans-serif;fill:var(--fg);text-anchor:middle}
+    .group{fill:var(--a);stroke:var(--line);stroke-width:1.6}
+    .end{fill:var(--b);stroke-dasharray:6 4}
+    .edge,.cross{fill:none;stroke:var(--line);stroke-width:2.2;marker-end:url(#arrow)}
+    .cross{stroke:var(--accent);marker-end:url(#tip)}
+    circle{fill:var(--bg);stroke:var(--line);stroke-width:1.8}
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10Z" fill="var(--line)"/></marker>
+    <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10Z" fill="var(--accent)"/></marker>
+  </defs>
+  <rect width="400" height="302" rx="14" fill="var(--bg)"/>
+  <rect class="group" x="12" y="12" width="162" height="178" rx="24"/>
+  <rect class="group end" x="226" y="12" width="162" height="178" rx="24"/>
+  <text x="93" y="40">分量 2</text><text x="307" y="40">分量 1</text>
+  <rect class="group" x="12" y="242" width="162" height="46" rx="14"/>
+  <rect class="group end" x="226" y="242" width="162" height="46" rx="14"/>
+  <path class="cross" d="M174 265H224"/>
+  <path class="edge" d="M56 90Q78 62 111 72"/>
+  <path class="edge" d="M115 87Q95 104 69 108"/>
+  <path class="edge" d="M66 119L113 142"/>
+  <path class="edge" d="M133 130V98"/>
+  <path class="edge" d="M297 95Q286 114 297 132"/>
+  <path class="edge" d="M317 132Q328 114 317 95"/>
+  <path class="cross" d="M154 76H285"/>
+  <path class="cross" d="M154 151H285"/>
+  <circle cx="47" cy="109" r="20"/><text x="47" y="115">1</text>
+  <circle cx="133" cy="76" r="20"/><text x="133" y="82">2</text>
+  <circle cx="133" cy="151" r="20"/><text x="133" y="157">5</text>
+  <circle cx="307" cy="76" r="20"/><text x="307" y="82">3</text>
+  <circle cx="307" cy="151" r="20"/><text x="307" y="157">4</text>
+  <text x="200" y="223">缩点后合并同向重边</text>
+  <text x="93" y="271">{ 1, 2, 5 }</text><text x="307" y="271">{ 3, 4 }</text>
+</svg>

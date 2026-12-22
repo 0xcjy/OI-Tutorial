@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 408 390" role="img" aria-labelledby="title desc">
+  <title id="title">选根时，两个孩子都只能取不选这一列</title>
+  <desc id="desc">按不选、选排列，点一的值是十二和八。取八时，加上点二的不选值三与点三的不选值零。</desc>
+  <style>
+    svg{--bg:#f6f9ff;--fg:#152e47;--card:#fff;--line:#69829d;--ink:#086551;--tint:#d4f5e9}
+    @media(prefers-color-scheme:dark){svg{--bg:#121c2c;--fg:#ecf4ff;--card:#213149;--line:#9bb2cc;--ink:#8cf0cf;--tint:#143f3c}}
+    text{font:18px system-ui,sans-serif;fill:var(--fg);text-anchor:middle}
+    .edge,.card{stroke:var(--line);stroke-width:1.6;fill:var(--card)}
+    .edge{fill:none;stroke-width:2.5}.pick{fill:var(--tint);stroke:var(--ink);stroke-width:2}
+    .strong{font-weight:700;fill:var(--ink)}
+  </style>
+  <defs>
+    <g id="box">
+      <rect class="card" width="144" height="84" rx="10"/>
+      <path class="card" d="M0 30H144M72 30V84"/>
+    </g>
+    <g id="labels"><text x="36" y="51">不选</text><text x="108" y="51">选</text></g>
+  </defs>
+  <rect width="408" height="390" rx="14" fill="var(--bg)"/>
+  <path class="edge" d="M204 94L128 130M204 94L320 130M128 214L84 250M128 214L244 250"/>
+  <g transform="translate(132 10)">
+    <use href="#box"/><rect class="pick" x="75" y="32" width="66" height="49" rx="7"/><use href="#labels"/>
+    <text x="72" y="22">点 1 · 权值 5</text><text x="36" y="75">12</text><text class="strong" x="108" y="75">8</text>
+  </g>
+  <g transform="translate(56 130)">
+    <use href="#box"/><rect class="pick" x="3" y="32" width="66" height="49" rx="7"/><use href="#labels"/>
+    <text x="72" y="22">点 2 · 权值 8</text><text class="strong" x="36" y="75">3</text><text x="108" y="75">8</text>
+  </g>
+  <g transform="translate(248 130)">
+    <use href="#box"/><rect class="pick" x="3" y="32" width="66" height="49" rx="7"/><use href="#labels"/>
+    <text x="72" y="22">点 3 · 权值 4</text><text class="strong" x="36" y="75">0</text><text x="108" y="75">4</text>
+  </g>
+  <g transform="translate(12 250)">
+    <use href="#box"/><use href="#labels"/>
+    <text x="72" y="22">点 4 · 权值 3</text><text x="36" y="75">0</text><text x="108" y="75">3</text>
+  </g>
+  <g transform="translate(172 250)">
+    <use href="#box"/><use href="#labels"/>
+    <text x="72" y="22">点 5 · 权值 −2</text><text x="36" y="75">0</text><text x="108" y="75">−2</text>
+  </g>
+  <text class="strong" x="204" y="370">选点 1：5 + 3 + 0 = 8</text>
+</svg>

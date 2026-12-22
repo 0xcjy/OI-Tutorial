@@ -1,0 +1,31 @@
+<figure id="ac-automaton" tabindex="0" aria-label="在 shershe 中逐步查找 he、she 和 hers">
+  <link rel="stylesheet" href="assets/ac-automaton.css">
+  <div class="ac-read">文本：<strong data-prefix></strong><span data-rest>shershe</span></div>
+  <svg viewBox="0 0 374 226" role="img" aria-labelledby="ac-title ac-desc">
+    <title id="ac-title">模式 he、she、hers 的字典树与失败链接</title>
+    <desc id="ac-desc">上方路径依次拼出 hers，下方路径拼出 she。虚线从 sh 到 h、she 到 he、hers 到 s。到达 she 时，she 和 he 同时匹配。</desc>
+    <defs><marker id="ac-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 5L0 10Z"/></marker></defs>
+    <g class="ac-edges">
+      <path d="M42 85L92 48"/><path d="M42 111L92 148"/>
+      <path d="M129 39H161"/><path d="M207 39H235"/><path d="M285 39H306"/>
+      <path d="M129 157H161"/><path d="M207 157H235"/>
+      <path class="ac-fail" d="M178 137Q163 94 115 59"/>
+      <path class="ac-fail" data-link="she" d="M255 137Q240 94 192 59"/>
+      <path class="ac-fail" data-link="hers" d="M338 59C365 218 178 244 111 177"/>
+    </g>
+    <g class="ac-label"><text x="57" y="53">h</text><text x="57" y="154">s</text><text x="145" y="30">e</text><text x="221" y="30">r</text><text x="296" y="30">s</text><text x="145" y="147">h</text><text x="221" y="147">e</text><text x="163" y="94">fail</text><text x="241" y="94">fail</text><text x="316" y="182">fail</text></g>
+    <g data-node="root" transform="translate(25 98)"><rect x="-21" y="-20" width="42" height="40"/><text y="6">根</text></g>
+    <g data-node="h" transform="translate(108 39)"><rect x="-21" y="-20" width="42" height="40"/><text y="6">h</text></g>
+    <g data-node="he" transform="translate(184 39)"><rect x="-23" y="-20" width="46" height="40"/><text y="6">he</text></g>
+    <g data-node="her" transform="translate(260 39)"><rect x="-25" y="-20" width="50" height="40"/><text y="6">her</text></g>
+    <g data-node="hers" transform="translate(337 39)"><rect x="-31" y="-20" width="62" height="40"/><text y="6">hers</text></g>
+    <g data-node="s" transform="translate(108 157)"><rect x="-21" y="-20" width="42" height="40"/><text y="6">s</text></g>
+    <g data-node="sh" transform="translate(184 157)"><rect x="-23" y="-20" width="46" height="40"/><text y="6">sh</text></g>
+    <g data-node="she" transform="translate(260 157)"><rect x="-25" y="-20" width="50" height="40"/><text y="6">she</text></g>
+  </svg>
+  <div>实线读字符，虚线回退。粗框表示当前状态，下划线标出本次匹配。</div>
+  <figcaption aria-live="polite" aria-atomic="true">第 3 位同时匹配 she 和 he；读第 4 位的 r 前先从 she 退到 he。完整过程见下表。</figcaption>
+  <div class="ac-buttons" hidden><button type="button" data-action="prev">上一步</button><button type="button" data-action="next">下一步</button><button type="button" data-action="reset">重置</button></div>
+  <small hidden>聚焦图框或按钮后按 ←、→ 切换，按 Home 重置。</small>
+  <script defer src="assets/ac-automaton.js"></script>
+</figure>

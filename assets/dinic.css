@@ -1,0 +1,15 @@
+#dinic-demo { margin: 1.2em auto; padding: 12px; background: var(--side); color: var(--title); border: 1px solid var(--edge); border-radius: 14px; text-align: center; font-size: 15px; }
+#dinic-demo svg { width: min(100%, 480px); height: auto; display: block; margin: 8px auto; }
+#dinic-demo marker path { fill: var(--title); }
+#dinic-demo [data-edge] path { fill: none; stroke: var(--muted); stroke-width: 2; marker-end: url(#dinic-arrow); }
+#dinic-demo text { text-anchor: middle; font: bold 18px system-ui, sans-serif; fill: var(--title); }
+#dinic-demo .layer { font-size: 16px; }
+#dinic-demo circle { fill: var(--bg); stroke: var(--muted); stroke-width: 1.5; }
+#dinic-demo [data-edge] text { paint-order: stroke; stroke-width: 7px; stroke: var(--side); stroke-linejoin: round; }
+#dinic-demo .changed path { stroke-width: 5; stroke: var(--green); }
+#dinic-demo .changed text { fill: var(--green); }
+#dinic-demo figcaption { margin: 10px 0; padding: 10px; border-radius: 8px; background: var(--mint); color: var(--title); }
+#dinic-demo button { font: inherit; min-height: 42px; padding: 5px 9px; margin: 2px; color: inherit; background: var(--bg); border: 1px solid var(--edge); border-radius: 8px; cursor: pointer; }
+#dinic-demo button[aria-disabled=true] { opacity: .55; cursor: default; }
+#dinic-demo:focus-visible, #dinic-demo button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+#dinic-demo small { display: block; margin-top: 6px; }

@@ -1,0 +1,35 @@
+<figure id="hld-path" tabindex="0" aria-label="逐段拆分从 5 到 7 的路径" data-step="0">
+  <link rel="stylesheet" href="assets/hld.css">
+  <svg viewBox="0 0 336 258" role="img" aria-labelledby="hld-title hld-desc">
+    <title id="hld-title">路径 5 到 7 与重链优先编号</title>
+    <desc id="hld-desc">实线连接重链 1 → 2 → 4 和 3 → 6，点 5、7 各自成链。下方按编号排列的点是 1、2、4、5、3、6、7。</desc>
+    <path class="heavy" d="M168 25 86 91 42 157 M250 91 206 157"/>
+    <path class="light" d="M86 91 130 157 M168 25 250 91 294 157"/>
+    <path class="jump" d=""/>
+    <g data-part="4" transform="translate(168 25)"><circle r="17"/><text y="6">1</text></g>
+    <g data-part="4" transform="translate(86 91)"><circle r="17"/><text y="6">2</text></g>
+    <g data-part="3" transform="translate(250 91)"><circle r="17"/><text y="6">3</text></g>
+    <g transform="translate(42 157)"><circle r="17"/><text y="6">4</text></g>
+    <g data-part="1" transform="translate(130 157)"><circle r="17"/><text y="6">5</text></g>
+    <g transform="translate(206 157)"><circle r="17"/><text y="6">6</text></g>
+    <g data-part="2" transform="translate(294 157)"><circle r="17"/><text y="6">7</text></g>
+    <g transform="translate(24 232)">
+      <g data-part="4"><rect x="-19" y="-17" width="38" height="34" rx="6"/><text y="-26">1</text><text y="6">1</text></g>
+      <g data-part="4" transform="translate(48)"><rect x="-19" y="-17" width="38" height="34" rx="6"/><text y="-26">2</text><text y="6">2</text></g>
+      <g transform="translate(96)"><rect x="-19" y="-17" width="38" height="34" rx="6"/><text y="-26">3</text><text y="6">4</text></g>
+      <g data-part="1" transform="translate(144)"><rect x="-19" y="-17" width="38" height="34" rx="6"/><text y="-26">4</text><text y="6">5</text></g>
+      <g data-part="3" transform="translate(192)"><rect x="-19" y="-17" width="38" height="34" rx="6"/><text y="-26">5</text><text y="6">3</text></g>
+      <g transform="translate(240)"><rect x="-19" y="-17" width="38" height="34" rx="6"/><text y="-26">6</text><text y="6">6</text></g>
+      <g data-part="2" transform="translate(288)"><rect x="-19" y="-17" width="38" height="34" rx="6"/><text y="-26">7</text><text y="6">7</text></g>
+    </g>
+  </svg>
+  <div>未高亮时，实线是重边，虚线是轻边。高亮连线标出本步跳过的轻边或最后剩余的同链段。粗框表示本次取出的点，虚框表示此前已取出的点。</div>
+  <figcaption aria-live="polite" aria-atomic="true"><div class="reason">路径为 5 → 2 → 1 → 3 → 7。</div><div class="ranges">依次取 [4,4]、[7,7]、[5,5]、[1,2]。</div></figcaption>
+  <div class="controls" hidden>
+    <button type="button" data-action="back">上一步</button>
+    <button type="button" data-action="next">下一步</button>
+    <button type="button" data-action="reset">重置</button>
+    <small>聚焦图框或按钮后，用 ←、→ 切换步骤，Home 重置。</small>
+  </div>
+  <script defer src="assets/hld.js"></script>
+</figure>

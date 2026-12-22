@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 302" role="img" aria-labelledby="title desc">
+  <title id="title">两个子句建立两组，第三个子句确定先后</title>
+  <desc id="desc">2 与 4 互通，5 与 3 互通，2 到 5 和 4 到 3 使正文字组先弹出。</desc>
+  <style>
+    svg{--bg:#f8fafc;--fg:#172c44;--a:#e1efff;--b:#dcf6ed;--line:#354d67;--accent:#a34113}
+    @media(prefers-color-scheme:dark){svg{--bg:#121d2b;--fg:#f0f6ff;--a:#1c3855;--b:#124237;--line:#c0d5ed;--accent:#ffb47c}}
+    text{font:18px system-ui,sans-serif;fill:var(--fg);text-anchor:middle}
+    .group{fill:var(--a);stroke:var(--line);stroke-width:1.6}
+    .end{fill:var(--b);stroke-dasharray:6 4}
+    .edge,.cross{fill:none;stroke:var(--line);stroke-width:2.2;marker-end:url(#arrow)}
+    .cross{stroke:var(--accent);marker-end:url(#tip)}
+    circle{fill:var(--bg);stroke:var(--line);stroke-width:1.8}
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10Z" fill="var(--line)"/></marker>
+    <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10Z" fill="var(--accent)"/></marker>
+  </defs>
+  <rect width="400" height="302" rx="14" fill="var(--bg)"/>
+  <rect class="group" x="12" y="12" width="162" height="178" rx="24"/>
+  <rect class="group end" x="226" y="12" width="162" height="178" rx="24"/>
+  <text x="93" y="40">分量 2</text><text x="307" y="40">分量 1</text>
+  <rect class="group" x="12" y="242" width="162" height="46" rx="14"/>
+  <rect class="group end" x="226" y="242" width="162" height="46" rx="14"/>
+  <path class="cross" d="M174 265H224"/>
+  <path class="edge" d="M75 95Q58 114 75 132"/>
+  <path class="edge" d="M111 132Q128 114 111 95"/>
+  <path class="edge" d="M289 95Q272 114 289 132"/>
+  <path class="edge" d="M325 132Q342 114 325 95"/>
+  <path class="cross" d="M121 76H279"/>
+  <path class="cross" d="M121 151H279"/>
+  <circle cx="93" cy="76" r="26"/><text x="93" y="82">2: ¬x</text>
+  <circle cx="93" cy="151" r="26"/><text x="93" y="157">4: ¬y</text>
+  <circle cx="307" cy="76" r="26"/><text x="307" y="82">5: y</text>
+  <circle cx="307" cy="151" r="26"/><text x="307" y="157">3: x</text>
+  <text x="200" y="223">跨组边指向先弹出的分量</text>
+  <text x="93" y="271">后弹出 · 取假</text><text x="307" y="271">先弹出 · 取真</text>
+</svg>

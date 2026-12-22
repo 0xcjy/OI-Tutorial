@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 398" role="img" aria-labelledby="flow-title flow-desc">
+  <title id="flow-title">第二次增广为什么要从 4 返回 2</title>
+  <desc id="flow-desc">实线为第一次增广后的原边，标注流量和容量。沿 1、3、4、2、5、6 再送 2，虚线 4 到 2 表示撤回原边 2 到 4 的部分流量。</desc>
+  <style>
+    svg{--bg:#f6f9fc;--ink:#162841;--line:#566b82;--rev:#a53a07;--tag:#ffebd9}
+    @media(prefers-color-scheme:dark){svg{--bg:#162332;--ink:#f0f6ff;--line:#b6c9df;--rev:#ffb276;--tag:#432b20}}
+    text{font:600 16px system-ui,sans-serif;fill:var(--ink);text-anchor:middle}
+    circle{stroke:var(--line);stroke-width:2;fill:var(--bg)}
+    .arc{stroke:var(--line);stroke-width:2;fill:none;marker-end:url(#a)}
+    .back{stroke:var(--rev);stroke-width:3;fill:none;stroke-dasharray:6 4;marker-end:url(#b)}
+    .label{paint-order:stroke;stroke:var(--bg);stroke-width:6;stroke-linejoin:round}
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" markerWidth="5" markerHeight="5" refX="9" refY="5" orient="auto"><path d="M0 0L10 5 0 10Z" fill="var(--line)"/></marker>
+    <marker id="b" viewBox="0 0 10 10" markerWidth="4" markerHeight="4" refX="9" refY="5" orient="auto"><path d="M0 0L10 5 0 10Z" fill="var(--rev)"/></marker>
+  </defs>
+  <rect width="360" height="398" rx="16" fill="var(--bg)"/>
+  <text x="180" y="26">第一次增广后 · 流量 / 容量</text>
+  <path class="arc" d="M164 66L80 111"/><path class="arc" d="M196 66L280 111"/>
+  <path class="arc" d="M64 138V235"/><path class="arc" d="M296 138V235"/>
+  <path class="arc" d="M82 121L286 237"/>
+  <path class="back" d="M278 253L74 137"/>
+  <path class="arc" d="M80 263L164 310"/><path class="arc" d="M280 263L196 310"/>
+  <g class="label">
+    <text x="111" y="85">3/3</text><text x="249" y="85">0/2</text>
+    <text x="64" y="193">0/2</text><text x="296" y="193">0/2</text>
+    <text x="209" y="172">3/3</text><text x="142" y="213" style="fill:var(--rev)">撤回 2</text>
+    <text x="111" y="297">0/2</text><text x="249" y="297">3/3</text>
+  </g>
+  <circle cx="180" cy="57" r="17"/><circle cx="64" cy="120" r="17"/><circle cx="296" cy="120" r="17"/>
+  <circle cx="64" cy="254" r="17"/><circle cx="296" cy="254" r="17"/><circle cx="180" cy="319" r="17"/>
+  <text x="180" y="63">1</text><text x="64" y="126">2</text><text x="296" y="126">3</text>
+  <text x="64" y="260">5</text><text x="296" y="260">4</text><text x="180" y="325">6</text>
+  <rect x="12" y="349" width="336" height="37" rx="9" fill="var(--tag)"/>
+  <text x="180" y="373" style="fill:var(--rev)">再送 2：1 → 3 → 4 → 2 → 5 → 6</text>
+</svg>

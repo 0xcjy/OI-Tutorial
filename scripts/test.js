@@ -678,6 +678,209 @@ function checkOverallBinarySearch(run) {
   console.log('整体二分：72 组区间排序对照通过');
 }
 
+function checkNewTreeLessons(name, run) {
+  const file = basename(name);
+  if (file === 'hld_1.cpp') {
+    const rand = sequence(4201);
+    for (let trial = 0; trial < 35; ++trial) {
+      const n = trial ? rand(18) + 1 : 1, root = rand(n) + 1, mod = trial ? rand(97) + 2 : 1;
+      const edges = array(n - 1, i => [i + 2, rand(i + 1) + 1]);
+      const adj = array(n + 1, () => []), fa = Array(n + 1).fill(0);
+      for (const [u, v] of edges) { adj[u].push(v); adj[v].push(u); }
+      const dfs = (u, p) => {
+        fa[u] = p;
+        for (const v of adj[u]) if (v !== p) dfs(v, u);
+      };
+      dfs(root, 0);
+      const path = (u, v, p) => {
+        if (u === v) return [u];
+        for (const x of adj[u]) if (x !== p) {
+          const rest = path(x, v, u);
+          if (rest) return [u, ...rest];
+        }
+        return null;
+      };
+      const initial = array(n, () => rand(38)), a = [0, ...initial], ops = [], ans = [];
+      for (let i = 0; i < 72; ++i) {
+        const op = i % 4 + 1, u = rand(n) + 1, v = rand(n) + 1, z = rand(73);
+        const selected = op <= 2 ? path(u, v, 0) : array(n, k => k + 1).filter(x => {
+          for (; x; x = fa[x]) if (x === u) return true;
+          return false;
+        });
+        ops.push(op === 1 ? [op, u, v, z] : op === 2 ? [op, u, v] : op === 3 ? [op, u, z] : [op, u]);
+        if (op % 2) for (const x of selected) a[x] = (a[x] + z) % mod;
+        else ans.push(selected.reduce((s, x) => (s + a[x]) % mod, 0));
+      }
+      assert.equal(run(`${n} ${ops.length} ${root} ${mod}\n${initial.join(' ')}\n${edgesText(edges)}${edgesText(ops)}`), `${ans.join('\n')}\n`);
+    }
+    console.log(`${file}：35 组路径与子树对照通过`);
+    return;
+  }
+  if (file === 'tree-diameter_1.cpp') {
+    const rand = sequence(3381);
+    for (let trial = 0; trial < 40; ++trial) {
+      const n = rand(12) + 2, adj = array(n + 1, () => []);
+      const edges = array(n - 1, i => [i + 2, rand(i + 1) + 1, trial === 0 ? -1 : rand(21) - 10]);
+      for (const [u, v, w] of edges) { adj[u].push([v, w]); adj[v].push([u, w]); }
+      let best = -Infinity;
+      const visit = (x, p, d) => {
+        if (p) best = Math.max(best, d);
+        for (const [y, w] of adj[x]) if (y !== p) visit(y, x, d + w);
+      };
+      for (let s = 1; s <= n; ++s) visit(s, 0, 0);
+      assert.equal(run(`${n}\n${edgesText(edges)}`), `${best}\n`);
+    }
+    console.log(`${file}：40 组全点对路径对照通过`);
+    return;
+  }
+  if (!['tree-dp_1.cpp', 'tree-difference_1.cpp'].includes(file)) return;
+  const rand = sequence(6421);
+  for (let trial = 0; trial < 40; ++trial) {
+    const n = trial === 0 ? 1 : rand(10) + 2;
+    const edges = array(n - 1, i => [i + 2, rand(i + 1) + 1]);
+    for (let i = edges.length - 1; i > 0; --i) {
+      const j = rand(i + 1);
+      [edges[i], edges[j]] = [edges[j], edges[i]];
+    }
+    if (file === 'tree-dp_1.cpp') {
+      const w = array(n, () => rand(19) - 9);
+      let best = 0;
+      for (let mask = 0; mask < 1 << n; ++mask) {
+        const selected = x => (mask >> (x - 1)) & 1;
+        if (edges.some(([u, v]) => selected(u) && selected(v))) continue;
+        best = Math.max(best, w.reduce((sum, v, i) => sum + v * selected(i + 1), 0));
+      }
+      assert.equal(run(`${n}\n${w.join(' ')}\n${edgesText(edges)}`), `${best}\n`);
+    } else {
+      const adj = array(n + 1, () => []), points = Array(n).fill(0), edgeSums = Array(n - 1).fill(0);
+      edges.forEach(([u, v], i) => { adj[u].push([v, i]); adj[v].push([u, i]); });
+      const qs = array(24, () => [rand(n) + 1, rand(n) + 1, rand(15) - 7]);
+      for (const [u, v, w] of qs) {
+        const find = (x, p) => {
+          if (x !== v) {
+            const edge = adj[x].find(([y]) => y !== p && find(y, x));
+            if (!edge) return false;
+            edgeSums[edge[1]] += w;
+          }
+          points[x - 1] += w;
+          return true;
+        };
+        assert.ok(find(u, 0));
+      }
+      assert.equal(run(`${n} ${qs.length}\n${edgesText(edges)}${edgesText(qs)}`), `${points.join(' ')}\n${edgeSums.join(' ')}\n`);
+    }
+  }
+  console.log(`${file}：40 组朴素对照通过`);
+}
+
+function checkNewGraphLessons(name, run) {
+  const file = basename(name);
+  if (file === 'scc_1.cpp' || file === 'two-sat_1.cpp') {
+    const rand = sequence(7129);
+    for (let trial = 0; trial < 44; ++trial) {
+      const n = rand(8) + 1;
+      if (file === 'scc_1.cpp') {
+        const edges = array(rand(31), () => [rand(n) + 1, rand(n) + 1]);
+        const reach = array(n, i => array(n, j => i === j));
+        for (const [u, v] of edges) reach[u - 1][v - 1] = true;
+        for (let k = 0; k < n; ++k) for (let i = 0; i < n; ++i) for (let j = 0; j < n; ++j) {
+          reach[i][j] ||= reach[i][k] && reach[k][j];
+        }
+        const reps = array(n, i => reach[i].findIndex((v, j) => v && reach[j][i]) + 1);
+        assert.equal(run(`${n} ${edges.length}\n${edgesText(edges)}`), `${new Set(reps).size}\n${reps.join(' ')}\n`);
+      } else {
+        const clauses = array(rand(26), () => [rand(n) + 1, rand(2), rand(n) + 1, rand(2)]);
+        const ok = values => clauses.every(([u, a, v, b]) => values[u - 1] === a || values[v - 1] === b);
+        const possible = array(1 << n, mask => mask).some(mask => ok(array(n, i => (mask >> i) & 1)));
+        const out = run(`${n} ${clauses.length}\n${edgesText(clauses)}`).trim().split(/\s+/);
+        assert.equal(out[0], possible ? 'POSSIBLE' : 'IMPOSSIBLE');
+        if (possible) {
+          const values = out.slice(1).map(Number);
+          assert.equal(values.length, n);
+          assert.ok(values.every(v => v === 0 || v === 1) && ok(values));
+        }
+      }
+    }
+    console.log(`${file}：44 组可达性或布尔赋值对照通过`);
+    return;
+  }
+  if (file === 'mo-algorithm_1.cpp' || file === 'bitmask-dp_1.cpp') {
+    const rand = sequence(2339);
+    for (let trial = 0; trial < 35; ++trial) {
+      if (file === 'mo-algorithm_1.cpp') {
+        const n = rand(40) + 1, a = array(n, () => rand(8) + 1);
+        const qs = [[1, n], ...array(48, () => { const l = rand(n) + 1; return [l, l + rand(n - l + 1)]; })];
+        const ans = qs.map(([l, r]) => new Set(a.slice(l - 1, r)).size);
+        assert.equal(run(`${n} ${qs.length}\n${a.join(' ')}\n${edgesText(qs)}`), `${ans.join('\n')}\n`);
+      } else {
+        const n = rand(7) + 1, all = array(n, i => i), pairs = [];
+        for (const a of all) for (const b of all) if (a !== b && rand(5) === 0) pairs.push([a, b]);
+        let count = 0;
+        const enumerate = (path, rest) => {
+          if (!rest.length) {
+            if (pairs.every(([a, b]) => path.indexOf(a) < path.indexOf(b))) ++count;
+            return;
+          }
+          for (const x of rest) enumerate([...path, x], rest.filter(v => v !== x));
+        };
+        enumerate([], all);
+        assert.equal(run(`${n} ${pairs.length}\n${edgesText(pairs)}`), `${count}\n`);
+      }
+    }
+    console.log(`${file}：35 组枚举对照通过`);
+    return;
+  }
+  if (file === 'ac-automaton_1.cpp') {
+    const rand = sequence(5411);
+    for (let trial = 0; trial < 40; ++trial) {
+      const word = n => array(n, () => trial < 4 ? 'a' : 'abc'[rand(3)]).join('');
+      const pats = ['a', 'aa', 'a', ...array(rand(14), () => word(rand(8) + 1))];
+      const text = word(rand(55) + 1);
+      const ans = pats.map(p => [...text].filter((_, i) => text.startsWith(p, i)).length);
+      assert.equal(run(`${pats.length}\n${pats.join('\n')}\n${text}\n`), `${ans.join('\n')}\n`);
+    }
+    console.log(`${file}：40 组逐模式枚举对照通过`);
+    return;
+  }
+  if (file === 'z-function_1.cpp') {
+    const rand = sequence(9137);
+    for (let trial = 0; trial < 45; ++trial) {
+      const n = rand(45) + 1;
+      const s = array(n, () => trial < 5 ? 'a' : 'abc'[rand(3)]).join('');
+      const z = array(n, i => {
+        let k = 0;
+        while (i + k < s.length && s[k] === s[i + k]) ++k;
+        return k;
+      });
+      // The first entry may be n or zero, according to the template convention.
+      const got = run(`${s}\n`).trim().split(/\s+/).map(Number);
+      assert.ok(got[0] === n || got[0] === 0);
+      assert.deepEqual(got.slice(1), z.slice(1));
+    }
+    console.log(`${file}：45 组前缀逐项比较通过`);
+    return;
+  }
+  if (!['flow_1.cpp', 'dinic_1.cpp'].includes(file)) return;
+  const rand = sequence(7387);
+  for (let trial = 0; trial < 45; ++trial) {
+    const n = rand(6) + 2, s = 1, t = n;
+    const edges = array(rand(26) + 1, () => {
+      const u = rand(n) + 1, v = (u + rand(n - 1)) % n + 1;
+      return [u, v, rand(10) + 1];
+    });
+    let best = Infinity;
+    for (let mask = 1; mask < (1 << (n - 1)); mask += 2) {
+      let cut = 0;
+      for (const [u, v, w] of edges) {
+        if ((mask & (1 << (u - 1))) && !(mask & (1 << (v - 1)))) cut += w;
+      }
+      best = Math.min(best, cut);
+    }
+    assert.equal(run(`${n} ${edges.length} ${s} ${t}\n${edgesText(edges)}`).trim().split(/\s+/)[0], String(best));
+  }
+  console.log(`${file}：45 组穷举割容量对照通过`);
+}
+
 const built = new Map(pages.map(p => [p.file, read(`dist/${p.file}`)]));
 const ranks = pages.filter(p => p.level).map(p => difficulty(p.level).rank);
 assert.deepEqual([...new Set(ranks)], [1, 2, 3, 4, 5, 6, 7, 8], '难度档位或排序不一致');
@@ -755,6 +958,8 @@ for (const name of sources) {
   checkGraphLessons(name, run);
   checkBatchLessons(name, run);
   checkTreeLessons(name, run);
+  checkNewTreeLessons(name, run);
+  checkNewGraphLessons(name, run);
   checkStarterLessons(name, run);
   if (basename(name) === 'parallel-binary-search_1.cpp') checkOverallBinarySearch(run);
   if (basename(name) === 'binary-search_1.cpp') {

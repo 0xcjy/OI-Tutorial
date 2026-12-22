@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 336" width="100%" role="img" aria-labelledby="title desc">
+  <title id="title">莫队按块排序后，先求第二条询问再求第一条</title>
+  <desc id="desc">块长为 3。六个位置的值依次为 1、2、1、3、2、1。区间从 1 到 3 扩展到 1 到 5，再删除位置 1，得到区间 2 到 5。位置 2 和 3 始终保留。</desc>
+  <style>
+    text{font:16px system-ui,sans-serif;fill:#1e3448;text-anchor:middle}
+    .bg{fill:#f6f9fd}.grid{stroke:#8498ab;stroke-width:1.3;fill:none}
+    .active{fill:#dcecfb;stroke:#175c92;stroke-width:2}
+    .new{fill:#d7f6ec;stroke:#006e58;stroke-width:2;stroke-dasharray:5 3}
+    .number{font:bold 20px monospace}.label{font-weight:600}.muted{fill:#50627a}
+    .divider{stroke:#526782;stroke-width:1.5;stroke-dasharray:3 4}
+    @media(prefers-color-scheme:dark){
+      .bg{fill:#101d2b}text{fill:#ebf4ff}.muted{fill:#bdd2e6}.grid{stroke:#758fa9}
+      .active{fill:#173f63;stroke:#8cc9ff}.new{fill:#113e37;stroke:#74e3bf}.divider{stroke:#b3c9de}
+    }
+  </style>
+  <defs>
+    <g id="row">
+      <path class="grid" d="M24 0H360V38H24ZM80 0V38M136 0V38M192 0V38M248 0V38M304 0V38"/>
+      <text class="number" y="26" x="52 108 164 220 276 332">121321</text>
+    </g>
+  </defs>
+  <rect class="bg" width="384" height="336" rx="12"/>
+  <text class="label" x="108" y="26">第 0 块</text><text class="label" x="276" y="26">第 1 块</text>
+  <path class="grid" d="M24 42V35H188V42M196 42V35H360V42"/>
+  <text class="muted" x="52 108 164 220 276 332" y="60">123456</text>
+  <path class="divider" d="M192 45V112M192 151V189M192 229V267"/>
+  <rect class="active" x="24" y="74" width="168" height="38"/>
+  <use href="#row" y="74"/>
+  <text class="label" x="192" y="135">原序号 2　[1, 3]　k = 2</text>
+  <rect class="active" x="24" y="151" width="168" height="38"/>
+  <rect class="new" x="193" y="151" width="111" height="38"/>
+  <use href="#row" y="151"/>
+  <text x="192" y="213">加入位置 4、5　[1, 5]　k = 3</text>
+  <rect class="active" x="80" y="229" width="224" height="38"/>
+  <use href="#row" y="229"/>
+  <path class="grid" d="M32 262 72 234"/>
+  <text x="192" y="291">删除位置 1，值 1 仍出现一次</text>
+  <text class="label" x="192" y="318">原序号 1　[2, 5]　k = 3</text>
+</svg>

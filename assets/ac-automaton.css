@@ -1,0 +1,19 @@
+#ac-automaton { margin: 1.5em 0; padding: 10px; border: 1px solid var(--edge); border-radius: 12px; background: var(--side); color: var(--title); text-align: center; font-size: 14px; }
+#ac-automaton svg { display: block; margin: auto; width: min(100%, 510px); height: auto; }
+#ac-automaton .ac-read { font: 18px monospace; letter-spacing: .08em; }
+#ac-automaton strong { color: var(--green); text-decoration: underline; }
+#ac-automaton marker path { fill: var(--title); }
+#ac-automaton .ac-edges path { fill: none; stroke: var(--title); stroke-width: 1.6; marker-end: url(#ac-arrow); }
+#ac-automaton .ac-edges .ac-fail { stroke: var(--green); stroke-dasharray: 6 4; }
+#ac-automaton .ac-edges .ac-used { stroke-width: 4; }
+#ac-automaton text { text-anchor: middle; font: 600 18px monospace; fill: var(--title); }
+#ac-automaton .ac-label text { font-size: 16px; }
+#ac-automaton rect { rx: 12px; fill: var(--bg); stroke: var(--muted); }
+#ac-automaton .ac-current rect { stroke: var(--title); stroke-width: 4; }
+#ac-automaton .ac-hit rect { fill: var(--mint); }
+#ac-automaton .ac-hit text { text-decoration: underline; }
+#ac-automaton figcaption { background: var(--mint); color: var(--title); border-radius: 8px; padding: 8px; margin: 10px 0; font-size: 15px; }
+#ac-automaton .ac-buttons:not([hidden]) { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+#ac-automaton button { border-radius: 8px; border: 1px solid var(--edge); padding: 5px 10px; min-height: 42px; color: inherit; background: var(--bg); cursor: pointer; font: inherit; }
+#ac-automaton button[aria-disabled=true] { opacity: .6; cursor: default; }
+#ac-automaton:focus-visible, #ac-automaton button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
