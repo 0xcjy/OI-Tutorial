@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 372" role="img" aria-labelledby="title desc">
+<title id="title">沿两条线段分别判断左右</title>
+<desc id="desc">实线 AB 左侧是 C，右侧是 D。虚线 CD 左侧是 B，右侧是 A。两段在三、二处交叉。</desc>
+<style>
+svg{--bg:#f8fafc;--fg:#162f48;--grid:#dbe4ee;--muted:#4a6279;--a:#006d64;--b:#a23d0d;--card:#e8eff7}
+@media (prefers-color-scheme:dark){svg{--bg:#122032;--fg:#f3f7fd;--grid:#2c4055;--muted:#b0c4d8;--a:#63ebce;--b:#ffb382;--card:#20354d}}
+text{font:600 17px system-ui,sans-serif;fill:var(--fg);text-anchor:middle}
+.note{font-size:14px;fill:var(--muted);font-weight:500}
+path{stroke:currentColor;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.a{color:var(--a);fill:var(--a)}.b{color:var(--b);fill:var(--b)}
+.dot{stroke:var(--bg);stroke-width:2}
+</style>
+<rect width="400" height="372" rx="16" fill="var(--bg)"/>
+<path color="var(--grid)" d="M44 66H356 M44 118H356 M44 170H356 M44 222H356 M96 40V274 M148 40V274 M200 40V274 M252 40V274 M304 40V274 M356 40V274"/>
+<path color="var(--muted)" stroke-width="1.6" d="M44 27V274H374 M38 37L44 27L50 37 M364 268L374 274L364 280"/>
+<text x="383" y="296" class="note">x</text><text x="25" y="29" class="note">y</text><text x="27" y="280" class="note">0</text>
+<text x="96" y="296" class="note">1</text>
+<text x="148" y="296" class="note">2</text>
+<text x="200" y="296" class="note">3</text>
+<text x="252" y="296" class="note">4</text>
+<text x="304" y="296" class="note">5</text>
+<text x="356" y="296" class="note">6</text>
+<text x="26" y="228" class="note">1</text>
+<text x="26" y="176" class="note">2</text>
+<text x="26" y="124" class="note">3</text>
+<text x="26" y="72" class="note">4</text>
+<path d="M96 222L148 66L304 118Z" style="fill:var(--a);fill-opacity:.11;stroke:var(--grid)"/>
+<path d="M96 222L252 274L304 118Z" style="fill:var(--b);fill-opacity:.10;stroke:var(--grid)"/>
+<path class="a" d="M96 222L304 118" stroke-width="4"/>
+<path class="b" d="M148 66L252 274" stroke-width="4" stroke-dasharray="9 7"/>
+<polygon class="a" points="288,126 267,127 275,143"/>
+<polygon class="b" points="244,258 227,245 243,237"/>
+<g class="dot a"><circle cx="96" cy="222" r="6"/><circle cx="304" cy="118" r="6"/></g>
+<g class="dot b"><circle cx="148" cy="66" r="6"/><circle cx="252" cy="274" r="6"/></g>
+<circle cx="200" cy="170" r="5" stroke="var(--fg)" stroke-width="2" fill="var(--bg)"/>
+<text x="96" y="250">A (1, 1)</text><text x="317" y="95">B (5, 3)</text>
+<text x="148" y="46">C (2, 4)</text><text x="304" y="259">D (4, 0)</text>
+<text class="a" x="98" y="83">+10</text><text class="a" x="311" y="225">−10</text>
+<text class="b" x="86" y="195">−10</text><text class="b" x="336" y="147">+10</text>
+<rect x="15" y="309" width="370" height="36" rx="10" fill="var(--card)"/>
+<text class="a" x="105" y="333">A → B：左 C 右 D</text><text class="b" x="295" y="333">C → D：左 B 右 A</text>
+<text x="344" y="364" class="note">OI-Tutorial</text>
+</svg>

@@ -1,0 +1,17 @@
+<figure class="pst-demo" tabindex="0" aria-label="主席树：两个前缀如何共同选择分支">
+  <link rel="stylesheet" href="assets/persistent-segment.css">
+  <div class="pst-top"><strong>两个前缀，同步下降</strong><label hidden>询问 <select><option>A · [1,5] 第 5 小</option><option>B · [2,5] 第 3 小</option><option>C · [3,6] 第 3 小</option></select></label></div>
+  <div class="pst-pos" aria-label="原数组，框内为询问区间"><b>6</b><b>2</b><b>8</b><b>2</b><b>4</b><span>6</span></div>
+  <div class="pst-grid">
+    <span>原值</span><b>2</b><b>4</b><b>6</b><b>8</b>
+    <span>root[5]</span><span>2</span><span>1</span><span>1</span><span>1</span>
+    <span>− root[0]</span><span>0</span><span>0</span><span>0</span><span>0</span>
+    <strong>区间次数</strong><strong>2</strong><strong>1</strong><strong>1</strong><strong>1</strong>
+  </div>
+  <div class="pst-current">候选值 2、4、6、8 · 第 5 小</div>
+  <div class="pst-fork"><div>左半 · 2、4<strong>3 − 0 = 3</strong></div><div class="pst-pick">右半 · 6、8<strong>2 − 0 = 2</strong>选右半</div></div>
+  <figcaption aria-live="polite" aria-atomic="true">A：5 &gt; 3，去右半找第 2 小。再跳过一个 6，答案为 8。</figcaption>
+  <div class="pst-nav" hidden><button type="button" data-act="prev">上一步</button><span></span><button type="button" data-act="next">下一步</button><button type="button" data-act="reset">重置</button></div>
+  <div class="pst-foot"><span hidden>← 后退 · → 前进 · Home 重置</span><small>OI-Tutorial</small></div>
+  <script defer src="assets/persistent-segment.js"></script>
+</figure>

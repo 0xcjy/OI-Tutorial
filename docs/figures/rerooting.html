@@ -1,0 +1,132 @@
+<div id="rr-demo" role="group" tabindex="0" aria-label="逐边换根，左右方向键后退或前进，Home 重置">
+<style>
+#rr-demo{margin:1.2em 0;padding:12px;border:1px solid var(--edge);border-radius:16px;background:var(--panel);color:var(--ink);font-variant-numeric:tabular-nums}
+#rr-demo svg{display:block;width:100%;max-width:490px;margin:auto;height:auto}
+#rr-demo text{font:600 17px system-ui,sans-serif;text-anchor:middle;fill:var(--title)}
+#rr-demo .rr-small{font:14px system-ui,sans-serif;fill:var(--muted)}
+#rr-demo path{stroke:var(--muted);stroke-width:2;fill:none}
+#rr-demo path.rr-cross{stroke:var(--green);stroke-width:5;stroke-dasharray:4 3}
+#rr-demo rect{fill:var(--bg);stroke:var(--muted);stroke-width:1.5;rx:12px}
+#rr-demo .rr-near rect{stroke:var(--green);fill:var(--mint)}
+#rr-demo .rr-far rect{stroke-dasharray:4 3}
+#rr-demo .rr-root rect{stroke-width:3;stroke:var(--green);fill:var(--mint)}
+#rr-demo [data-sum]{font-weight:700;color:var(--title);font-size:1.12em}
+#rr-demo [data-step]{margin:4px 0 10px}
+#rr-demo .rr-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+#rr-demo button{font-size:15px;min-height:38px;border:1px solid var(--muted);background:var(--bg);padding:4px 12px;border-radius:10px}
+#rr-demo button:not(:disabled):hover{background:var(--mint);border-color:var(--green)}
+#rr-demo:focus-visible,#rr-demo button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+#rr-demo [hidden]{display:none}
+#rr-demo small{font-size:14px;color:var(--muted)}
+</style>
+<div aria-live="polite" aria-atomic="true"><div data-sum>根 1 · 距离和 12</div><div data-step>按编号排列的距离：0、1、1、2、2、3、3。</div></div>
+<svg viewBox="0 0 340 226" role="img" aria-labelledby="rr-title rr-desc">
+<title id="rr-title">七个点到当前根的距离</title>
+<desc id="rr-desc">根为 1，边为 1 到 2、1 到 3、2 到 4、2 到 5、5 到 6、5 到 7。上排为点号，下排为距离。</desc>
+<text class="rr-small" x="170" y="19">框内上行为点号，下行为到根的距离</text>
+<path data-edge="1-3" d="M56 68H88"/><path data-edge="1-2" d="M132 68H164"/>
+<path data-edge="2-5" d="M208 68H240"/><path data-edge="2-4" d="M186 96V135"/>
+<path data-edge="5-6" d="M262 96L236 135"/><path data-edge="5-7" d="M262 96L306 135"/>
+<g data-node="1" class="rr-root" transform="translate(110 68)"><rect x="-22" y="-28" width="44" height="56"/><text y="-5">根1</text><text y="18">0</text></g>
+<g data-node="2" transform="translate(186 68)"><rect x="-22" y="-28" width="44" height="56"/><text y="-5">2</text><text y="18">1</text></g>
+<g data-node="3" transform="translate(34 68)"><rect x="-22" y="-28" width="44" height="56"/><text y="-5">3</text><text y="18">1</text></g>
+<g data-node="4" transform="translate(186 163)"><rect x="-22" y="-28" width="44" height="56"/><text y="-5">4</text><text y="18">2</text></g>
+<g data-node="5" transform="translate(262 68)"><rect x="-22" y="-28" width="44" height="56"/><text y="-5">5</text><text y="18">2</text></g>
+<g data-node="6" transform="translate(236 163)"><rect x="-22" y="-28" width="44" height="56"/><text y="-5">6</text><text y="18">3</text></g>
+<g data-node="7" transform="translate(306 163)"><rect x="-22" y="-28" width="44" height="56"/><text y="-5">7</text><text y="18">3</text></g>
+<text class="rr-small" x="80" y="147">换根后</text><text class="rr-small" x="80" y="169">实线框：距离减 1</text><text class="rr-small" x="80" y="191">虚线框：距离加 1</text>
+<text class="rr-small" x="290" y="217">OI-Tutorial</text>
+</svg>
+<div data-controls hidden>
+<div class="rr-row"><strong>换到相邻点</strong><span class="rr-row" data-choices></span></div>
+<div class="rr-row"><button type="button" data-back>后退</button><button type="button" data-next>前进</button><button type="button" data-reset>重置</button></div>
+<small>聚焦演示区后，按 ← 后退，按 → 前进，按 Home 重置。前进优先重走刚撤销的一步，否则选编号最小的非来路邻点；到叶子时原路返回。</small>
+</div>
+<script>
+(() => {
+  const box = document.getElementById('rr-demo');
+  const get = selector => box.querySelector(selector);
+  const adj = [[], [2,3], [1,4,5], [1], [2], [2,6,7], [5], [5]];
+  const distances = root => {
+    const d = Array(8).fill(0);
+    function visit(u, parent) {
+      for (const v of adj[u]) if (v !== parent) {
+        d[v] = d[u] + 1;
+        visit(v, u);
+      }
+    }
+    visit(root, 0);
+    return d;
+  };
+  const sum = d => d.reduce((a,b) => a+b, 0);
+  const path = [1];
+  let pos = 0;
+  function draw() {
+    const u = path[pos], last = path[pos-1];
+    const d = distances(u), old = last && distances(last);
+    const near = [], far = [];
+    for (const node of box.querySelectorAll('[data-node]')) {
+      const v = Number(node.dataset.node);
+      const closer = old && d[v] < old[v];
+      if (old) (closer ? near : far).push(v);
+      node.setAttribute('class', v === u ? 'rr-root' : !old ? '' : closer ? 'rr-near' : 'rr-far');
+      const labels = node.querySelectorAll('text');
+      labels[0].textContent = v === u ? '根' + v : v;
+      labels[1].textContent = d[v];
+    }
+    for (const edge of box.querySelectorAll('[data-edge]')) {
+      const pair = edge.dataset.edge.split('-').map(Number);
+      edge.classList.toggle('rr-cross', pair.includes(u) && pair.includes(last));
+    }
+    const info = `根 ${u} · 距离和 ${sum(d)}`;
+    const list = `按编号排列的距离：${d.slice(1).join('、')}。`;
+    get('[data-sum]').textContent = info;
+    get('#rr-desc').textContent = info + '。' + list;
+    get('[data-step]').textContent = !old ? list :
+      `${last} → ${u}：${near.join('、')} 在新根一侧，各近 1；${far.join('、')} 在原根一侧，各远 1。${sum(old)} − ${near.length} + ${far.length} = ${sum(d)}。`;
+    get('[data-back]').disabled = !pos;
+    const choices = get('[data-choices]');
+    choices.replaceChildren();
+    for (const v of adj[u]) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.to = v;
+      btn.textContent = '根 ' + v;
+      btn.onclick = () => { move(v); box.focus({preventScroll:true}); };
+      choices.append(btn);
+    }
+  }
+  function move(v) {
+    path.splice(pos+1, path.length, v);
+    ++pos;
+    draw();
+  }
+  function next() {
+    if (pos+1 < path.length) { ++pos; draw(); return; }
+    const options = adj[path[pos]];
+    move(options.find(v => v !== path[pos-1]) || options[0]);
+  }
+  function back() {
+    if (!pos) return;
+    --pos;
+    draw();
+    if (!pos) box.focus({preventScroll:true});
+  }
+  function reset() { pos = 0; path.length = 1; draw(); }
+  get('[data-back]').onclick = back;
+  get('[data-next]').onclick = next;
+  get('[data-reset]').onclick = reset;
+  box.addEventListener('keydown', e => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const action = {ArrowLeft:back, ArrowRight:next, Home:reset}[e.key];
+    if (!action) return;
+    e.preventDefault();
+    const onChoice = e.target.hasAttribute('data-to');
+    action();
+    if (onChoice) box.focus({preventScroll:true});
+  });
+  draw();
+  get('[data-controls]').hidden = false;
+})();
+</script>
+</div>

@@ -1,0 +1,25 @@
+<figure class="tree-demo" id="hull-demo" aria-label="逐步构造凸包的下边界">
+  <link rel="stylesheet" href="assets/convex-hull.css">
+  <figcaption><strong>加入 E 时，为什么连弹三个点？</strong></figcaption>
+  <svg viewBox="0 0 320 244" role="img" aria-labelledby="hull-title hull-desc">
+    <title id="hull-title">凸包下链的六个输入点</title>
+    <desc id="hull-desc">A、B、E 在横轴上。加入 E 时依次弹出 D、C、B，再加入 E 和 F。</desc>
+    <path class="hull-grid" d="M30 216H286 M30 180H286 M30 144H286 M30 108H286 M30 72H286 M30 36H286 M30 36V216 M79 36V216 M128 36V216 M177 36V216 M226 36V216 M275 36V216"/>
+    <polyline data-chain points="30,216 226,216 275,108"/>
+    <polyline data-trial points=""/>
+    <g data-p="A" transform="translate(30 216)"><circle r="5"/><text y="20">A</text></g>
+    <g data-p="B" transform="translate(79 216)"><circle r="5"/><text y="20">B</text></g>
+    <g data-p="C" transform="translate(128 144)"><circle r="5"/><text y="-11">C</text></g>
+    <g data-p="D" transform="translate(177 36)"><circle r="5"/><text y="-11">D</text></g>
+    <g data-p="E" transform="translate(226 216)"><circle r="5"/><text y="20">E</text></g>
+    <g data-p="F" transform="translate(275 108)"><circle r="5"/><text y="-11">F</text></g>
+    <text data-cross class="hull-cross">×</text>
+  </svg>
+  <p data-hull-status role="status" aria-atomic="true">加入 E 时，依次弹出 D、C、B。最终下链是 A、E、F。正文的表格给出了每次叉积。</p>
+  <div class="hull-controls" hidden>
+    <button type="button" data-prev>上一步</button>
+    <button type="button" data-next>下一步</button>
+    <button type="button" data-reset>重置</button>
+  </div>
+  <script defer src="assets/convex-hull.js"></script>
+</figure>

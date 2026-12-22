@@ -1,0 +1,13 @@
+#hull-demo { margin: 20px 0; padding: 14px; border: 1px solid var(--edge); border-radius: 12px; background: var(--panel); }
+#hull-demo svg { width: 100%; max-width: 470px; display: block; margin: auto; }
+#hull-demo .hull-grid { fill: none; stroke: var(--line); stroke-width: 1; }
+#hull-demo polyline { fill: none; stroke: var(--green); stroke-width: 3; stroke-linejoin: round; }
+#hull-demo [data-trial] { stroke: var(--muted); stroke-width: 2; stroke-dasharray: 6 4; }
+#hull-demo circle { fill: var(--bg); stroke: var(--muted); stroke-width: 2; }
+#hull-demo .hull-active circle { fill: var(--mint); stroke: var(--green); stroke-width: 3; }
+#hull-demo svg text { fill: var(--title); text-anchor: middle; font-weight: 650; font-size: 15px; }
+#hull-demo .hull-cross { fill: var(--title); font-size: 25px; }
+#hull-demo [data-hull-status] { min-height: 3.2em; }
+#hull-demo .hull-controls:not([hidden]) { display: flex; flex-wrap: wrap; gap: 8px; }
+#hull-demo button { border: 1px solid var(--edge); border-radius: 6px; background: var(--bg); padding: 4px 9px; min-height: 36px; }
+#hull-demo button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }

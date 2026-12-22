@@ -881,6 +881,171 @@ function checkNewGraphLessons(name, run) {
   console.log(`${file}：45 组穷举割容量对照通过`);
 }
 
+function checkVersionAndConstraintLessons(name, run) {
+  const file = basename(name);
+  if (!['persistent_1.cpp', 'persistent-segment_1.cpp', 'bellman-ford_1.cpp',
+    'bellman-ford_2.cpp', 'difference-constraints_1.cpp'].includes(file)) return;
+  const rand = sequence(27523);
+  for (let trial = 0; trial < 36; ++trial) {
+    const n = rand(9) + 1;
+    if (file.startsWith('persistent')) {
+      const a = array(n, () => rand(19) - 9), versions = [a], ops = [], ans = [];
+      for (let i = 0; i < 32; ++i) {
+        if (file === 'persistent_1.cpp') {
+          const base = rand(versions.length), p = rand(n), v = rand(25) - 12;
+          const copy = versions[base].slice();
+          if (i % 3 === 0) { ops.push([base, 1, p + 1, v]); copy[p] = v; }
+          else { ops.push([base, 2, p + 1]); ans.push(copy[p]); }
+          versions.push(copy);
+        } else {
+          const l = rand(n), r = l + rand(n - l), k = rand(r - l + 1);
+          ops.push([l + 1, r + 1, k + 1]);
+          ans.push(a.slice(l, r + 1).sort((a, b) => a - b)[k]);
+        }
+      }
+      assert.equal(run(`${n} ${ops.length}\n${a.join(' ')}\n${edgesText(ops)}`), `${ans.join('\n')}\n`);
+      continue;
+    }
+    const s = rand(n), edges = array(rand(29), () => [rand(n), rand(n), rand(21) - 7]);
+    const d = array(n, i => array(n, j => i === j ? 0 : Infinity));
+    for (const [u, v, w] of edges) d[u][v] = Math.min(d[u][v], w);
+    for (let k = 0; k < n; ++k) for (let i = 0; i < n; ++i) for (let j = 0; j < n; ++j) {
+      d[i][j] = Math.min(d[i][j], d[i][k] + d[k][j]);
+    }
+    if (file === 'difference-constraints_1.cpp') {
+      const out = run(`${n} ${edges.length}\n${edgesText(edges.map(([u, v, w]) => [v + 1, u + 1, w]))}`);
+      if (d.some((row, i) => row[i] < 0)) assert.equal(out, 'NO\n');
+      else {
+        const values = out.trim().split(/\s+/).map(Number);
+        assert.equal(values.length, n);
+        assert.ok(values.every(Number.isSafeInteger) && edges.every(([u, v, w]) => values[v] - values[u] <= w));
+      }
+    } else {
+      const expected = d.some((row, i) => row[i] < 0 && Number.isFinite(d[s][i]))
+        ? 'NEGATIVE CYCLE' : d[s].map(x => Number.isFinite(x) ? x : 'INF').join(' ');
+      assert.equal(run(`${n} ${edges.length} ${s + 1}\n${edgesText(edges.map(([u, v, w]) => [u + 1, v + 1, w]))}`), `${expected}\n`);
+    }
+  }
+  console.log(`${file}：36 组朴素对照通过`);
+}
+
+function checkBlockAndDpLessons(name, run) {
+  const file = basename(name), rand = sequence(7919);
+  if (!['block-decomposition_1.cpp', 'bridge_1.cpp', 'digit-dp_1.cpp', 'rerooting_1.cpp'].includes(file)) return;
+  for (let trial = 0; trial < 35; ++trial) {
+    const n = rand(19) + 1;
+    if (file === 'block-decomposition_1.cpp') {
+      const a = array(n, () => rand(27) - 13), init = a.slice(), ops = [], ans = [];
+      for (let i = 0; i < 50; ++i) {
+        const l = rand(n), r = l + rand(n - l), x = rand(41) - 20;
+        if (i % 3) { ops.push([1, l + 1, r + 1, x]); for (let p = l; p <= r; ++p) a[p] += x; }
+        else { ops.push([2, l + 1, r + 1]); ans.push(a.slice(l, r + 1).reduce((s, v) => s + v, 0)); }
+      }
+      assert.equal(run(`${n} ${ops.length}\n${init.join(' ')}\n${edgesText(ops)}`), `${ans.join('\n')}\n`);
+    } else if (file === 'bridge_1.cpp') {
+      const edges = array(rand(29), () => [rand(n) + 1, rand(n) + 1]);
+      const components = (skipPoint = 0, skipEdge = -1) => {
+        const seen = new Set([skipPoint]);
+        let count = 0;
+        for (let u = 1; u <= n; ++u) if (!seen.has(u)) {
+          ++count;
+          const q = [u]; seen.add(u);
+          for (let j = 0; j < q.length; ++j) edges.forEach(([a, b], i) => {
+            if (i === skipEdge) return;
+            const y = a === q[j] ? b : b === q[j] ? a : 0;
+            if (!seen.has(y) && y !== 0) { seen.add(y); q.push(y); }
+          });
+        }
+        return count;
+      };
+      const c = components(), cut = [], bridge = [];
+      for (let u = 1; u <= n; ++u) if (components(u) > c) cut.push(u);
+      edges.forEach((_, i) => { if (components(0, i) > c) bridge.push(i + 1); });
+      assert.equal(run(`${n} ${edges.length}\n${edgesText(edges)}`), edgesText([[cut.length, ...cut], [bridge.length, ...bridge]]));
+    } else if (file === 'digit-dp_1.cpp') {
+      const l = trial ? rand(2500) : 0, r = l + rand(850), k = rand(100) + 1;
+      let ans = 0;
+      for (let x = l; x <= r; ++x) {
+        const digits = [...String(x)].map(Number);
+        if (digits.every((v, i) => !i || digits[i - 1] !== v) && digits.reduce((s, v) => s + v, 0) % k === 0) ++ans;
+      }
+      assert.equal(run(`${l} ${r} ${k}\n`), `${ans}\n`);
+    } else {
+      const edges = array(n - 1, i => [i + 2, rand(i + 1) + 1]), adj = array(n + 1, () => []);
+      for (const [u, v] of edges) { adj[u].push(v); adj[v].push(u); }
+      const sum = (u, p, d) => adj[u].reduce((s, v) => s + (v === p ? 0 : sum(v, u, d + 1)), d);
+      assert.equal(run(`${n}\n${edgesText(edges)}`), `${array(n, i => sum(i + 1, 0, 0)).join(' ')}\n`);
+    }
+  }
+  console.log(`${file}：35 组朴素对照通过`);
+}
+
+function checkGeometryAndQueueLessons(name, run) {
+  const file = basename(name), rand = sequence(5039);
+  if (!['geometry-basic_1.cpp', 'cross-product_1.cpp', 'convex-hull_1.cpp', 'monotone-queue-dp_1.cpp'].includes(file)) return;
+  const points = n => array(n, () => [rand(13) - 6, rand(13) - 6]);
+  if (file === 'geometry-basic_1.cpp') {
+    const qs = Array.from({ length: 60 }, () => points(3));
+    qs.push([[0, 0], [0, 0], [3, 4]]);
+    const ans = qs.map(([a, b, p]) => {
+      const at = t => Math.hypot(a[0] + t * (b[0] - a[0]) - p[0], a[1] + t * (b[1] - a[1]) - p[1]);
+      let l = 0, r = 1;
+      for (let i = 0; i < 95; ++i) {
+        const x = (2 * l + r) / 3, y = (l + 2 * r) / 3;
+        if (at(x) <= at(y)) r = y; else l = x;
+      }
+      return at((l + r) / 2);
+    });
+    const out = run(`${qs.length}\n${edgesText(qs.map(x => x.flat()))}`).trim().split(/\s+/).map(Number);
+    assert.equal(out.length, ans.length);
+    out.forEach((v, i) => assert.ok(Math.abs(v - ans[i]) <= 1e-6));
+  } else if (file === 'cross-product_1.cpp') {
+    const qs = Array.from({ length: 90 }, () => points(4));
+    qs.push([[-1e9, 0], [1e9, 0], [0, 1e9], [0, -1e9]], [[0, 1], [0, 2], [0, 3], [0, 4]]);
+    const ans = qs.map(([a,b,c,d]) => {
+      const diff = (p, q) => [BigInt(p[0]) - BigInt(q[0]), BigInt(p[1]) - BigInt(q[1])];
+      const det = (p, q) => p[0] * q[1] - p[1] * q[0];
+      const u = diff(b,a), v = diff(d,c), w = diff(c,a);
+      const D = det(u,v), S = det(w,v), T = det(w,u);
+      const inside = (x, y, z) => x.every((v, i) => Math.min(v,y[i]) <= z[i] && z[i] <= Math.max(v,y[i]));
+      const in01 = x => D > 0n ? 0n <= x && x <= D : D <= x && x <= 0n;
+      if (D !== 0n) return in01(S) && in01(T);
+      return [a,b].some(p => det(v,diff(p,c)) === 0n && inside(c,d,p)) ||
+        [c,d].some(p => det(u,diff(p,a)) === 0n && inside(a,b,p));
+    });
+    assert.equal(run(`${qs.length}\n${edgesText(qs.map(x => x.flat()))}`), ans.map(x => x ? 'YES\n' : 'NO\n').join(''));
+  } else if (file === 'convex-hull_1.cpp') {
+    const cross = (a,b,c) => (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+    for (let trial = 0; trial < 37; ++trial) {
+      const raw = trial === 0 ? [[0,0],[1,1],[2,2],[0,0]] : points(rand(16) + 1);
+      const pts = [...new Map(raw.map(p => [p.join(','),p])).values()];
+      // A supporting edge has every point on its left, with no collinear point beyond its ends.
+      const vertices = new Set();
+      for (const a of pts) for (const b of pts) if (a !== b && pts.every(c => {
+        const z = cross(a,b,c);
+        return z > 0 || (z === 0 && a.every((v,i) => Math.min(v,b[i]) <= c[i] && c[i] <= Math.max(v,b[i])));
+      })) vertices.add(a.join(',')).add(b.join(','));
+      if (pts.length === 1) vertices.add(pts[0].join(','));
+      const [k, ...out] = run(`${raw.length}\n${edgesText(raw)}`).trim().split('\n');
+      const got = out.map(l => l.split(' ').map(Number));
+      assert.equal(Number(k), got.length);
+      assert.equal(got.length, vertices.size);
+      assert.deepEqual(new Set(got.map(p => p.join(','))), vertices);
+      assert.ok(got.length < 3 || got.every((a,i) => cross(a,got[(i+1)%got.length],got[(i+2)%got.length]) > 0));
+    }
+  } else {
+    for (let trial = 0; trial < 45; ++trial) {
+      const n = rand(48) + 1, l = rand(n) + 1, r = l + rand(n - l + 1), a = array(n, () => rand(41) - 20);
+      const f = Array(n + 1).fill(-Infinity); f[0] = 0;
+      for (let i = 1; i <= n; ++i) for (let j = Math.max(0, i - r); j <= i - l; ++j) {
+        f[i] = Math.max(f[i], f[j] + a[i - 1]);
+      }
+      assert.equal(run(`${n} ${l} ${r}\n${a.join(' ')}\n`), `${Number.isFinite(f[n]) ? f[n] : 'Impossible'}\n`);
+    }
+  }
+  console.log(`${file}：朴素对照通过`);
+}
+
 const built = new Map(pages.map(p => [p.file, read(`dist/${p.file}`)]));
 const ranks = pages.filter(p => p.level).map(p => difficulty(p.level).rank);
 assert.deepEqual([...new Set(ranks)], [1, 2, 3, 4, 5, 6, 7, 8], '难度档位或排序不一致');
@@ -960,6 +1125,9 @@ for (const name of sources) {
   checkTreeLessons(name, run);
   checkNewTreeLessons(name, run);
   checkNewGraphLessons(name, run);
+  checkVersionAndConstraintLessons(name, run);
+  checkBlockAndDpLessons(name, run);
+  checkGeometryAndQueueLessons(name, run);
   checkStarterLessons(name, run);
   if (basename(name) === 'parallel-binary-search_1.cpp') checkOverallBinarySearch(run);
   if (basename(name) === 'binary-search_1.cpp') {

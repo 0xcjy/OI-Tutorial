@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 336" role="img" aria-labelledby="ttl desc">
+<title id="ttl">从版本 0 分别修改位置 2 和 4</title>
+<desc id="desc">版本 1 新建结点 8、9、10，共享结点 5 的子树；版本 2 新建 11、12、13，共享结点 2 的子树。叶子标出位置与值。</desc>
+<style>
+svg{--bg:#f6f8fb;--ink:#20364f;--old:#637990;--a:#046756;--b:#92400e;--aa:#dcf5ed;--bb:#ffedd8}
+@media(prefers-color-scheme:dark){svg{--bg:#131e2a;--ink:#e3edf8;--old:#99aec5;--a:#77ebca;--b:#ffc88a;--aa:#123d39;--bb:#482e1e}}
+text{font:15px system-ui,sans-serif;text-anchor:middle;fill:var(--ink)}.bold text{font-weight:700}path,rect{fill:var(--bg);stroke:var(--old);stroke-width:1.6}path{fill:none}.a rect,.a path{stroke:var(--a);stroke-width:2.5}.b rect,.b path{stroke:var(--b);stroke-width:2.5}.a rect{fill:var(--aa)}.b rect{fill:var(--bb)}.a text{fill:var(--a)}.b text{fill:var(--b)}.share{stroke-dasharray:5 4}
+</style>
+<rect x="1" y="1" width="438" height="334" rx="16"/>
+<g class="bold"><g class="a"><text x="61" y="29">版本 1</text><rect x="20" y="40" width="82" height="34" rx="10"/><text x="61" y="63">#8</text><path d="M61 74V126 M61 168L43 222"/></g>
+<text x="220" y="29">版本 0</text><rect x="179" y="40" width="82" height="34" rx="10"/><text x="220" y="63">#1</text>
+<g class="b"><text x="379" y="29">版本 2</text><rect x="338" y="40" width="82" height="34" rx="10"/><text x="379" y="63">#11</text><path d="M379 74V126 M379 168L397 222"/></g></g>
+<path d="M210 74L166 126 M230 74L274 126 M166 168L114 222 M166 168L185 222 M274 168L255 222 M274 168L326 222"/>
+<path class="share" d="M87 74C90 108 235 88 263 126 M353 74C350 108 205 88 177 126 M70 168L114 222 M370 168L255 222"/>
+<g class="a"><rect x="17" y="126" width="88" height="42" rx="9"/><text x="61" y="153">#9 [1,2]</text><rect x="11" y="222" width="64" height="54" rx="9"/><text x="43" y="242">#10</text><text x="43" y="264">2 → 9</text></g>
+<rect x="122" y="126" width="88" height="42" rx="9"/><text x="166" y="153">#2 [1,2]</text><rect x="230" y="126" width="88" height="42" rx="9"/><text x="274" y="153">#5 [3,4]</text>
+<rect x="82" y="222" width="64" height="54" rx="9"/><text x="114" y="242">#3</text><text x="114" y="264">1 → 6</text><rect x="153" y="222" width="64" height="54" rx="9"/><text x="185" y="242">#4</text><text x="185" y="264">2 → 2</text><rect x="223" y="222" width="64" height="54" rx="9"/><text x="255" y="242">#6</text><text x="255" y="264">3 → 8</text><rect x="294" y="222" width="64" height="54" rx="9"/><text x="326" y="242">#7</text><text x="326" y="264">4 → 4</text>
+<g class="b"><rect x="335" y="126" width="88" height="42" rx="9"/><text x="379" y="153">#12 [3,4]</text><rect x="365" y="222" width="64" height="54" rx="9"/><text x="397" y="242">#13</text><text x="397" y="264">4 → 5</text></g>
+<path class="share" d="M20 303H52"/><text x="101" y="308">共享旧结点</text><text x="235" y="308">叶子：位置 → 值</text><text x="374" y="308" style="font-size:13px">OI-Tutorial</text>
+</svg>

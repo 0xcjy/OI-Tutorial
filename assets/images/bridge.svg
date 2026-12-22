@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 312" role="img" aria-labelledby="ttl desc">
+<title id="ttl">主例中的割点、桥和重边</title>
+<desc id="desc">三角形一二三从一连到六，从三沿两条平行边连到四，四连到五。七孤立。双圈表示割点，粗线表示桥。</desc>
+<style>
+svg{--bg:#f6f8fc;--fg:#192f48;--sub:#475e79;--line:#56718c;--a:#006553;--aa:#d9f7ed;--b:#a04408;--bb:#ffecd4}
+@media(prefers-color-scheme:dark){svg{--bg:#14202e;--fg:#f0f6ff;--sub:#bbcee5;--line:#a7bed6;--a:#7bead3;--aa:#0f3a36;--b:#ffc586;--bb:#492c1b}}
+text{fill:var(--fg);font:16px system-ui,sans-serif;text-anchor:middle}.note{fill:var(--sub);font-size:15px}circle,path{stroke:var(--line);stroke-width:2.4;fill:var(--bg)}path{fill:none;stroke-linecap:round}.cut circle{stroke:var(--a);fill:var(--aa)}.bridge{stroke:var(--b);stroke-width:6}.id{fill:var(--b);font-weight:bold}.node text{font:bold 18px system-ui,sans-serif}
+</style>
+<rect width="400" height="312" rx="16" fill="var(--bg)"/>
+<g class="cut"><circle cx="32" cy="32" r="12"/><circle cx="32" cy="32" r="7"/></g><text x="72" y="38">割点</text>
+<path class="bridge" d="M124 32H154"/><text x="179" y="38">桥</text><text x="302" y="38" class="note"># 表示输入边号</text>
+<path d="M120 115L67 214H173Z M173 214Q228 146 283 214 M173 214Q228 282 283 214"/>
+<path class="bridge" d="M37 115H120 M283 214H367"/>
+<g class="node">
+<g class="cut"><circle cx="120" cy="115" r="24"/><circle cx="120" cy="115" r="18"/><circle cx="173" cy="214" r="24"/><circle cx="173" cy="214" r="18"/><circle cx="283" cy="214" r="24"/><circle cx="283" cy="214" r="18"/></g>
+<circle cx="37" cy="115" r="18"/><circle cx="67" cy="214" r="18"/><circle cx="367" cy="214" r="18"/><circle cx="325" cy="100" r="18"/>
+<text x="37" y="121">6</text><text x="120" y="121">1</text><text x="67" y="220">2</text><text x="173" y="220">3</text><text x="283" y="220">4</text><text x="367" y="220">5</text><text x="325" y="106">7</text>
+</g>
+<text x="76" y="99" class="id">#1</text><text x="328" y="199" class="id">#2</text>
+<text x="228" y="167" class="note">#3</text><text x="228" y="270" class="note">#4</text><text x="167" y="164" class="note">#5</text><text x="118" y="239" class="note">#6</text><text x="72" y="164" class="note">#7</text>
+<text x="325" y="144" class="note">孤立点</text><text x="228" y="220">重边</text>
+<text x="346" y="298" class="note" style="font-size:13px">OI-Tutorial</text>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 386" role="img" aria-labelledby="mq-title mq-desc">
+<title id="mq-title">窗口右移一格，队首从 5 换成 7</title>
+<desc id="mq-desc">每格上方是前驱下标，下方是分数。第九轮，7 替代 6。第十轮，5 过期，8 入队，队首 7 的分数加 1 得到 7。</desc>
+<style>
+svg{--bg:#f5f8fb;--text:#18334a;--soft:#445d71;--line:#8196a6;--hi:#006450;--tint:#d9f5ea;--warn:#98421b}
+@media(prefers-color-scheme:dark){svg{--bg:#142435;--text:#f4f8ff;--soft:#becfe2;--line:#95abbf;--hi:#81efd2;--tint:#123f3a;--warn:#ffbc82}}
+text{font:16px system-ui,sans-serif;fill:var(--text);text-anchor:middle}.head{font-weight:700;text-anchor:start}.note{fill:var(--soft);font-size:15px}.box{stroke:var(--line);fill:none;stroke-width:1.5}.best{fill:var(--tint);stroke:var(--hi);stroke-width:2}.gone{stroke-dasharray:4 4}.cut{stroke:var(--warn);fill:none;stroke-width:2.5;stroke-linecap:round}.accent{fill:var(--hi);font-weight:bold}.reason{fill:var(--warn);font-size:15px}
+</style>
+<rect width="360" height="386" rx="18" fill="var(--bg)"/>
+<text x="18" y="28" class="head">第 9 轮 · 窗口 [5, 7]</text><text x="289" y="28" class="note">队首 → 队尾</text>
+<g transform="translate(0 43)">
+<rect x="67" width="60" height="75" rx="10" class="best"/><rect x="140" width="60" height="75" rx="10" class="box gone"/><rect x="213" width="60" height="75" rx="10" class="box"/>
+<text x="33" y="25" class="note">下标</text><text x="33" y="58" class="note">分数</text>
+<text x="97" y="25">5</text><text x="170" y="25">6</text><text x="243" y="25">7</text>
+<text x="97" y="58" class="accent">9</text><text x="170" y="58">−4</text><text x="243" y="58">6</text>
+<path class="cut" d="M148 66L192 9"/><text x="314" y="44" class="note">未到 8</text>
+</g>
+<text x="180" y="144" class="reason">队尾：7 比 6 得分高，也更晚过期</text>
+<path d="M18 162H342" class="box"/>
+<text x="18" y="190" class="head">第 10 轮 · 窗口 [6, 8]</text>
+<g transform="translate(0 205)">
+<rect x="67" width="60" height="75" rx="10" class="box gone"/><rect x="213" width="60" height="75" rx="10" class="best"/><rect x="286" width="60" height="75" rx="10" class="box"/>
+<text x="33" y="25" class="note">下标</text><text x="33" y="58" class="note">分数</text>
+<text x="97" y="25">5</text><text x="170" y="25" class="note">6</text><text x="243" y="25">7</text><text x="316" y="25">8</text>
+<text x="97" y="58">9</text><text x="170" y="58" class="note">已删</text><text x="243" y="58" class="accent">6</text><text x="316" y="58">2</text>
+<path class="cut" d="M75 66L119 9"/><text x="97" y="97" class="reason">过期</text><text x="243" y="97" class="accent">队首</text><text x="316" y="97" class="note">新入队</text>
+</g>
+<rect x="17" y="318" width="326" height="38" rx="10" fill="var(--tint)"/><text x="180" y="343" class="accent">f[10] = f[7] + 1 = 6 + 1 = 7</text>
+<text x="298" y="376" class="note" style="font-size:13px">OI-Tutorial</text>
+</svg>

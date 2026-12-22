@@ -12,6 +12,9 @@
 - **有向图建模**：先学[强连通分量](scc.html)，再用它求解 [2-SAT](two-sat.html) 中「两个条件至少一个成立」的约束。若边有容量限制，从[网络流](flow.html)的增广路入手，再学 [Dinic 算法](dinic.html)怎样在同一轮分层中多次增广。
 - **字符串匹配**：匹配一个模式串时，对照 [KMP](kmp.html) 与 [Z 函数](z-function.html)记录的长度；同时匹配多个模式串时，再学 [AC 自动机](ac-automaton.html)怎样把字典树与失配回退结合起来。
 
+- **区间维护与历史版本**：先学[分块](block-decomposition.html)，看整块和零散元素怎样分别处理；需要查询旧版本时学[可持久化数据结构](persistent.html)，再对照[主席树](persistent-segment.html)和[整体二分](parallel-binary-search.html)如何求静态区间第 k 小。
+- **计算几何**：先读[基础几何](geometry-basic.html)，再用[叉积与方向](cross-product.html)判断三点的转向，最后看[凸包](convex-hull.html)怎样用转向决定是否保留一个点。
+
 熟悉字符串、集合和有向图的读者，可以阅读[后缀自动机](sam.html)，了解如何统计不同子串的个数及每种子串的出现次数。
 
 **图论算法怎么选**
@@ -23,6 +26,7 @@
 | 给有先后依赖的任务排顺序 | 每项依赖约束两个任务的先后；有向环意味着无解 | [拓扑排序](topological-sort.html) |
 | 从一个起点出发，最小化权为 1 的边数 | 所有边权都在 0 和 1 中 | [0-1 BFS](zero-one-bfs.html) |
 | 从一个起点出发，求最小边权和 | 边权可以不同，但不能有负权边 | [Dijkstra 算法](dijkstra.html) |
+| 从一个起点出发，求允许负边的最短路 | 先区分哪些点会受到源点可达负权环的影响 | [Bellman–Ford 与 SPFA](bellman-ford.html) |
 | 一次求很多点对的最短路 | 顶点数较少；允许负权边，但若从起点经负权环可到终点，则该点对没有有限的最短距离 | [Floyd 算法](floyd.html) |
 
 若还不确定题目中的对象该作顶点还是边，先看[图的存储与遍历](graph.html)。

@@ -209,7 +209,7 @@ footer .repo-link { min-height: 36px; }
   .tools .icon { width: 18px; height: 18px; }
   .shell,.focused .shell { padding: 0 18px; }
   h1 { font-size: 30px; margin: 19px 0 12px; }
-  h1 span { margin-left: 10px; font-size: 17px; }
+  h1 span { margin-left: 10px; font-size: 17px; white-space: normal; overflow-wrap: anywhere; }
   .meta { gap: 6px 12px; font-size: 12px; margin-bottom: 14px; }
   .meta span { gap: 4px; }
   .meta .icon { width: 14px; }

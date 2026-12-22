@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 336" role="img" aria-labelledby="ttl desc">
+<title id="ttl">区间加法与下一次查询的覆盖范围</title>
+<desc id="desc">区间二到八加五，左右虚线框内逐项改基础值，第四到第六项统一记标记。查询第三到第七项只需相加八、三十、十二。</desc>
+<style>
+svg{--bg:#f5f8fc;--fg:#192f48;--sub:#4c617c;--rule:#a7b8ca;--a:#006451;--aa:#dcf5ee;--b:#974006;--bb:#fff0d9}
+@media(prefers-color-scheme:dark){svg{--bg:#131f2e;--fg:#eef3ff;--sub:#bacbe1;--rule:#687e98;--a:#74efd2;--aa:#113c37;--b:#ffd097;--bb:#4d311c}}
+text{fill:var(--fg);text-anchor:middle;font:16px system-ui,sans-serif}.label{fill:var(--sub);font-size:15px}.strong{font-weight:700}.edge{fill:var(--bb);stroke:var(--b);stroke-dasharray:4 3}.all{fill:var(--aa);stroke:var(--a)}.warm{fill:var(--b)}.cool{fill:var(--a)}path{fill:none;stroke:var(--rule)}rect,path{stroke-width:1.6}
+</style>
+<rect width="400" height="336" rx="16" fill="var(--bg)"/>
+<text x="20" y="30" class="strong" style="text-anchor:start">①  给 [2, 8] 加 5</text>
+<text x="370" y="30" class="label" style="text-anchor:end">虚线：逐项改</text>
+<path d="M159 48V186M255 48V186M351 48V186"/>
+<text x="35" y="66" class="label">位置</text>
+<text x="79" y="66" class="label">1</text>
+<text x="111" y="66" class="label">2</text>
+<text x="143" y="66" class="label">3</text>
+<text x="175" y="66" class="label">4</text>
+<text x="207" y="66" class="label">5</text>
+<text x="239" y="66" class="label">6</text>
+<text x="271" y="66" class="label">7</text>
+<text x="303" y="66" class="label">8</text>
+<text x="335" y="66" class="label">9</text>
+<text x="372" y="66" class="label">10</text>
+<rect x="96" y="78" width="60" height="36" rx="7" class="edge"/>
+<rect x="162" y="78" width="90" height="75" rx="8" class="all"/>
+<rect x="258" y="78" width="60" height="36" rx="7" class="edge"/>
+<text x="35" y="102" class="label">基础值</text>
+<text x="79" y="102" class="strong">1</text>
+<text x="111" y="102" class="strong">7</text>
+<text x="143" y="102" class="strong">8</text>
+<text x="175" y="102" class="strong">4</text>
+<text x="207" y="102" class="strong">5</text>
+<text x="239" y="102" class="strong">6</text>
+<text x="271" y="102" class="strong">12</text><text x="303" y="102" class="strong">13</text><text x="335" y="102" class="strong">9</text><text x="372" y="102" class="strong">10</text>
+<text x="35" y="142" class="label">标记</text><text x="111" y="142">0</text><text x="207" y="142" class="cool strong">+5</text><text x="303" y="142">0</text><text x="372" y="142">0</text>
+<text x="35" y="180" class="label">块和</text><text x="111" y="180">16</text><text x="207" y="180" class="cool strong">30</text><text x="303" y="180">34</text><text x="372" y="180">10</text>
+<path d="M18 201H382"/>
+<text x="20" y="230" class="strong" style="text-anchor:start">②  查 [3, 7] 的和</text>
+<rect x="19" y="246" width="85" height="56" rx="9" class="edge"/><rect x="130" y="246" width="91" height="56" rx="9" class="all"/><rect x="247" y="246" width="85" height="56" rx="9" class="edge"/>
+<text x="62" y="267" class="warm">位置 3</text><text x="176" y="267" class="cool">整块 [4, 6]</text><text x="290" y="267" class="warm">位置 7</text>
+<text x="62" y="291" class="strong">8</text><text x="117" y="291">+</text><text x="176" y="291" class="strong">30</text><text x="234" y="291">+</text><text x="290" y="291" class="strong">12</text><text x="363" y="291" class="strong">= 50</text>
+<text x="345" y="324" class="label" style="font-size:13px">OI-Tutorial</text>
+</svg>
