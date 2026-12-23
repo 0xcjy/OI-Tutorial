@@ -1,0 +1,74 @@
+<figure id="cp-demo" aria-label="六个点的划分、归并与条带扫描">
+  <style>
+    #cp-demo { --cp-line:#126650; --cp-fill:#dbf5e9; margin:1.4em 0; padding:10px; background:var(--bg); color:var(--ink); border:1px solid var(--edge); border-radius:12px; font:15px/1.6 system-ui,sans-serif }
+    [data-theme=dark] #cp-demo { --cp-line:#8cebd1; --cp-fill:#193d37 }
+    #cp-demo svg { width:100%; max-width:380px; height:auto; display:block; margin:auto }
+    #cp-demo text { font:15px system-ui,sans-serif; text-anchor:middle; fill:currentColor }
+    #cp-demo .band { fill:var(--cp-fill); stroke:var(--cp-line); stroke-dasharray:3 4 }
+    #cp-demo .cut { stroke:currentColor; stroke-dasharray:5 3 }
+    #cp-demo .pair { stroke:var(--cp-line); stroke-width:3; fill:none }
+    #cp-demo .points { fill:currentColor }
+    #cp-demo .order { padding:5px; background:var(--cp-fill); color:var(--cp-line); text-align:center; overflow-wrap:anywhere }
+    #cp-demo figcaption { color:inherit; font:inherit; text-align:left; margin:8px 0; min-height:4.8em }
+    #cp-demo .ctrl:not([hidden]) { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:5px }
+    #cp-demo button { font:inherit; background:var(--bg); color:var(--cp-line); border:1px solid currentColor; padding:6px; border-radius:6px; cursor:pointer }
+    #cp-demo button:disabled { opacity:.5; cursor:default }
+    #cp-demo button:focus-visible { outline:2px solid currentColor; outline-offset:2px }
+  </style>
+  <strong>圆点属左组，方点属右组</strong>
+  <svg viewBox="0 0 280 232" role="img" aria-labelledby="cp-title cp-desc">
+    <title id="cp-title">从按横坐标分组到按纵坐标扫描</title>
+    <desc id="cp-desc">左组 A、B、C，右组 D、E、F。分界线经过 D，条带内从下往上依次是 B、C、D、E。</desc>
+    <rect class="band" x="68" y="26" width="180" height="180" visibility="hidden"/>
+    <path class="cut" d="M158 26V206"/>
+    <text x="158" y="17">x = 7</text>
+    <path class="pair"/>
+    <g class="points">
+      <g><circle cx="32" cy="72" r="5"/><text x="32" y="59">A</text></g>
+      <g><circle cx="86" cy="198" r="5"/><text x="86" y="221">B</text></g>
+      <g><circle cx="140" cy="126" r="5"/><text x="124" y="130">C</text></g>
+      <g><rect x="153" y="103" width="10" height="10"/><text x="175" y="113">D</text></g>
+      <g><rect x="207" y="31" width="10" height="10"/><text x="229" y="41">E</text></g>
+      <g><rect x="243" y="193" width="10" height="10"/><text x="265" y="203">F</text></g>
+    </g>
+  </svg>
+  <div class="order">横坐标顺序：ABC｜DEF</div>
+  <figcaption aria-live="polite" aria-atomic="true">先记下右组首点 D 的横坐标 7。虚线上的 D 属于右组。</figcaption>
+  <div class="ctrl" hidden><button type="button">重置</button><button type="button">上一步</button><span></span><button type="button">下一步</button></div>
+  <script>
+    (() => {
+      const box = document.getElementById('cp-demo');
+      const nav = box.querySelector('.ctrl');
+      const [reset, prev, next] = nav.querySelectorAll('button');
+      const order = box.querySelector('.order');
+      const caption = box.querySelector('figcaption');
+      const steps = [
+        [order.textContent, '', caption.textContent],
+        ['各组按纵坐标排序：BCA｜FDE', 'M86 198L140 126 M158 108L212 36', '左组最近的是 B、C，右组最近的是 D、E。两段连线都长 5，当前最小距离平方为 25。'],
+        ['归并：B F C D A E', '', 'B 和 F 的纵坐标都是 0，横坐标较小的 B 在前。归并后，分界线仍经过 D。'],
+        ['条带：B C D E', '', '保留横坐标大于 2 且小于 12 的点。A 在带外，F 在右边界上，两点都不保留。'],
+        ['比较 B、C：25 → 25', 'M86 198L140 126', '纵坐标差为 4，要算距离。距离平方为 25，答案不变。再看 D，纵坐标差已达 5，停止从 B 向后找。'],
+        ['比较 C、D：25 → 2', 'M140 126L158 108', '横、纵坐标差都是 1，距离平方为 2。条带不重建，后续只需用 2 判断何时停止。'],
+        ['最近点对：C、D', 'M140 126L158 108', '从 C 看 E、从 D 看 E，纵坐标差的平方分别为 25、16，都不小于 2。扫描结束。']
+      ];
+      function show(i) {
+        const [label, path, text] = steps[i];
+        order.textContent = label;
+        caption.textContent = text;
+        box.querySelector('.pair').setAttribute('d', path);
+        box.querySelector('.band').setAttribute('visibility', i >= 3 ? 'visible' : 'hidden');
+        box.querySelectorAll('.points g').forEach((g, j) => {
+          g.style.opacity = i >= 3 && (j === 0 || j === 5) ? '.55' : '1';
+        });
+        nav.querySelector('span').textContent = `${i + 1}/${steps.length}`;
+        prev.disabled = i === 0;
+        next.disabled = i === steps.length - 1;
+        prev.onclick = () => show(i - 1);
+        next.onclick = () => show(i + 1);
+      }
+      reset.onclick = () => show(0);
+      show(0);
+      nav.hidden = false;
+    })();
+  </script>
+</figure>

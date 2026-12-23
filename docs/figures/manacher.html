@@ -1,0 +1,68 @@
+<figure id="manacher-trace" aria-label="奇回文的镜像、扩展与截短">
+  <style>
+    #manacher-trace { margin:1.4em 0; padding:10px; border:1px solid var(--edge); border-radius:12px; background:var(--bg); color:var(--ink); font:15px/1.65 system-ui,sans-serif }
+    #manacher-trace svg { display:block; width:100%; max-width:405px; margin:auto; height:auto }
+    #manacher-trace text { fill:var(--title); text-anchor:middle; font:16px monospace }
+    #manacher-trace .frame { fill:var(--mint); stroke:var(--green); stroke-dasharray:4 3 }
+    #manacher-trace .core { fill:none; stroke:var(--title); stroke-width:2 }
+    #manacher-trace .pair { fill:none; stroke:var(--amber); stroke-width:2.5 }
+    #manacher-trace .status { text-align:center; font-weight:600; background:var(--panel); border-radius:6px; padding:5px }
+    #manacher-trace figcaption { color:inherit; font:inherit; margin:10px 0; text-align:left; min-height:5em }
+    #manacher-trace .nav:not([hidden]) { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:7px }
+    #manacher-trace button { font:inherit; color:var(--title); background:var(--panel); padding:6px 9px; border:1px solid var(--edge); border-radius:6px; cursor:pointer }
+    #manacher-trace button:focus-visible { outline:2px solid var(--green); outline-offset:2px }
+    #manacher-trace button:disabled { opacity:.5; cursor:default }
+  </style>
+  <strong>虚线框：已知回文。实线框：当前确认的部分。</strong>
+  <svg role="img" viewBox="0 0 270 118" aria-labelledby="manacher-title manacher-desc">
+    <title id="manacher-title">在 abababbaa 中求奇半径</title>
+    <desc id="manacher-desc">中心 i 为 3，镜像 j 为 1。已知区间为 [0,4]，当前确认 [2,4]。</desc>
+    <rect class="frame" x="2" y="29" width="146" height="52" rx="7"/>
+    <rect class="core" x="63" y="36" width="84" height="36" rx="4"/>
+    <text x="15 45 75 105 135 165 195 225 255" y="19">012345678</text>
+    <text x="15 45 75 105 135 165 195 225 255" y="59">abababbaa</text>
+    <path class="pair"/>
+    <text class="mirror" x="45" y="104">j</text>
+    <text class="center" x="105" y="104">i</text>
+  </svg>
+  <div class="status">[0, 4]　i = 3，j = 1，k = 2</div>
+  <figcaption aria-live="polite" aria-atomic="true">镜像处的 aba 占 [0, 2]。对称后得到 [2, 4] 的 aba，恰好到达右端点 4。</figcaption>
+  <div class="nav" hidden><button type="button">重置</button><button type="button">上一步</button><span></span><button type="button">下一步</button></div>
+  <script>
+    (() => {
+      const root = document.getElementById('manacher-trace');
+      const get = selector => root.querySelector(selector);
+      const [reset, prev, next] = root.querySelectorAll('button');
+      const caption = get('figcaption');
+      const frames = [
+        [0, 3, 2, null, caption.textContent],
+        [0, 3, 2, [1, 5], '比较画线的两个字符。位置 5 已在虚线框外，不能靠镜像判断。位置 1 和 5 都是 b，可以扩大一层。'],
+        [0, 3, 3, [0, 6], '实线框扩大到 [1, 5]。再比较位置 0 的 a 和位置 6 的 b，两者不同，奇半径停在 3。'],
+        [1, 4, 2, null, '把虚线框更新为 [1, 5]，转到中心 4。镜像 2 的奇半径是 3，但从 4 到 5 只有两格，只能确认 [3, 5]。'],
+        [1, 4, 2, [2, 6], '位置 2 是 a，位置 6 是 b。扩展失败，中心 4 的奇半径是 2，右端点仍是 5。']
+      ];
+      function show(step) {
+        const [l, i, k, pair, note] = frames[step];
+        const r = l + 4, j = l + r - i;
+        const a = i - k + 1, b = i + k - 1;
+        get('.frame').setAttribute('x', 30 * l + 2);
+        get('.core').setAttribute('x', 30 * a + 3);
+        get('.core').setAttribute('width', 30 * (b - a + 1) - 6);
+        get('.mirror').setAttribute('x', 30 * j + 15);
+        get('.center').setAttribute('x', 30 * i + 15);
+        get('.pair').setAttribute('d', pair ? pair.map(p => `M${30 * p + 6} 66h18`).join(' ') : '');
+        get('.status').textContent = `[${l}, ${r}]　i = ${i}，j = ${j}，k = ${k}`;
+        get('desc').textContent = `中心 i 为 ${i}，镜像 j 为 ${j}。已知区间为 [${l},${r}]，当前确认 [${a},${b}]。`;
+        caption.textContent = note;
+        get('.nav span').textContent = `${step + 1}/${frames.length}`;
+        prev.disabled = step === 0;
+        next.disabled = step === frames.length - 1;
+        prev.onclick = () => show(step - 1);
+        next.onclick = () => show(step + 1);
+      }
+      reset.onclick = () => show(0);
+      show(0);
+      get('.nav').hidden = false;
+    })();
+  </script>
+</figure>

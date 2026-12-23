@@ -1,0 +1,83 @@
+<figure id="mcf-demo" aria-label="撤回一次分配，比较两条增广路">
+  <style>
+    #mcf-demo { margin:1.3em 0; border:1px solid var(--edge); border-radius:14px; padding:10px; color:var(--ink); background:var(--bg); font:15px/1.65 system-ui,sans-serif; --pick:#075f56; --back:#a13816 }
+    [data-theme=dark] #mcf-demo { --pick:#7cf5da; --back:#ffb999 }
+    #mcf-demo svg { display:block; width:100%; max-width:350px; margin:auto }
+    #mcf-demo text { font:17px system-ui,sans-serif; fill:currentColor; text-anchor:middle }
+    #mcf-demo circle { stroke:currentColor; fill:var(--side) }
+    #mcf-demo .arc path { stroke:currentColor; stroke-width:1.4; fill:none; marker-end:url(#mcf-tip) }
+    #mcf-demo .chosen { color:var(--pick) }
+    #mcf-demo .chosen path { stroke-width:3; marker-end:url(#mcf-go) }
+    #mcf-demo .undo { color:var(--back) }
+    #mcf-demo .undo path { stroke-dasharray:6 3; stroke-width:3; marker-end:url(#mcf-return) }
+    #mcf-demo .stats { background:var(--side); padding:6px; text-align:center; font-variant-numeric:tabular-nums }
+    #mcf-demo figcaption { text-align:left; font:inherit; color:inherit; margin:8px 0; min-height:5em }
+    #mcf-demo .ctrl:not([hidden]) { display:flex; align-items:center; justify-content:center; gap:6px; flex-wrap:wrap }
+    #mcf-demo button { font:inherit; color:var(--pick); background:var(--bg); border:1px solid currentColor; border-radius:7px; padding:6px 9px; cursor:pointer }
+    #mcf-demo button:disabled { opacity:.5; cursor:default }
+    #mcf-demo button:focus-visible { outline:2px solid currentColor; outline-offset:2px }
+  </style>
+  <strong>只看人和任务之间的可用残量边</strong>
+  <svg role="img" viewBox="0 0 276 196" aria-labelledby="mcf-title mcf-desc">
+    <title id="mcf-title">边旁的数为单位费用，箭头表示还能怎样调整</title>
+    <desc id="mcf-desc">A 到 X、Y 的费用分别为 1、3，B 到 X、Y 的费用分别为 2、9。</desc>
+    <defs>
+      <marker id="mcf-tip" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path fill="var(--ink)" d="M0 0L10 5L0 10Z"/></marker>
+      <marker id="mcf-go" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path fill="var(--pick)" d="M0 0L10 5L0 10Z"/></marker>
+      <marker id="mcf-return" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path fill="var(--back)" d="M0 0L10 5L0 10Z"/></marker>
+    </defs>
+    <g class="arc"><path d="M48 34L228 34"/><text x="138" y="24">1</text></g>
+    <g class="arc"><path d="M45 44L231 152"/><text x="94" y="62">3</text></g>
+    <g class="arc"><path d="M45 152L231 44"/><text x="182" y="62">2</text></g>
+    <g class="arc"><path d="M48 162L228 162"/><text x="138" y="183">9</text></g>
+    <g transform="translate(28 34)"><circle r="19"/><text y="6">A</text></g>
+    <g transform="translate(28 162)"><circle r="19"/><text y="6">B</text></g>
+    <g transform="translate(248 34)"><circle r="19"/><text y="6">X</text></g>
+    <g transform="translate(248 162)"><circle r="19"/><text y="6">Y</text></g>
+  </svg>
+  <div class="stats">未分配 · 流量 0 · 费用 0</div>
+  <figcaption aria-live="polite" aria-atomic="true">每条边都能用一次。先找单位费用最小的边。</figcaption>
+  <div class="ctrl" hidden><button type="button">重置</button><button type="button">上一步</button><span></span><button type="button">下一步</button></div>
+  <script>
+    (() => {
+      const box = document.getElementById('mcf-demo');
+      const ctrl = box.querySelector('.ctrl');
+      const [reset,prev,next] = ctrl.querySelectorAll('button');
+      const stats = ['未分配 · 流量 0 · 费用 0','A 做 X · 流量 1 · 费用 1','A 做 Y，B 做 X · 流量 2 · 费用 5'];
+      const frames = [
+        [0,'0','粗箭头 A → X 的费用为 1。先沿这条路增广，看看还能怎样改派。'],
+        [1,'0','X 暂时分给了 A。虚线 X → A 表示现在可以撤回这次分配，费用为 −1。'],
+        [1,'3','先不撤回：只剩 B 和 Y 空闲，直接选 B → Y 要再花 9，总费用会是 10。此处只比较，不增广。'],
+        [1,'012','改看 B → X → A → Y：让 B 接手 X，撤回 A 做 X 的分配并扣回 1，再让 A 做 Y。净增 2 − 1 + 3 = 4。'],
+        [2,'','整条路一起增广。X → A 消失，A → X 恢复。两项新分配也各自生成反向边。两人都已分配，不能再增广。']
+      ];
+      const ends = [[48,34,228,34],[45,44,231,152],[45,152,231,44],[48,162,228,162]];
+      function show(i) {
+        const [state,pick,msg] = frames[i];
+        const labels = [];
+        box.querySelectorAll('.arc').forEach((g,j) => {
+          const back = ['','0','12'][state].includes(j);
+          const [x,y,a,b] = ends[j];
+          const w = [1,3,2,9][j] * (back ? -1 : 1);
+          g.querySelector('path').setAttribute('d',back ? `M${a} ${b}L${x} ${y}` : `M${x} ${y}L${a} ${b}`);
+          g.querySelector('text').textContent = w;
+          g.classList.toggle('chosen',pick.includes(j) && !back);
+          g.classList.toggle('undo',back);
+          const u = 'AABB'[j], v = 'XYXY'[j];
+          labels.push((back ? v+' 到 '+u : u+' 到 '+v)+' 费用 '+w);
+        });
+        box.querySelector('#mcf-desc').textContent = labels.join('，');
+        box.querySelector('.stats').textContent = stats[state];
+        box.querySelector('figcaption').textContent = msg;
+        ctrl.querySelector('span').textContent = `${i+1}/${frames.length}`;
+        prev.disabled = i === 0;
+        next.disabled = i === frames.length-1;
+        prev.onclick = () => show(i-1);
+        next.onclick = () => show(i+1);
+      }
+      reset.onclick = () => show(0);
+      show(0);
+      ctrl.hidden = false;
+    })();
+  </script>
+</figure>

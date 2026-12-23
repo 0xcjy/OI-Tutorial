@@ -43,7 +43,7 @@ export const groups = [
   ['字符串', 'case-sensitive', [
     t('kmp', '字符串匹配与 KMP'), t('z-function', 'Z 函数'), t('trie', '字典树'), t('ac-automaton', 'AC 自动机（Aho–Corasick）'),
     t('rolling-hash', '字符串哈希'), t('sam', '后缀自动机'),
-    t('suffix-array', '后缀数组'), t('lcp', '最长公共前缀'), t('manacher', 'Manacher'), t('palindromic-tree', '回文自动机'),
+    t('suffix-array', '后缀数组与 LCP'), t('manacher', 'Manacher'), t('palindromic-tree', '回文自动机'),
     t('minimal-rotation', '最小表示法'), t('lyndon', 'Lyndon 分解')
   ]],
   ['数学', 'sigma', [
@@ -155,6 +155,16 @@ export const pages = [
   { id: 'difference-constraints', file: 'difference-constraints.html', section: '图论', title: '差分约束', english: 'Difference Constraints', level: '高阶', prereq: 'Bellman–Ford、负权环、不等式', time: 36, tags: '差分约束 最短路 负环 可行解', summary: '把两个变量之差的不等式改写成带权边，用路径约束求可行解。', tip: '写清约束是哪一个变量的上界，再决定连边方向。' },
   { id: 'digit-dp', file: 'digit-dp.html', section: '动态规划', title: '数位 DP', english: 'Digit DP', level: '高阶', prereq: '状态与转移、整数的十进制表示', time: 36, tags: '数位DP 上界 前导零 区间计数', summary: '从高位到低位选择数字，记录是否仍受上界约束，并统计满足条件的整数。', tip: '先规定前导零和整数 0 是否需要计入。' },
   { id: 'monotone-queue-dp', file: 'monotone-queue-dp.html', section: '动态规划', title: '单调队列优化 DP', english: 'Monotone Queue Optimization for DP', level: '高阶', prereq: '动态规划、单调队列', time: 36, tags: '单调队列优化DP 滑动窗口 转移', summary: '把部分转移改写成连续范围内的最值，用单调队列删除过期或不再有用的候选。', tip: '先从转移式写出候选有效的范围，再决定何时入队、出队。' },
+  { id: 'centroid-node', file: 'centroid-node.html', section: '图论', title: '树的重心', english: 'Tree Centroid', level: '高阶', prereq: '有根树、深度优先搜索、子树大小', time: 23, tags: '树的重心 树中心 连通块', summary: '找出删去后最大连通块最小的结点，说明一棵树何时有两个重心。', tip: '删去结点后，父亲所在的一侧也可能是最大连通块。' },
+  { id: 'rollback-dsu', file: 'rollback-dsu.html', section: '数据结构', title: '可撤销并查集', english: 'Rollback Disjoint Set Union', level: '高阶', prereq: '并查集、按大小合并、栈', time: 25, tags: '可撤销并查集 回滚 快照 版本树', summary: '记录每次合并改过的父结点和集合大小，按相反顺序撤销修改。', tip: '查找根时不要压缩路径，避免产生没有记录的修改。' },
+  { id: 'manacher', file: 'manacher.html', section: '字符串', title: 'Manacher', english: 'Manacher’s Algorithm', level: '高阶', prereq: '字符串、数组、区间端点', time: 30, tags: 'Manacher 马拉车 回文 奇偶半径 镜像', summary: '复用已知回文区间内的对称信息，在线性时间内求出各中心的回文半径。', tip: '从对称中心复制半径时，先限制在已知回文区间内。' },
+  { id: 'rotating-calipers', file: 'rotating-calipers.html', section: '计算几何', title: '旋转卡壳', english: 'Rotating Calipers', level: '高阶', prereq: '凸包、叉积、点到直线的距离', time: 31, tags: '旋转卡壳 凸包直径 对踵点 最小宽度', summary: '沿凸包推进对侧支撑点，求最远点对或最小宽度。', tip: '遇到距离相等的相邻对侧顶点，检查支撑线是否贴着整条边。' },
+  { id: 'closest-pair', file: 'closest-pair.html', section: '计算几何', title: '最近点对', english: 'Closest Pair of Points', level: '高阶', prereq: '分治、归并排序、平面坐标', time: 31, tags: '平面最近点对 分治 条带 距离平方', summary: '按横坐标分组，按纵坐标合并，只在分界线附近比较可能更近的点对。', tip: '递归改变点的顺序之前，先保存用于划分的横坐标。' },
+  { id: 'cdq', file: 'cdq.html', section: '算法基础', title: 'CDQ 分治', english: 'CDQ Divide and Conquer', level: '高阶', prereq: '分治、归并排序、树状数组', time: 37, tags: 'CDQ分治 三维偏序 离线询问 树状数组', summary: '在递归合并时统计左半对右半的贡献，把三维偏序计数转成归并和前缀查询。', tip: '先约定相等的点和相等坐标如何处理，再写归并中的比较条件。' },
+  { id: 'segment-tree-divide', file: 'segment-tree-divide.html', section: '数据结构', title: '线段树分治', english: 'Divide and Conquer on a Segment Tree', level: '高阶', prereq: '线段树、深度优先搜索、可撤销并查集', time: 37, tags: '线段树分治 离线动态连通性 时间线段树 回滚', summary: '把修改的有效时间段拆到线段树结点，进入结点时应用修改，离开时撤销。', tip: '每次递归记住进入结点前的并查集状态，退出时恢复。' },
+  { id: 'suffix-array', file: 'suffix-array.html', section: '字符串', title: '后缀数组与 LCP', english: 'Suffix Array and Longest Common Prefix', level: '高阶', prereq: '字符串、字典序、计数排序', time: 39, tags: '后缀数组 SA LCP height 倍增 Kasai 不同子串', summary: '按字典序排列所有后缀，计算相邻后缀的最长公共前缀，并据此查询任意两个后缀的公共前缀长度。', tip: '区分排序后的名次与后缀在原串里的起点。' },
+  { id: 'centroid', file: 'centroid.html', section: '图论', title: '点分治', english: 'Centroid Decomposition', level: '高阶', prereq: '树的重心、深度优先搜索、分治', time: 38, tags: '点分治 重心分解 路径统计 树上距离', summary: '选重心将树分成较小的连通块，先统计经过重心的路径，再递归处理其余路径。', tip: '经过当前重心的路径，两端不能都在删去重心后的同一个连通块里。' },
+  { id: 'min-cost-flow', file: 'min-cost-flow.html', section: '图论', title: '最小费用最大流', english: 'Minimum-Cost Maximum Flow', level: '高阶', prereq: '网络流、Bellman–Ford、Dijkstra', time: 42, tags: '最小费用最大流 费用流 残量费用 最短增广路 势函数', summary: '在最大化流量的前提下最小化总费用，用残量最短路决定怎样增广。', tip: '撤回一单位原边流量要扣回原来的费用，所以反向残量边的费用取相反数。' },
   { id: 'sam', file: 'sam.html', section: '字符串', title: '后缀自动机', english: 'Suffix Automaton', level: '专题', prereq: '字符串、集合、有向图', time: 36, tags: 'SAM Suffix Automaton endpos 后缀链接 clone 克隆 不同子串', summary: '用有向图表示字符串的全部子串，统计不同子串的个数和出现次数。', tip: '区分字符转移和后缀链接：前者对应在末尾添加字符，后者对应取后缀。' },
   { id: 'splay', file: 'splay.html', section: '数据结构', title: 'Splay', english: 'Splay Tree', level: '专题', prereq: '二叉搜索树、二叉树旋转、对数', time: 39, tags: 'Splay 伸展树 平衡树 旋转 单旋 同向双旋 异向双旋 均摊复杂度 区间翻转', summary: '通过旋转把访问的结点移到根，分析一系列操作的总开销，并把序列中的一段转成可整体翻转的子树。', tip: '同向双旋先转父结点；异向双旋先转目标结点。每次旋转都要更新父子关系和子树大小。' },
   { id: 'roadmap', file: 'roadmap.html', section: '学习路线', title: '学习路线', time: 4, tip: '不必按目录顺序读完。能独立解决一个小问题，就可以试着往前走一步。' },

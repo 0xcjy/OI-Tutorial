@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 272" role="img" aria-labelledby="title desc">
+  <title id="title">banana 中从第 1 名到第 3 名的两次相邻比较</title>
+  <desc id="desc">依次列出 a、ana、anana。第 1 名与第 2 名共享 a，第 2 名与第 3 名共享 ana。两端共享的长度为 1。</desc>
+  <style>
+    svg { background:#f7fafc; color:#182e46 }
+    text { fill:currentColor; font:15px system-ui,sans-serif }
+    .word { font:bold 21px monospace; letter-spacing:2px }
+    .edge { stroke:#14695e; stroke-width:2; fill:none }
+    .shared { fill:#b9efe2; stroke:#14695e }
+    .extra { fill:#d8e5fc; stroke:#4165a1; stroke-dasharray:4 2 }
+    @media (prefers-color-scheme:dark) {
+      svg { background:#122132; color:#edf6ff }
+      .edge { stroke:#79e2cf }
+      .shared { fill:#12524e; stroke:#79e2cf }
+      .extra { fill:#223d69; stroke:#94baff }
+    }
+  </style>
+  <g text-anchor="middle">
+    <text x="28" y="25">名次</text><text x="82" y="25">起点</text><text x="152" y="25">后缀</text><text x="285" y="25">相邻 LCP</text>
+    <text x="28" y="65">1</text><text x="82" y="65">6</text>
+    <text x="28" y="135">2</text><text x="82" y="135">4</text>
+    <text x="28" y="205">3</text><text x="82" y="205">2</text>
+  </g>
+  <rect class="shared" x="120" y="44" width="23" height="172" rx="6"/>
+  <rect class="extra" x="144" y="114" width="29" height="102" rx="5"/>
+  <g><text class="word" x="125" y="67">a</text><text class="word" x="125" y="137">ana</text><text class="word" x="125" y="207">anana</text></g>
+  <path class="edge" d="M211 60h13v67h-13 M211 133h13v67h-13 M224 94h11 M224 166h11"/>
+  <text x="243" y="99">h[2] = 1</text><text x="243" y="171">h[3] = 3</text>
+  <text x="180" y="251" text-anchor="middle">两端只共享首字符 a，min(1, 3) = 1</text>
+</svg>

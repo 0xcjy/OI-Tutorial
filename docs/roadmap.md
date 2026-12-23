@@ -15,7 +15,11 @@
 - **区间维护与历史版本**：先学[分块](block-decomposition.html)，看整块和零散元素怎样分别处理；需要查询旧版本时学[可持久化数据结构](persistent.html)，再对照[主席树](persistent-segment.html)和[整体二分](parallel-binary-search.html)如何求静态区间第 k 小。
 - **计算几何**：先读[基础几何](geometry-basic.html)，再用[叉积与方向](cross-product.html)判断三点的转向，最后看[凸包](convex-hull.html)怎样用转向决定是否保留一个点。
 
-熟悉字符串、集合和有向图的读者，可以阅读[后缀自动机](sam.html)，了解如何统计不同子串的个数及每种子串的出现次数。
+- **离线分治**：理解[分治](divide.html)中如何在归并时统计逆序对后，学 [CDQ 分治](cdq.html)怎样在合并时统计跨区间的贡献。如果操作有已知的有效时间段，先学[可撤销并查集](rollback-dsu.html)，再读[线段树分治](segment-tree-divide.html)，处理既加边又删边的连通性询问。
+- **树上路径统计**：先学习[树的重心](centroid-node.html)怎样控制删点后各块的规模，再用[点分治](centroid.html)给路径分组。
+- **带费用的网络流**：理解[网络流](flow.html)中反向残量边的作用后，再读[最小费用最大流](min-cost-flow.html)，看怎样在改变流量分配时同时计算费用。
+- **几何点对**：求最远点对时，可以先做凸包，再用[旋转卡壳](rotating-calipers.html)筛选候选点；求[最近点对](closest-pair.html)则对全部点分治，不能只看凸包。
+- **字符串的子串结构**：用[后缀数组与 LCP](suffix-array.html)按字典序整理后缀，或用[后缀自动机](sam.html)统计不同子串及其出现次数。若关心子串是否为回文，可学 [Manacher](manacher.html) 怎样计算各中心的回文半径。
 
 **图论算法怎么选**
 

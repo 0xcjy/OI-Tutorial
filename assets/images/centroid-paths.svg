@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 314" role="img" aria-labelledby="title desc">
+  <title id="title">重心 1 和删点后形成的三个连通块</title>
+  <desc id="desc">粗线标出经过重心的路径 2 到 5。虚线框 A 内的路径 3 到 4 只经过 2，留到下一层统计。</desc>
+  <style>
+    svg { --bg:#fff; --ink:#172d43; --line:#526a81; --box:#edf4fc; --hot:#006e60; --hub:#ffe8ad; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#111c2c; --ink:#edf5ff; --line:#a5b9ce; --box:#1e3046; --hot:#5eead4; --hub:#644408; }
+    }
+    text { fill:var(--ink); text-anchor:middle; font:18px sans-serif; }
+    .block { fill:var(--box); stroke:var(--line); stroke-width:1.5; stroke-dasharray:5 4; }
+    path,circle { stroke:var(--line); stroke-width:2; fill:none; }
+    circle { fill:var(--bg); }
+    .hot { stroke:var(--hot); stroke-width:5; }
+  </style>
+  <rect width="400" height="314" rx="12" fill="var(--bg)"/>
+  <rect class="block" x="12" y="99" width="144" height="153" rx="14"/>
+  <rect class="block" x="171" y="99" width="84" height="153" rx="14"/>
+  <rect class="block" x="270" y="99" width="118" height="153" rx="14"/>
+  <path d="M213 46L329 142V212M48 212L84 142L120 212"/>
+  <path class="hot" d="M84 142L213 46V142"/>
+  <circle cx="213" cy="46" r="22" style="fill:var(--hub)"/>
+  <circle cx="84" cy="142" r="18"/><circle cx="48" cy="212" r="18"/><circle cx="120" cy="212" r="18"/>
+  <circle cx="213" cy="142" r="18"/><circle cx="329" cy="142" r="18"/><circle cx="329" cy="212" r="18"/>
+  <text x="156" y="52">重心</text><text x="213" y="52">1</text>
+  <text x="84" y="148">2</text><text x="48" y="218">3</text><text x="120" y="218">4</text>
+  <text x="213" y="148">5</text><text x="329" y="148">6</text><text x="329" y="218">7</text>
+  <text x="32" y="126">A</text><text x="187" y="126">B</text><text x="369" y="126">C</text>
+  <text x="200" y="289">本层统计 2–1–5，下一层统计 3–2–4</text>
+</svg>

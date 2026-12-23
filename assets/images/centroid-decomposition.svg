@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 250" role="img" aria-labelledby="title desc">
+<title id="title">点分治在重心处拆分</title><desc id="desc">中心结点 c 删除后，红、蓝、绿三组分别是三个递归子树块。</desc>
+<style>svg{--bg:#f8fafc;--ink:#172c45;--red:#c44536;--blue:#2463a6;--green:#2b8260}@media(prefers-color-scheme:dark){svg{--bg:#121e2e;--ink:#ebf2ff;--red:#ff9b8e;--blue:#8ecaff;--green:#7be0b0}}text{font:16px sans-serif;fill:var(--ink)}line{stroke:var(--ink);stroke-width:2}.r{fill:var(--red)}.b{fill:var(--blue)}.g{fill:var(--green)}circle{stroke:var(--bg);stroke-width:2}</style>
+<rect width="420" height="250" rx="12" fill="var(--bg)"/>
+<line x1="210" y1="120" x2="90" y2="52"/><line x1="210" y1="120" x2="92" y2="194"/><line x1="210" y1="120" x2="330" y2="55"/><line x1="210" y1="120" x2="330" y2="190"/><line x1="90" y1="52" x2="45" y2="35"/><line x1="92" y1="194" x2="42" y2="214"/><line x1="330" y1="55" x2="375" y2="32"/><line x1="330" y1="190" x2="378" y2="215"/>
+<g class="r"><circle cx="90" cy="52" r="14"/><circle cx="45" cy="35" r="12"/><circle cx="92" cy="194" r="14"/><circle cx="42" cy="214" r="12"/></g><g class="b"><circle cx="330" cy="55" r="14"/><circle cx="375" cy="32" r="12"/></g><g class="g"><circle cx="330" cy="190" r="14"/><circle cx="378" cy="215" r="12"/></g><circle cx="210" cy="120" r="18" fill="var(--ink)"/>
+<text x="210" y="126" text-anchor="middle" fill="var(--bg)">c</text><text x="58" y="235">块 A</text><text x="340" y="28">块 B</text><text x="350" y="240">块 C</text>
+</svg>

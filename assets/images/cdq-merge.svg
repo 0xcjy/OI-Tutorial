@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 292" role="img" aria-labelledby="title desc">
+  <title id="title">归并时按 y 扫描左组并查询右组</title>
+  <desc id="desc">左半有 A 组的两个点，y 为 1、z 为 2；B 组一个点，y 为 3、z 为 1。右半有 C 组 y 为 2、z 为 2，以及 D 组 y 为 3、z 为 4。扫描顺序依次为加入 A、查询 C、加入 B、查询 D。查询结果分别为 2 和 3，说明 y 相等时必须先加入左组。</desc>
+  <style>
+    svg{background:#f7fafc;color:#192d46}
+    text{font:16px sans-serif;fill:currentColor}
+    .head{font-weight:700}
+    .add{fill:#d1f2e8;stroke:#197659}
+    .ask{fill:#e0eaff;stroke:#3461b4;stroke-dasharray:5 3}
+    .box{stroke-width:2}
+    .line{stroke:#7488a1;stroke-width:2}
+    @media(prefers-color-scheme:dark){svg{background:#142137;color:#f2f6ff}.add{fill:#11493e;stroke:#72dab6}.ask{fill:#243f72;stroke:#9abfff}.line{stroke:#b1c1d8}}
+  </style>
+  <text x="22" y="28" class="head">左半：加入树状数组</text>
+  <text x="236" y="28" class="head">右半：按 y 查询</text>
+  <rect class="box add" x="18" y="42" width="190" height="44" rx="5"/>
+  <text x="31" y="69">A · 2 点 · y=1, z=2</text>
+  <text x="218" y="69" class="head">→</text>
+  <rect class="box ask" x="232" y="42" width="190" height="44" rx="5"/>
+  <text x="245" y="69">C · y=2, z=2 · 查到 2</text>
+  <rect class="box add" x="18" y="105" width="190" height="44" rx="5"/>
+  <text x="31" y="132">B · 1 点 · y=3, z=1</text>
+  <text x="218" y="132" class="head">→</text>
+  <rect class="box ask" x="232" y="105" width="190" height="44" rx="5"/>
+  <text x="245" y="132">D · y=3, z=4 · 查到 3</text>
+  <path class="line" d="M113 91v12m-5-6 5 6 5-6"/>
+  <path class="line" d="M327 91v12m-5-6 5 6 5-6"/>
+  <rect x="18" y="174" width="404" height="93" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+  <text x="34" y="199" class="head">树状数组记录 z 的点数</text>
+  <text x="34" y="225">查询 C：A 已加入，前缀 z≤2 为 2。</text>
+  <text x="34" y="251">查询 D：B 的 y 与 D 相等，也须先加入；z≤4 为 2+1。</text>
+</svg>

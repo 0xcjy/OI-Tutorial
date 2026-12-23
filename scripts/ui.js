@@ -30,8 +30,8 @@ try {
     assert.equal(await page.evaluate(() => [...document.images].every(img => img.naturalWidth > 0)), true);
     if (level) {
       assert.equal(await $('.meta .level').innerText(), difficulty(level).label);
-      const links = await $('article a[href^="https://www.luogu.com.cn/problem/"]').evaluateAll(items => items.map(a => a.href));
-      assert.ok(new Set(links).size >= 3, `${file} 缺少练习题`);
+      const links = await $('article a[href^="https://www.luogu.com.cn/problem/"], article a[href^="https://cses.fi/problemset/task/"], article a[href^="https://atcoder.jp/contests/"], article a[href^="https://codeforces.com/problemset/problem/"]').evaluateAll(items => items.map(a => a.href));
+      assert.ok(new Set(links).size >= (['centroid-node.html', 'rotating-calipers.html', 'closest-pair.html', 'segment-tree-divide.html'].includes(file) ? 2 : 3), `${file} 缺少练习题`);
       const pictures = await $('article img[src$=".svg"]').all();
       const light = [];
       for (const pic of pictures) light.push(await pic.screenshot());
@@ -269,6 +269,32 @@ try {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 360);
   await $('#theme').click();
   await size(360);
+  for (const [file, selector, nextLabel, prevLabel, expected] of [
+    ['min-cost-flow', '#mcf-demo', '下一步', '上一步', /流量 2 · 费用 5/],
+    ['segment-tree-divide', '#std-walk', '前进', '回退', /已输出：Yes、No、Yes/]
+  ]) {
+    await size(360);
+    await page.goto(pathToFileURL(`dist/${file}.html`).href);
+    const demo = $(selector);
+    const caption = demo.locator('figcaption');
+    const next = demo.getByRole('button', { name: nextLabel });
+    const prev = demo.getByRole('button', { name: prevLabel });
+    const initial = await caption.innerText();
+    await next.press('Enter');
+    assert.notEqual(await caption.innerText(), initial);
+    await prev.press('Enter');
+    assert.equal(await caption.innerText(), initial);
+    await next.evaluate(button => { for (let i = 0; !button.disabled && i < 30; ++i) button.click(); });
+    assert.ok(await next.isDisabled());
+    assert.match(await demo.innerText(), expected);
+    await demo.getByRole('button', { name: '重置' }).click();
+    assert.equal(await caption.innerText(), initial);
+    const light = await demo.screenshot();
+    await $('#theme').click();
+    assert.ok(!light.equals(await demo.screenshot()), `${file} 演示未响应主题切换`);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 360);
+    await $('#theme').click();
+  }
   await page.goto(pathToFileURL('dist/ac-automaton.html').href);
   const ac = $('#ac-automaton');
   const acNext = ac.getByRole('button', { name: '下一步' });

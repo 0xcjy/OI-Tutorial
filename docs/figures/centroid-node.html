@@ -1,0 +1,100 @@
+<div id="cn-demo" role="group" tabindex="0" aria-label="删点数连通块，左右方向键回退或前进，Home 重置">
+<style>
+#cn-demo{margin:1em 0;padding:12px;border:1px solid var(--edge);border-radius:14px;background:var(--panel);color:var(--ink);font-variant-numeric:tabular-nums}
+#cn-demo svg{display:block;width:100%;max-width:420px;height:auto;margin:auto}
+#cn-demo text{fill:var(--title);font:600 17px system-ui,sans-serif;text-anchor:middle}
+#cn-demo path{fill:none;stroke:var(--muted);stroke-width:2}
+#cn-demo circle{fill:var(--bg);stroke:var(--muted);stroke-width:2}
+#cn-demo .cn-parent circle{fill:var(--mint);stroke:var(--green);stroke-width:4}
+#cn-demo .cn-cut circle{stroke-dasharray:4 3}
+#cn-demo .cn-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+#cn-demo button{border:1px solid var(--muted);border-radius:9px;padding:5px 12px;min-height:40px;background:var(--bg);color:var(--ink);font-size:15px}
+#cn-demo button:disabled{opacity:.55}
+#cn-demo button:not(:disabled):hover{background:var(--mint)}
+#cn-demo:focus-visible,#cn-demo button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+#cn-demo [hidden]{display:none}
+#cn-demo small{font-size:14px;color:var(--muted)}
+</style>
+<div data-controls hidden>
+<div class="cn-row"><button type="button" data-back>回退</button><button type="button" data-next>前进</button><button type="button" data-reset>重置</button><button type="button" data-root>改以 6 为根</button></div>
+<small>聚焦后按 ←、→ 切换删点，Home 重置。换根时仍删同一个点。</small>
+</div>
+<svg viewBox="0 0 284 149" role="img" aria-labelledby="cn-title cn-desc">
+<title id="cn-title">删点后，粗圈标出父侧块，虚圈标出删除的点</title>
+<desc id="cn-desc">以 1 为根，删去 5。父侧块有 1、2、3、4，另一块只有 6。</desc>
+<path data-pair="12" d="M24 54H83"/><path data-pair="23" d="M83 54V118"/><path data-pair="24" d="M83 54H142"/>
+<path data-pair="45" d="M142 54H201" style="display:none"/><path data-pair="56" d="M201 54H260" style="display:none"/>
+<text data-mark x="24" y="21">根</text>
+<g data-u="1" transform="translate(24 54)" class="cn-parent"><circle r="18"/><text y="6">1</text></g>
+<g data-u="2" transform="translate(83 54)" class="cn-parent"><circle r="18"/><text y="6">2</text></g>
+<g data-u="3" transform="translate(83 118)" class="cn-parent"><circle r="18"/><text y="6">3</text></g>
+<g data-u="4" transform="translate(142 54)" class="cn-parent"><circle r="18"/><text y="6">4</text></g>
+<g data-u="5" transform="translate(201 54)" class="cn-cut"><circle r="18"/><text y="6">5</text></g>
+<g data-u="6" transform="translate(260 54)"><circle r="18"/><text y="6">6</text></g>
+</svg>
+<small>虚圈：删去的点。粗实圈：父侧块。细实圈：孩子子树。</small>
+<div aria-live="polite" aria-atomic="true">
+<strong data-info>以 1 为根，删去 5：最大块有 4 个点，超过 3。</strong>
+<div data-blocks>父侧块有 1、2、3、4，孩子子树只有 6。</div>
+</div>
+<script>
+(() => {
+  const box = document.getElementById('cn-demo');
+  const get = s => box.querySelector(s);
+  const steps = [5,4,2,1,3,6];
+  const adj = [[],[2],[1,3,4],[2],[2,5],[4,6],[5]];
+  let i = 0, root = 1;
+  function collect(u, p) {
+    const a = [u];
+    for (const v of adj[u]) if (v !== p) a.push(...collect(v,u));
+    return a.sort((x,y) => x-y);
+  }
+  function draw() {
+    const u = steps[i];
+    const blocks = adj[u].map(v => collect(v,u));
+    const parent = blocks.find(a => a.includes(root)) || [];
+    const children = blocks.filter(a => a !== parent);
+    const mx = Math.max(...blocks.map(a => a.length));
+    for (const g of box.querySelectorAll('[data-u]')) {
+      const v = Number(g.dataset.u);
+      g.setAttribute('class', u === v ? 'cn-cut' : parent.includes(v) ? 'cn-parent' : '');
+    }
+    for (const e of box.querySelectorAll('[data-pair]')) {
+      e.style.display = e.dataset.pair.includes(String(u)) ? 'none' : '';
+    }
+    get('[data-mark]').setAttribute('x', root === 1 ? 24 : 260);
+    const label = a => `〔${a.join('、')}〕`;
+    const outside = parent.length ? `父侧块 ${label(parent)} 有 6 − ${6-parent.length} = ${parent.length} 个点` : '删的是根，没有父侧块';
+    const inside = children.length ? '孩子子树：' + children.map(label).join('、') : '没有孩子子树';
+    const info = `第 ${i+1} / 6 步 · 以 ${root} 为根，删去 ${u}。`;
+    const result = `最大块有 ${mx} 个点，${mx > 3 ? '超过 3，不是重心' : '不超过 3，是重心'}。`;
+    get('[data-info]').textContent = info + result;
+    get('[data-blocks]').textContent = `${outside}；${inside}。`;
+    get('#cn-desc').textContent = info + get('[data-blocks]').textContent + result;
+    get('[data-root]').textContent = `改以 ${7-root} 为根`;
+    get('[data-back]').disabled = i === 0;
+    get('[data-next]').disabled = i === steps.length-1;
+  }
+  function move(delta) {
+    const focus = document.activeElement;
+    i = Math.max(0,Math.min(steps.length-1,i+delta));
+    draw();
+    if (focus && focus.disabled) box.focus({preventScroll:true});
+  }
+  function reset() { root = 1; move(-steps.length); }
+  get('[data-back]').onclick = () => move(-1);
+  get('[data-next]').onclick = () => move(1);
+  get('[data-reset]').onclick = reset;
+  get('[data-root]').onclick = () => { root = 7-root; draw(); };
+  box.addEventListener('keydown', e => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (!['ArrowLeft','ArrowRight','Home'].includes(e.key)) return;
+    e.preventDefault();
+    if (e.key === 'Home') reset();
+    else move(e.key === 'ArrowLeft' ? -1 : 1);
+  });
+  draw();
+  get('[data-controls]').hidden = false;
+})();
+</script>
+</div>

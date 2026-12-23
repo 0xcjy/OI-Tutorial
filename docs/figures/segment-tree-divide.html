@@ -1,0 +1,89 @@
+<figure id="std-walk" aria-label="时间线段树的深度优先遍历和撤销">
+  <style>
+    #std-walk { --walk-ink:#095f51; --walk-bg:#dcf6ee; margin:1.4em 0; padding:10px; border:1px solid var(--edge); border-radius:14px; background:var(--bg); color:var(--ink); font:15px/1.6 system-ui,sans-serif; font-variant-numeric:tabular-nums; overflow-wrap:anywhere }
+    [data-theme=dark] #std-walk { --walk-ink:#9bf4db; --walk-bg:#153e38 }
+    #std-walk svg { display:block; width:100%; max-width:410px; margin:4px auto }
+    #std-walk path { fill:none; stroke:currentColor; stroke-width:1 }
+    #std-walk rect { fill:var(--side); stroke:currentColor; stroke-width:1; rx:5px }
+    #std-walk text { fill:currentColor; font:15px system-ui,sans-serif; text-anchor:middle }
+    #std-walk .here rect { fill:var(--walk-bg); stroke:var(--walk-ink); stroke-width:3 }
+    #std-walk .here text { fill:var(--walk-ink); font-weight:700 }
+    #std-walk .state { padding:6px 9px; background:var(--walk-bg); color:var(--walk-ink); border-left:3px solid currentColor }
+    #std-walk figcaption { font:inherit; text-align:left; color:inherit; min-height:4.8em; margin:8px 0 }
+    #std-walk .buttons:not([hidden]) { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px }
+    #std-walk button { padding:5px 9px; font:inherit; color:var(--walk-ink); border:1px solid currentColor; border-radius:6px; background:var(--bg); cursor:pointer }
+    #std-walk button:focus-visible { outline:2px solid currentColor; outline-offset:2px }
+    #std-walk button:disabled { opacity:.5; cursor:default }
+  </style>
+  <b>结点存哪些边，退出时撤销哪些合并？</b>
+  <div>A、D：1–2　B：2–3　C：1–3</div>
+  <svg viewBox="0 0 288 183" role="img" aria-labelledby="std-title std-desc">
+    <title id="std-title">八个时刻的时间线段树，粗框标出当前结点</title>
+    <desc id="std-desc">各层从左到右均分时刻 1 到 8。A 存在区间 1 到 2 和叶子 3，B 存在叶子 2、区间 3 到 4、5 到 8，C 存在叶子 6 和区间 7 到 8，D 也在 7 到 8。短横线表示没有存边。</desc>
+    <path d="M144 16L72 57L36 98L18 147 M144 16L216 57L252 98L270 147 M72 57L108 98L90 147 M216 57L180 98L162 147 M36 98L54 147 M108 98L126 147 M180 98L198 147 M252 98L234 147"/>
+    <g transform="translate(144 16)"><rect x="-35" y="-13" width="70" height="26"/><text y="5">[1,8]</text></g>
+    <g transform="translate(72 57)"><rect x="-48" y="-13" width="96" height="26"/><text y="5">[1,4]  –</text></g>
+    <g transform="translate(216 57)"><rect x="-48" y="-13" width="96" height="26"/><text y="5">[5,8]  B</text></g>
+    <g transform="translate(36 98)"><rect x="-33" y="-13" width="66" height="26"/><text y="5">[1,2] A</text></g>
+    <g transform="translate(108 98)"><rect x="-33" y="-13" width="66" height="26"/><text y="5">[3,4] B</text></g>
+    <g transform="translate(180 98)"><rect x="-33" y="-13" width="66" height="26"/><text y="5">[5,6] –</text></g>
+    <g transform="translate(252 98)"><rect x="-33" y="-13" width="66" height="26"/><text y="5">[7,8] CD</text></g>
+    <g transform="translate(18 147)"><rect x="-14" y="-13" width="28" height="26"/><text y="5">–</text><text y="33">1</text></g>
+    <g transform="translate(54 147)"><rect x="-14" y="-13" width="28" height="26"/><text y="5">B</text><text y="33">2</text></g>
+    <g transform="translate(90 147)"><rect x="-14" y="-13" width="28" height="26"/><text y="5">A</text><text y="33">3</text></g>
+    <g transform="translate(126 147)"><rect x="-14" y="-13" width="28" height="26"/><text y="5">–</text><text y="33">4</text></g>
+    <g transform="translate(162 147)"><rect x="-14" y="-13" width="28" height="26"/><text y="5">–</text><text y="33">5</text></g>
+    <g transform="translate(198 147)"><rect x="-14" y="-13" width="28" height="26"/><text y="5">C</text><text y="33">6</text></g>
+    <g transform="translate(234 147)"><rect x="-14" y="-13" width="28" height="26"/><text y="5">–</text><text y="33">7</text></g>
+    <g transform="translate(270 147)"><rect x="-14" y="-13" width="28" height="26"/><text y="5">–</text><text y="33">8</text></g>
+  </svg>
+  <div class="state"><div>修改栈：空（top = 0）</div><div>连通块：1 / 2 / 3</div><div>已输出：无</div></div>
+  <figcaption aria-live="polite" aria-atomic="true">从根开始。框内是本结点存的边，短横线表示空，最下方是时刻。栈只列成功合并的边，栈顶在右。</figcaption>
+  <div class="buttons" hidden><button type="button">重置</button><button type="button">回退</button><span></span><button type="button">前进</button></div>
+  <script>
+    (() => {
+      const fig = document.getElementById('std-walk');
+      const nodes = fig.querySelectorAll('svg g');
+      const [log, parts, result] = fig.querySelectorAll('.state div');
+      const caption = fig.querySelector('figcaption');
+      const nav = fig.querySelector('.buttons');
+      const [reset, prev, next] = nav.querySelectorAll('button');
+      const steps = [
+        [1, '', 0, caption.textContent],
+        [4, 'A', 0, '进入 [1,2]，记下栈高 0，加入 A。叶子 1 没有别的边。'],
+        [9, 'AB', 0, '进入叶子 2，记下栈高 1。加入 B 后，3 也与 1 连通。'],
+        [4, 'A', 0, '退出叶子 2，弹出 B，恢复到栈高 1。A 属于父结点，仍在栈中。'],
+        [2, '', 0, '退出 [1,2]，弹出 A，回到 [1,4]。时刻 3 仍需 A，稍后会重新加入。'],
+        [5, 'B', 0, '进入 [3,4]，加入 B。时刻 3 和 4 都有这条边。'],
+        [10, 'BA', 1, '进入叶子 3，加入 A。1 经 2 到达 3，输出 Yes。与叶子 2 相比，合并顺序反了。'],
+        [11, 'B', 1, '退出叶子 3 时只弹出 A。到叶子 4，边 1–2 已删除，B 仍有效。'],
+        [1, '', 1, '退出 [3,4] 时弹出 B。离开左半区间，回到根时栈空。'],
+        [3, 'B', 1, '进入 [5,8]，再次加入 B。这次要等整个右半区间处理完才撤销。'],
+        [12, 'B', 2, '到叶子 5，只有 2、3 连通。1 到不了 3，输出 No。'],
+        [13, 'BC', 2, '到叶子 6，加入 C，1 经 3 与 2 连通。'],
+        [3, 'B', 2, '退出叶子 6 时弹出 C。离开 [5,6] 后，保留 [5,8] 的 B。'],
+        [7, 'BC', 2, '进入 [7,8]，快照是 1。先加入 C，再加入 D。1、2 已同根，D 不入栈。'],
+        [15, 'BC', 3, '叶子 7 和 8 都继承三条边。时刻 8 查询 1、2，输出 Yes。'],
+        [3, 'B', 3, '退出 [7,8]，从栈高 2 回到 1。虽然尝试合并两次，但只弹出 C。'],
+        [1, '', 3, '退出 [5,8]，撤销 B。根没有存边，遍历结束，三个点又各自独立。']
+      ];
+      function show(i) {
+        const [p, stack, count, msg] = steps[i];
+        nodes.forEach((node, j) => node.classList.toggle('here', j + 1 === p));
+        log.textContent = `修改栈：${[...stack].join(' → ') || '空'}（top = ${stack.length}）`;
+        const groups = {'':'1 / 2 / 3', A:'12 / 3', B:'1 / 23'};
+        parts.textContent = `连通块：${groups[stack] || '123'}`;
+        result.textContent = `已输出：${['Yes','No','Yes'].slice(0,count).join('、') || '无'}`;
+        caption.textContent = msg;
+        nav.querySelector('span').textContent = `${i + 1}/${steps.length}`;
+        prev.disabled = i === 0;
+        next.disabled = i === steps.length - 1;
+        prev.onclick = () => show(i - 1);
+        next.onclick = () => show(i + 1);
+      }
+      reset.onclick = () => show(0);
+      show(0);
+      nav.hidden = false;
+    })();
+  </script>
+</figure>

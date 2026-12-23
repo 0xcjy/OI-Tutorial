@@ -1046,6 +1046,216 @@ function checkGeometryAndQueueLessons(name, run) {
   console.log(`${file}：朴素对照通过`);
 }
 
+function checkCentroidNode(run) {
+  let seed = 6929;
+  const rand = n => (seed = seed * 48271 % 2147483647) % n;
+  for (let trial = 0; trial < 36; ++trial) {
+    const n = trial < 2 ? trial + 1 : 3 + rand(30);
+    const adj = Array.from({ length: n }, () => []);
+    const edges = [];
+    for (let u = 1; u < n; ++u) {
+      const v = rand(u);
+      adj[u].push(v);
+      adj[v].push(u);
+      edges.push(`${u + 1} ${v + 1}\n`);
+    }
+    const sizes = adj.map((neighbors, cut) => Math.max(0, ...neighbors.map(v => {
+      const seen = new Set([cut, v]);
+      for (const u of seen) if (u !== cut) for (const w of adj[u]) seen.add(w);
+      return seen.size - 1;
+    })));
+    const best = Math.min(...sizes);
+    const out = sizes.flatMap((x, i) => x === best ? [i + 1] : []);
+    assert.equal(run(`${n}\n${edges.join('')}`), `${out.join(' ')}\n`);
+  }
+}
+
+function checkSuffixArray(run) {
+  const common = (a, b) => {
+    let k = 0;
+    while (k < a.length && k < b.length && a[k] === b[k]) ++k;
+    return k;
+  };
+  for (const s of ['a', 'aaaaaa', 'banana', 'mississippi', 'abababab', 'ababba', 'zyxwv']) {
+    const sa = Array.from({ length: s.length }, (_, i) => i);
+    sa.sort((a, b) => s.slice(a) < s.slice(b) ? -1 : 1);
+    const h = sa.map((i, r) => r ? common(s.slice(i), s.slice(sa[r - 1])) : 0);
+    const queries = [], out = [sa.map(i => i + 1).join(' '), h.join(' ')];
+    for (const i of sa) for (const j of sa) {
+      queries.push(`${i + 1} ${j + 1}`);
+      out.push(common(s.slice(i), s.slice(j)));
+    }
+    assert.equal(run(`${s} ${queries.length}\n${queries.join('\n')}\n`), `${out.join('\n')}\n`);
+  }
+}
+
+function checkManacher(run) {
+  for (let bits = 1; bits < 64; ++bits) {
+    const s = bits.toString(2).replaceAll('0', 'a').replaceAll('1', 'b');
+    const queries = [], out = [];
+    let best = 0, count = 0;
+    for (let l = 0; l < s.length; ++l) for (let r = l; r < s.length; ++r) {
+      const t = s.slice(l, r + 1), ok = t === [...t].reverse().join('');
+      queries.push(`${l} ${r}`);
+      out.push(ok ? 'Yes' : 'No');
+      if (ok) {
+        ++count;
+        best = Math.max(best, t.length);
+      }
+    }
+    assert.equal(run(`${s} ${queries.length}\n${queries.join('\n')}\n`), `${best} ${count}\n${out.join('\n')}\n`);
+  }
+}
+
+function checkCentroidPairs(run) {
+  let seed = 3289;
+  const rand = n => (seed = seed * 48271 % 2147483647) % n;
+  for (let trial = 0; trial < 32; ++trial) {
+    const n = 2 + rand(35), k = 1 + rand(n), adj = Array.from({ length: n }, () => []), edges = [];
+    for (let v = 1; v < n; ++v) {
+      const u = rand(v);
+      adj[u].push(v);
+      adj[v].push(u);
+      edges.push(`${u + 1} ${v + 1}\n`);
+    }
+    let ans = 0;
+    for (let s = 0; s < n; ++s) {
+      const dep = Array(n).fill(-1);
+      dep[s] = 0;
+      const q = [s];
+      for (let i = 0; i < q.length; ++i) for (const v of adj[q[i]]) if (dep[v] < 0) {
+        dep[v] = dep[q[i]] + 1;
+        q.push(v);
+      }
+      for (let t = s + 1; t < n; ++t) ans += Number(dep[t] === k);
+    }
+    assert.equal(run(`${n} ${k}\n${edges.join('')}`), `${ans}\n`);
+  }
+}
+
+function checkDiameter(run) {
+  let seed = 1627;
+  const rand = n => (seed = seed * 48271 % 2147483647) % n;
+  for (let trial = 0; trial < 40; ++trial) {
+    const n = trial < 4 ? trial + 1 : 2 + rand(28);
+    const pts = Array.from({ length: n }, () => [rand(101) - 50, rand(101) - 50]);
+    let best = 0n;
+    for (let i = 0; i < n; ++i) for (let j = 0; j < i; ++j) {
+      const d = BigInt(pts[i][0] - pts[j][0]) ** 2n + BigInt(pts[i][1] - pts[j][1]) ** 2n;
+      if (d > best) best = d;
+    }
+    assert.equal(run(`${n}\n${pts.map(p => p.join(' ')).join('\n')}\n`), `${best}\n`);
+  }
+}
+
+function checkPointPairs(run, farthest) {
+  let seed = 781;
+  const rand = n => (seed = seed * 48271 % 2147483647) % n;
+  const cases = [[[0, 0], [0, 0]], [[-1000000000, -1000000000], [1000000000, 1000000000]],
+    [[0, 0], [0, 1], [0, 2], [0, 3]], [[0, 0], [0, 3], [3, 3], [3, 0]]];
+  for (let i = 0; i < 40; ++i) {
+    cases.push(Array.from({ length: 2 + rand(25) }, () => [rand(17) - 8, rand(17) - 8]));
+  }
+  for (const points of cases) {
+    let ans = farthest ? 0n : null;
+    for (const [i, [x, y]] of points.entries()) for (const [u, v] of points.slice(0, i)) {
+      const d = BigInt(x - u) ** 2n + BigInt(y - v) ** 2n;
+      if (ans === null || (farthest ? d > ans : d < ans)) ans = d;
+    }
+    assert.equal(run(`${points.length}\n${points.map(p => p.join(' ')).join('\n')}\n`), `${ans}\n`);
+  }
+}
+
+function checkMinCostFlow(run) {
+  let seed = 7261;
+  const rand = n => (seed = seed * 48271 % 2147483647) % n;
+  for (let trial = 0; trial < 35; ++trial) {
+    const n = 2 + rand(4), edges = [];
+    const h = Array.from({ length: n }, () => rand(11) - 5);
+    for (let i = 0, m = rand(9); i < m; ++i) {
+      const u = rand(n), v = (u + 1 + rand(n - 1)) % n;
+      edges.push([u, v, rand(3), rand(5) + h[v] - h[u]]);
+    }
+    const bal = Array(n).fill(0);
+    let flow = 0, cost = 0;
+    function dfs(i, sum) {
+      if (i === edges.length) {
+        if (bal.slice(1, -1).some(Boolean) || bal[0] < 0) return;
+        if (bal[0] > flow || (bal[0] === flow && sum < cost)) {
+          flow = bal[0];
+          cost = sum;
+        }
+        return;
+      }
+      const [u, v, cap, w] = edges[i];
+      for (let f = 0; f <= cap; ++f) {
+        bal[u] += f;
+        bal[v] -= f;
+        dfs(i + 1, sum + f * w);
+        bal[u] -= f;
+        bal[v] += f;
+      }
+    }
+    dfs(0, 0);
+    const input = edges.map(([u, v, c, w]) => `${u + 1} ${v + 1} ${c} ${w}\n`).join('');
+    assert.equal(run(`${n} ${edges.length} 1 ${n}\n${input}`), `${flow} ${cost}\n`);
+  }
+  assert.equal(run('4 2 1 4\n2 3 1 -2\n3 2 1 1\n'), 'NEGATIVE CYCLE\n');
+  console.log('min-cost-flow：朴素对照通过');
+}
+
+function checkTimeSegments(run) {
+  let seed = 1329;
+  const rand = n => (seed = seed * 48271 % 2147483647) % n;
+  for (let trial = 0; trial < 30; ++trial) {
+    const n = 2 + rand(8), q = 70;
+    const edges = Array.from({ length: n }, () => Array(n).fill(false));
+    const ops = [], out = [];
+    for (let t = 0; t < q; ++t) {
+      const a = rand(n), b = rand(n);
+      if (a !== b && rand(3) !== 0) {
+        ops.push(`${edges[a][b] ? '-' : '+'} ${a + 1} ${b + 1}`);
+        edges[a][b] = edges[b][a] = !edges[a][b];
+      } else {
+        ops.push(`? ${a + 1} ${b + 1}`);
+        const seen = new Set([a]);
+        for (const x of seen) edges[x].forEach((on, y) => { if (on) seen.add(y); });
+        out.push(seen.has(b) ? 'Yes\n' : 'No\n');
+      }
+    }
+    assert.equal(run(`${n} ${q}\n${ops.join('\n')}\n`), out.join(''));
+  }
+  console.log('segment-tree-divide：朴素对照通过');
+}
+
+function checkRollbackDsu(run) {
+  let seed = 12023;
+  const rand = n => (seed = seed * 48271 % 2147483647) % n;
+  for (let trial = 0; trial < 30; ++trial) {
+    const n = 1 + rand(12), m = 60;
+    const version = [Array.from({ length: n }, (_, i) => i)];
+    const ops = [], out = [];
+    for (let i = 1; i <= m; ++i) {
+      const type = 1 + rand(3), a = rand(n), b = rand(n);
+      const prev = version[i - 1];
+      if (type === 2) {
+        const k = rand(i);
+        ops.push(`2 ${k}`);
+        version.push(version[k]);
+      } else {
+        ops.push(`${type} ${a + 1} ${b + 1}`);
+        if (type === 1) version.push(prev.map(x => x === prev[b] ? prev[a] : x));
+        else {
+          version.push(prev);
+          out.push(Number(prev[a] === prev[b]));
+        }
+      }
+    }
+    assert.equal(run(`${n} ${m}\n${ops.join('\n')}\n`), out.map(x => `${x}\n`).join(''));
+  }
+  console.log('rollback-dsu：朴素对照通过');
+}
+
 const built = new Map(pages.map(p => [p.file, read(`dist/${p.file}`)]));
 const ranks = pages.filter(p => p.level).map(p => difficulty(p.level).rank);
 assert.deepEqual([...new Set(ranks)], [1, 2, 3, 4, 5, 6, 7, 8], '难度档位或排序不一致');
@@ -1129,6 +1339,15 @@ for (const name of sources) {
   checkBlockAndDpLessons(name, run);
   checkGeometryAndQueueLessons(name, run);
   checkStarterLessons(name, run);
+  if (basename(name) === 'rollback-dsu_1.cpp') checkRollbackDsu(run);
+  if (basename(name) === 'segment-tree-divide_1.cpp') checkTimeSegments(run);
+  if (basename(name) === 'min-cost-flow_1.cpp') checkMinCostFlow(run);
+  if (basename(name) === 'closest-pair_1.cpp') checkPointPairs(run, false);
+  if (basename(name) === 'centroid-node_1.cpp') checkCentroidNode(run);
+  if (basename(name) === 'centroid_1.cpp') checkCentroidPairs(run);
+  if (basename(name) === 'rotating-calipers_1.cpp') checkDiameter(run);
+  if (basename(name) === 'suffix-array_1.cpp') checkSuffixArray(run);
+  if (basename(name) === 'manacher_1.cpp') checkManacher(run);
   if (basename(name) === 'parallel-binary-search_1.cpp') checkOverallBinarySearch(run);
   if (basename(name) === 'binary-search_1.cpp') {
     const cases = [[[7], 7], [[7], 3], [[7], 10], [[2, 4], 4], [[2, 4], 2], [[-1, 0, 0, 0, 1], 0],
