@@ -1,0 +1,66 @@
+<div id="pt-demo" role="group" tabindex="0" aria-label="点分树递归选择重心和动态最近点演示">
+<style>
+#pt-demo{margin:1em 0;padding:12px;border:1px solid var(--edge);border-radius:8px;background:var(--panel);color:var(--ink);font-variant-numeric:tabular-nums}
+#pt-demo svg{display:block;width:100%;max-width:520px;height:auto;margin:auto}
+#pt-demo text{fill:var(--title);font:600 16px system-ui,sans-serif;text-anchor:middle}
+#pt-demo path{fill:none;stroke:var(--muted);stroke-width:2}
+#pt-demo circle{fill:var(--bg);stroke:var(--muted);stroke-width:2}
+#pt-demo .pt-centroid circle{fill:var(--mint);stroke:var(--green);stroke-width:4}
+#pt-demo .pt-marked circle{fill:#ffe7a8;stroke:#b7791f;stroke-width:3}
+#pt-demo .pt-query circle{stroke:#c53030;stroke-width:4}
+#pt-demo .pt-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+#pt-demo button{border:1px solid var(--muted);border-radius:6px;padding:5px 12px;min-height:38px;background:var(--bg);color:var(--ink);font-size:15px}
+#pt-demo button:hover:not(:disabled){background:var(--mint)}
+#pt-demo button:disabled{opacity:.55}
+#pt-demo:focus-visible,#pt-demo button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+#pt-demo small{font-size:14px;color:var(--muted)}
+</style>
+<div class="pt-row"><button type="button" data-back>上一步</button><button type="button" data-next>下一步</button><button type="button" data-reset>重置</button><button type="button" data-mark>标记当前点</button></div>
+<small>步骤展示重心递归；标记后查询点 4 的最近距离。</small>
+<svg viewBox="0 0 430 190" role="img" aria-labelledby="pt-title pt-desc">
+<title id="pt-title">点分树递归与最近标记点</title>
+<desc id="pt-desc">当前步骤显示被选为重心的点和已标记的点。</desc>
+<path d="M215 35L95 92M215 35L335 92M95 92L55 150M95 92L135 150M335 92L295 150M335 92L375 150"/>
+<g data-node="1" transform="translate(215 35)"><circle r="21"/><text y="6">1</text></g>
+<g data-node="2" transform="translate(95 92)"><circle r="21"/><text y="6">2</text></g>
+<g data-node="3" transform="translate(335 92)"><circle r="21"/><text y="6">3</text></g>
+<g data-node="4" transform="translate(55 150)"><circle r="21"/><text y="6">4</text></g>
+<g data-node="5" transform="translate(135 150)"><circle r="21"/><text y="6">5</text></g>
+<g data-node="6" transform="translate(295 150)"><circle r="21"/><text y="6">6</text></g>
+<g data-node="7" transform="translate(375 150)"><circle r="21"/><text y="6">7</text></g>
+</svg>
+<div aria-live="polite" aria-atomic="true"><strong data-info>第 1 步：选择 1 为当前连通块重心。</strong><div data-result>尚未标记点。</div></div>
+<script>
+(() => {
+  const box = document.getElementById('pt-demo');
+  const steps = [1, 2, 4, 3, 6];
+  let step = 0;
+  const marked = new Set();
+  const get = s => box.querySelector(s);
+  function draw() {
+    const centroid = steps[step];
+    for (const g of box.querySelectorAll('[data-node]')) {
+      const u = Number(g.dataset.node);
+      g.setAttribute('class', u === centroid ? 'pt-centroid' : marked.has(u) ? 'pt-marked' : u === 4 ? 'pt-query' : '');
+    }
+    get('[data-info]').textContent = `第 ${step + 1} / ${steps.length} 步：选择 ${centroid} 为当前连通块重心。`;
+    const result = marked.size ? `已标记：${[...marked].sort((a,b) => a-b).join('、')}；查询点 4 的最近距离为 ${Math.min(...[...marked].map(u => Math.abs(u - 4)))}（示意）。` : '尚未标记点。';
+    get('[data-result]').textContent = result;
+    get('[data-back]').disabled = step === 0;
+    get('[data-next]').disabled = step === steps.length - 1;
+    get('[data-mark]').textContent = marked.has(4) ? '取消标记点 4' : '标记点 4';
+    get('#pt-desc').textContent = get('[data-info]').textContent + result;
+  }
+  get('[data-back]').onclick = () => { step = Math.max(0, step - 1); draw(); };
+  get('[data-next]').onclick = () => { step = Math.min(steps.length - 1, step + 1); draw(); };
+  get('[data-reset]').onclick = () => { step = 0; marked.clear(); draw(); };
+  get('[data-mark]').onclick = () => { marked.has(4) ? marked.delete(4) : marked.add(4); draw(); };
+  box.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') get('[data-back]').click();
+    if (e.key === 'ArrowRight') get('[data-next]').click();
+    if (e.key === 'Home') get('[data-reset]').click();
+  });
+  draw();
+})();
+</script>
+</div>

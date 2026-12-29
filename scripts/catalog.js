@@ -15,7 +15,7 @@ export const groups = [
     t('heap', '堆与优先队列'), t('dsu', '并查集'), t('fenwick', '树状数组'), t('segment-tree', '线段树'), t('segment-tree-beats', '吉司机线段树'),
     t('segment-tree-divide', '线段树分治'), t('li-chao', '李超线段树'), t('segment-merge', '线段树合并与分裂'),
     t('sparse-table', 'ST 表'), t('cartesian-tree', '笛卡尔树'), t('treap', 'Treap'), t('splay', 'Splay'), t('binary-trie', '01 字典树'),
-    t('persistent', '可持久化数据结构'), t('hash-table', '哈希表'), t('block-decomposition', '分块'), t('mo-algorithm', '莫队算法'),
+    t('persistent', '可持久化数据结构'), t('hash-table', '哈希表'), t('block-decomposition', '分块'), t('mo-algorithm', '莫队算法'), t('dsu-on-tree', '树上启发式合并'), t('hld-advanced', '树链剖分进阶'),
     t('lct', 'Link-Cut Tree'), t('hld', '树链剖分'), t('persistent-segment', '主席树'), t('mergeable-heap', '可并堆'),
     t('rollback-dsu', '可撤销并查集'), t('weighted-dsu', '带权并查集'), t('bitset', '位集与 bitset'), t('odt', '珂朵莉树')
   ]],
@@ -36,7 +36,7 @@ export const groups = [
     t('matching', '二分图匹配'), t('flow', '网络流'), t('min-cost-flow', '最小费用最大流'), t('cut', '割与最小割'),
     t('bridge', '割点、桥与双连通分量'), t('euler', '欧拉图'), t('tree-diameter', '树的直径'), t('centroid', '点分治'),
     t('virtual-tree', '虚树'), t('functional-graph', '基环树与函数图'), t('tree-hash', '树哈希'), t('lca', '最近公共祖先（LCA）'),
-    t('dfs-order', 'DFS 序与欧拉序'), t('tree-difference', '树上差分'), t('dsu-on-tree', '树上启发式合并'), t('centroid-node', '树的重心'),
+    t('dfs-order', 'DFS 序与欧拉序'), t('tree-difference', '树上差分'), t('tree-difference-advanced', '树上差分进阶'), t('centroid-node', '树的重心'), t('point-tree', '点分树'),
     t('dijkstra', 'Dijkstra 算法'), t('bellman-ford', 'Bellman–Ford 与 SPFA'), t('floyd', 'Floyd 算法'), t('zero-one-bfs', '0-1 BFS'),
     t('kruskal', 'Kruskal 与 Prim'), t('kruskal-tree', 'Kruskal 重构树'), t('dinic', 'Dinic 算法'), t('hungarian', '匈牙利算法'), t('blossom', '带花树算法')
   ]],
@@ -47,11 +47,11 @@ export const groups = [
     t('minimal-rotation', '最小表示法'), t('lyndon', 'Lyndon 分解')
   ]],
   ['数学', 'sigma', [
-    t('gcd', '最大公约数'), t('exgcd', '扩展欧几里得算法'), t('fast-power', '快速幂'), t('mod-inverse', '逆元'),
+    t('gcd', '最大公约数'), t('exgcd', '扩展欧几里得与线性丢番图方程'), t('fast-power', '快速幂'), t('mod-inverse', '模运算与逆元'),
     t('sieve', '素数筛法'), t('factorization', '质因数分解'), t('euler-totient', '欧拉函数'), t('mobius', '莫比乌斯函数'),
     t('crt', '中国剩余定理'), t('combination', '排列与组合'), t('lucas', 'Lucas 定理'), t('matrix', '矩阵快速幂'),
     t('polynomial', '多项式'), t('fft', '快速傅里叶变换（FFT）'), t('ntt', '数论变换（NTT）'), t('gaussian', '高斯消元'), t('game-theory', '组合博弈'),
-    t('linear-basis', '异或线性基'), t('mobius-inversion', '莫比乌斯反演'), t('harmonic', '数论分块'), t('du-sieve', '杜教筛'),
+    t('linear-basis', '异或线性基'), t('harmonic', '数论分块'), t('du-sieve', '杜教筛'),
     t('catalan', '卡特兰数'), t('stirling', '斯特林数'), t('generating-function', '生成函数'), t('probability', '概率与期望'),
     t('fwt', '快速沃尔什变换（FWT）'), t('lagrange', '拉格朗日插值'), t('sg', 'SG 函数与 Nim 游戏')
   ]],
@@ -167,6 +167,18 @@ export const pages = [
   { id: 'min-cost-flow', file: 'min-cost-flow.html', section: '图论', title: '最小费用最大流', english: 'Minimum-Cost Maximum Flow', level: '高阶', prereq: '网络流、Bellman–Ford、Dijkstra', time: 42, tags: '最小费用最大流 费用流 残量费用 最短增广路 势函数', summary: '在最大化流量的前提下最小化总费用，用残量最短路决定怎样增广。', tip: '撤回一单位原边流量要扣回原来的费用，所以反向残量边的费用取相反数。' },
   { id: 'sam', file: 'sam.html', section: '字符串', title: '后缀自动机', english: 'Suffix Automaton', level: '专题', prereq: '字符串、集合、有向图', time: 36, tags: 'SAM Suffix Automaton endpos 后缀链接 clone 克隆 不同子串', summary: '用有向图表示字符串的全部子串，统计不同子串的个数和出现次数。', tip: '区分字符转移和后缀链接：前者对应在末尾添加字符，后者对应取后缀。' },
   { id: 'splay', file: 'splay.html', section: '数据结构', title: 'Splay', english: 'Splay Tree', level: '专题', prereq: '二叉搜索树、二叉树旋转、对数', time: 39, tags: 'Splay 伸展树 平衡树 旋转 单旋 同向双旋 异向双旋 均摊复杂度 区间翻转', summary: '通过旋转把访问的结点移到根，分析一系列操作的总开销，并把序列中的一段转成可整体翻转的子树。', tip: '同向双旋先转父结点；异向双旋先转目标结点。每次旋转都要更新父子关系和子树大小。' },
+  { id: 'tree-difference-advanced', file: 'tree-difference-advanced.html', section: '图论', title: '树上差分进阶', english: 'Advanced Tree Difference', level: '专题', prereq: '树上差分、LCA、DFS 序', time: 32, tags: '树上差分 路径加 点权 边权', summary: '区分点权和边权路径加法的端点记录，扩展到逐点统计路径贡献。', tip: '先确定最后汇总的是点还是边，再决定 LCA 附近的扣减位置。' },
+  { id: 'hld-advanced', file: 'hld-advanced.html', section: '数据结构', title: '树链剖分进阶', english: 'Advanced Heavy-Light Decomposition', level: '专题', prereq: '树链剖分、线段树、DFS 序', time: 39, tags: '树链剖分 最大子段和 路径合并 正向 反向', summary: '在线维护树上路径的最大子段和，处理分链查询时区间信息的方向。', tip: '反向经过一段链时，必须交换最大前缀和最大后缀。' },
+  { id: 'virtual-tree', file: 'virtual-tree.html', section: '图论', title: '虚树', english: 'Virtual Tree', level: '专题', prereq: 'LCA、DFS 序、栈', time: 34, tags: '虚树 关键点 LCA DFS序 关键点树', summary: '只保留给定关键点及其必要 LCA，把一次树上查询压缩到关键点规模。', tip: '按 DFS 序排序关键点，再用相邻点的 LCA 补齐虚树节点。' },
+  { id: 'functional-graph', file: 'functional-graph.html', section: '图论', title: '基环树与函数图', english: 'Functional Graphs', level: '专题', prereq: '图的存储、倍增、环', time: 36, tags: '函数图 基环树 环上倍增 拓扑剥离 跳跃', summary: '分解每个点恰有一条出边的图，分别处理树枝、环和沿出边跳跃。', tip: '先判断两个点是否属于同一环或同一棵入树，再决定距离公式。' },
+  { id: 'dsu-on-tree', file: 'dsu-on-tree.html', section: '数据结构', title: '树上启发式合并', english: 'DSU on Tree', level: '专题', prereq: '树形 DP、DFS 序、子树', time: 34, tags: '树上启发式合并 DSU on Tree 颜色统计 轻重儿子', summary: '保留重儿子子树的统计，清除轻儿子统计，在近似线性对数时间内回答子树频次问题。', tip: '先处理轻儿子并清空，再保留重儿子，最后加入所有轻子树和当前点。' },
+  { id: 'exgcd', file: 'exgcd.html', section: '数学', title: '扩展欧几里得与线性丢番图方程', english: 'Extended Euclidean Algorithm', level: '专题', prereq: '最大公约数、递归、整数除法', time: 28, tags: '扩展欧几里得 exgcd 线性丢番图 方程 逆元', summary: '求出 ax+by=gcd(a,b) 的一组系数，并判断和构造整数线性方程的解。', tip: '先检查 gcd 是否整除右端，再用通解处理边界或范围限制。' },
+  { id: 'mod-inverse', file: 'mod-inverse.html', section: '数学', title: '模运算与逆元', english: 'Modular Inverses', level: '专题', prereq: '最大公约数、快速幂、模运算', time: 27, tags: '模运算 逆元 费马小定理 扩展欧几里得 组合数', summary: '区分逆元存在条件，比较扩展欧几里得和费马方法，并预处理组合数。', tip: '只有 a 与模数互质时，a 才有模逆元。' },
+  { id: 'crt', file: 'crt.html', section: '数学', title: '中国剩余定理', english: 'Chinese Remainder Theorem', level: '专题', prereq: '扩展欧几里得、同余、模运算', time: 31, tags: 'CRT 中国剩余定理 同余方程 非互质 合并', summary: '合并多个同余方程，覆盖模数互质与不互质时的相容判定。', tip: '非互质模数必须先检查两个余数之差是否被 gcd 整除。' },
+  { id: 'linear-basis', file: 'linear-basis.html', section: '数学', title: '异或线性基', english: 'XOR Linear Basis', level: '专题', prereq: '位运算、线性代数直觉、贪心', time: 32, tags: '线性基 异或 最大异或 可表示 第k小', summary: '用按最高位消元的基向量表示异或集合，求最大值、可表示性和第 k 小异或值。', tip: '插入向量时从最高位向下消元；是否满秩决定能否直接按秩定位第 k 小。' },
+  { id: 'point-tree', file: 'point-tree.html', section: '图论', title: '点分树', english: 'Centroid Tree', level: '专题', prereq: '点分治、树的重心、LCA', time: 36, tags: '点分树 重心分解 动态最近点 距离查询', summary: '保留点分治层级，支持动态标记与查询离某个点最近的已标记点。', tip: '更新和查询都沿点分树祖先走，并用原树距离合并候选。' },
+  { id: 'li-chao', file: 'li-chao.html', section: '数据结构', title: '李超线段树', english: 'Li Chao Tree', level: '专题', prereq: '线段树、一次函数、区间分解', time: 35, tags: '李超线段树 直线 线段 单点最值', summary: '用线段树维护有效范围不同的直线，在指定横坐标查询最大值。', tip: '保留中点取值较大的直线，再判断另一条直线在哪个子区间仍有机会取胜。' },
+  { id: 'segment-tree-beats', file: 'segment-tree-beats.html', section: '数据结构', title: '吉司机线段树', english: 'Segment Tree Beats', level: '专题', prereq: '线段树、懒标记、区间和', time: 37, tags: 'Segment Tree Beats 区间取最小值 严格次大值 区间和', summary: '维护最大值、严格次大值和最大值次数，支持区间取最小值及区间求和。', tip: '新上限等于严格次大值时，必须递归更新并重新合并。' },
   { id: 'roadmap', file: 'roadmap.html', section: '学习路线', title: '学习路线', time: 4, tip: '不必按目录顺序读完。能独立解决一个小问题，就可以试着往前走一步。' },
   { id: 'home', file: 'index.html', section: '首页', title: '首页' }
 ];

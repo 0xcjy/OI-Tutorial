@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 330" role="img" aria-labelledby="title desc">
+  <title id="title">李超线段树中点胜者与递归方向</title>
+  <desc id="desc">两条直线在中点左侧相交。深蓝直线在区间中点胜出并保存在父结点；橙色直线只在左半区间可能胜出，因此只递归到左孩子。</desc>
+  <style>
+    .bg { fill: #fff; }
+    .axis { stroke: #475569; stroke-width: 2; }
+    .grid { stroke: #cbd5e1; stroke-dasharray: 4 5; }
+    .winner { stroke: #1769aa; stroke-width: 4; }
+    .candidate { stroke: #d97706; stroke-width: 4; }
+    .txt { fill: #172033; font: 17px sans-serif; }
+    .small { fill: #334155; font: 14px sans-serif; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #111827; }
+      .axis { stroke: #cbd5e1; }
+      .grid { stroke: #475569; }
+      .txt { fill: #f8fafc; }
+      .small { fill: #cbd5e1; }
+    }
+  </style>
+  <rect class="bg" width="720" height="330" rx="12"/>
+  <line class="axis" x1="75" y1="275" x2="665" y2="275"/>
+  <line class="axis" x1="75" y1="275" x2="75" y2="35"/>
+  <line class="grid" x1="370" y1="55" x2="370" y2="275"/>
+  <line class="winner" x1="100" y1="225" x2="640" y2="70"/>
+  <line class="candidate" x1="100" y1="70" x2="640" y2="240"/>
+  <circle cx="370" cy="148" r="6" fill="#1769aa"/>
+  <text class="txt" x="390" y="70">结点保存：中点胜者</text>
+  <text class="txt" x="390" y="230">待递归候选</text>
+  <text class="small" x="340" y="300">中点 m</text>
+  <text class="small" x="96" y="300">左端点 l</text>
+  <text class="small" x="595" y="300">右端点 r</text>
+  <text class="small" x="101" y="55">候选在左端胜出</text>
+  <text class="small" x="395" y="175">右半区由中点胜者覆盖</text>
+</svg>

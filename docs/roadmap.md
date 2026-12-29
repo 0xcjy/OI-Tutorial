@@ -17,7 +17,9 @@
 
 - **离线分治**：理解[分治](divide.html)中如何在归并时统计逆序对后，学 [CDQ 分治](cdq.html)怎样在合并时统计跨区间的贡献。如果操作有已知的有效时间段，先学[可撤销并查集](rollback-dsu.html)，再读[线段树分治](segment-tree-divide.html)，处理既加边又删边的连通性询问。
 - **树上路径统计**：先学习[树的重心](centroid-node.html)怎样控制删点后各块的规模，再用[点分治](centroid.html)给路径分组。
-- **带费用的网络流**：理解[网络流](flow.html)中反向残量边的作用后，再读[最小费用最大流](min-cost-flow.html)，看怎样在改变流量分配时同时计算费用。
+- **树上高级结构**：在[树上差分](tree-difference.html)之后学习[树上差分进阶](tree-difference-advanced.html)的点权与边权路径加法；需要在线维护复杂路径信息时学习[树链剖分进阶](hld-advanced.html)。若每次只给少量关键点，使用[虚树](virtual-tree.html)压缩一次树上问题；若每个点只有一条出边，学习[基环树与函数图](functional-graph.html)。子树统计则可用[树上启发式合并](dsu-on-tree.html)，动态最近点查询可用[点分树](point-tree.html)。
+- **数论工具**：先学[扩展欧几里得与线性丢番图方程](exgcd.html)，再按模数是否互质选择[模运算与逆元](mod-inverse.html)或[中国剩余定理](crt.html)。若题目只涉及异或和，学习[异或线性基](linear-basis.html)维护可表示集合。
+- **线段树专题**：要在指定横坐标求多条直线或线段的最大值，用[李超线段树](li-chao.html)；要将区间内超过上限的元素截断并查询区间和，用[吉司机线段树](segment-tree-beats.html)。
 - **几何点对**：求最远点对时，可以先做凸包，再用[旋转卡壳](rotating-calipers.html)筛选候选点；求[最近点对](closest-pair.html)则对全部点分治，不能只看凸包。
 - **字符串的子串结构**：用[后缀数组与 LCP](suffix-array.html)按字典序整理后缀，或用[后缀自动机](sam.html)统计不同子串及其出现次数。若关心子串是否为回文，可学 [Manacher](manacher.html) 怎样计算各中心的回文半径。
 

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 230" role="img" aria-labelledby="title desc">
+  <title id="title">线性基主元消元</title>
+  <desc id="desc">依次插入二进制数 3 和 6，得到主元 3 与 6；整理时把 6 与 3 异或得到 5，低位主元 3 和高位主元 5 按序生成四种结果。</desc>
+  <rect width="640" height="230" fill="#f7fafc"/>
+  <g font-family="sans-serif" fill="#16212b">
+    <text x="24" y="40" font-size="20" font-weight="700">插入 3 (011) 与 6 (110)</text>
+    <text x="34" y="88" font-size="18">整理：6 (110) XOR 3 (011)</text>
+    <path d="M280 82 H380" stroke="#16827a" stroke-width="3" marker-end="url(#a)"/>
+    <text x="410" y="88" font-size="20" font-weight="700">5 (101)</text>
+    <text x="34" y="137" font-size="17">插入阶段：bit 2 → 6，bit 1 → 3</text>
+    <text x="34" y="169" font-size="17">整理后：bit 1 → 3，bit 2 → 5</text>
+    <text x="34" y="201" font-size="17">组合结果：0、3、5、6</text>
+    <text x="410" y="201" font-size="15" fill="#c44536">主元最高位不同</text>
+  </g>
+  <defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8" fill="#16827a"/></marker></defs>
+  <style>@media (prefers-color-scheme: dark) { rect { fill: #17212b } text { fill: #ecf2f7 } }</style>
+</svg>

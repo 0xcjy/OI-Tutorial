@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 210" role="img" aria-labelledby="title desc">
+  <title id="title">中国剩余定理合并周期</title>
+  <desc id="desc">模 6 余 2 与模 9 余 5 在 14 相交，公共解每隔最小公倍数 18 重复。</desc>
+  <rect width="640" height="210" fill="#f7fafc"/>
+  <g font-family="sans-serif" fill="#16212b">
+    <text x="24" y="36" font-size="20" font-weight="700">两组候选整数</text>
+    <text x="28" y="86" font-size="17">x ≡ 2 (mod 6)</text>
+    <text x="210" y="86" font-size="17">2</text><text x="270" y="86" font-size="17">8</text><text x="330" y="86" font-size="17">14</text><text x="405" y="86" font-size="17">20</text>
+    <text x="28" y="135" font-size="17">x ≡ 5 (mod 9)</text>
+    <text x="210" y="135" font-size="17">5</text><text x="270" y="135" font-size="17">14</text><text x="330" y="135" font-size="17">23</text><text x="405" y="135" font-size="17">32</text>
+    <circle cx="346" cy="80" r="27" fill="none" stroke="#c44536" stroke-width="3"/>
+    <circle cx="286" cy="129" r="27" fill="none" stroke="#c44536" stroke-width="3"/>
+    <text x="470" y="105" font-size="17" font-weight="700">公共解：14 + 18t</text>
+    <text x="28" y="185" font-size="15" fill="#425563">相容时交点按 lcm(6, 9) = 18 重复。</text>
+  </g>
+  <style>@media (prefers-color-scheme: dark) { rect { fill: #17212b } text { fill: #ecf2f7 } }</style>
+</svg>

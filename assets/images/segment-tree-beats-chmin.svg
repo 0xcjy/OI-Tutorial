@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" role="img" aria-labelledby="title desc">
+  <title id="title">严格次大值以下的区间截断</title>
+  <desc id="desc">区间中的最大值 9 出现两次，严格次大值为 7。上限 8 满足 7 小于 8 小于 9，因此只将两个 9 改成 8，区间和从 31 降到 29。</desc>
+  <style>
+    .bg { fill: #fff; }
+    .text { fill: #172033; font: 18px sans-serif; }
+    .small { fill: #344054; font: 15px sans-serif; }
+    .cell { fill: #f1f5f9; stroke: #475467; stroke-width: 2; }
+    .top { fill: #fff1cc; stroke: #b54708; stroke-width: 3; }
+    .line { stroke: #344054; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+    .em { fill: #b54708; font-weight: 700; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #101828; }
+      .text { fill: #f2f4f7; }
+      .small { fill: #d0d5dd; }
+      .cell { fill: #1d2939; stroke: #98a2b3; }
+      .top { fill: #4a2c12; stroke: #fdb022; }
+      .line { stroke: #d0d5dd; }
+      .em { fill: #fdb022; }
+    }
+  </style>
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+      <path d="M0,0 L8,4.5 L0,9" fill="none" stroke="context-stroke" stroke-width="1.5" />
+    </marker>
+  </defs>
+  <rect class="bg" x="0" y="0" width="760" height="320" rx="12" />
+  <text class="text" x="28" y="38">完整覆盖：把每项截到 x = 8</text>
+  <text class="small" x="28" y="75">截断前</text>
+  <rect class="cell" x="28" y="90" width="90" height="54" rx="8" />
+  <rect class="cell" x="128" y="90" width="90" height="54" rx="8" />
+  <rect class="top" x="228" y="90" width="90" height="54" rx="8" />
+  <rect class="cell" x="328" y="90" width="90" height="54" rx="8" />
+  <rect class="top" x="428" y="90" width="90" height="54" rx="8" />
+  <text class="text" x="62" y="124">7</text>
+  <text class="text" x="162" y="124">2</text>
+  <text class="em" x="262" y="124">9</text>
+  <text class="text" x="362" y="124">4</text>
+  <text class="em" x="462" y="124">9</text>
+  <text class="small" x="540" y="108">max1 = 9</text>
+  <text class="small" x="540" y="132">max2 = 7，次数 = 2</text>
+  <text class="small" x="28" y="177">7 &lt; 8 &lt; 9，安全：只有最大值组改变</text>
+  <path class="line" d="M275 190 L275 220" />
+  <text class="small" x="28" y="244">截断后</text>
+  <rect class="cell" x="28" y="255" width="90" height="48" rx="8" />
+  <rect class="cell" x="128" y="255" width="90" height="48" rx="8" />
+  <rect class="top" x="228" y="255" width="90" height="48" rx="8" />
+  <rect class="cell" x="328" y="255" width="90" height="48" rx="8" />
+  <rect class="top" x="428" y="255" width="90" height="48" rx="8" />
+  <text class="text" x="62" y="286">7</text>
+  <text class="text" x="162" y="286">2</text>
+  <text class="em" x="262" y="286">8</text>
+  <text class="text" x="362" y="286">4</text>
+  <text class="em" x="462" y="286">8</text>
+  <text class="small" x="540" y="270">sum：31 → 29</text>
+  <text class="small" x="540" y="294">31 − (9 − 8) × 2</text>
+</svg>
