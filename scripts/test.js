@@ -1257,6 +1257,66 @@ function checkRollbackDsu(run) {
 }
 
 const built = new Map(pages.map(p => [p.file, read(`dist/${p.file}`)]));
+function checkRevisedLessons(file, run) {
+  const verify = (header, ops, answers) => {
+    assert.equal(run([...header, ...ops, ''].join('\n')), [...answers, ''].join('\n'), file);
+  };
+  if (file === 'functional-graph_1.cpp') {
+    const to = [0, 2, 3, 1, 3, 4, 2, 7, 7], ops = [], answers = [];
+    for (let x = 1; x <= 8; ++x) {
+      const first = new Map();
+      for (let u = x; !first.has(u); u = to[u]) first.set(u, first.size);
+      for (let y = 1; y <= 8; ++y) {
+        ops.push(`D ${x} ${y}`);
+        answers.push(first.get(y) ?? -1);
+      }
+    }
+    verify([8, to.slice(1).join(' '), ops.length], ops, answers);
+  }
+  if (file === 'virtual-tree_1.cpp') {
+    // An edge is necessary exactly when deleting it separates two selected vertices.
+    const parent = [0, 0, 1, 1, 2, 2, 4, 3, 3], edges = [], sides = [];
+    for (let u = 2; u <= 8; ++u) {
+      edges.push(`${parent[u]} ${u}`);
+      let side = 0;
+      for (let v = 1; v <= 8; ++v) {
+        let w = v;
+        while (w && w !== u) w = parent[w];
+        if (w) side |= 1 << (v - 1);
+      }
+      sides.push(side);
+    }
+    const ops = [], answers = [];
+    for (let mask = 1; mask < 256; ++mask) {
+      const keys = [1,2,3,4,5,6,7,8].filter(u => mask & (1 << (u - 1)));
+      ops.push([keys.length, ...keys].join(' '));
+      answers.push(sides.filter(side => (mask & side) && (mask & ~side)).length);
+    }
+    verify([`8 ${ops.length}`, ...edges], ops, answers);
+  }
+  if (file === 'dsu-on-tree_1.cpp') {
+    verify([7, '3 1 2 1 2 3 2'], ['1 2', '1 3', '2 4', '2 5', '3 6', '3 7'], ['2 1 2 1 2 3 2']);
+    verify([3, '3 2 1'], ['1 2', '1 3'], ['1 2 1']);
+  }
+  if (file === 'hld-advanced_1.cpp') {
+    verify(['5 5', '1 -2 3 4 -1', '1 2', '1 3', '2 4', '2 5'],
+      ['Q 4 3', 'Q 3 4', 'C 2 -5', 'Q 2 5', 'Q 2 2'], [6, 6, -1, -5]);
+  }
+  if (file === 'tree-difference-advanced_1.cpp') {
+    verify(['3 2', '2 3', '2 1'], ['2 2 7', '1 3 -2'], ['-2 5 -2', '-2 -2']);
+  }
+  if (file === 'crt_1.cpp') {
+    verify([2], ['-1 6', '2 9'], ['11 18']);
+    verify([2], ['0 6', '1 9'], ['NO']);
+  }
+  if (file === 'segment-tree-beats_1.cpp') {
+    verify(['5 7', '7 2 9 4 9'], ['1 1 5 8', '1 1 3 6', '2 1 5', '2 1 1', '1 1 5 6', '1 1 5 -2', '2 1 5'], [26, 6, -10]);
+  }
+  if (file === 'li-chao_1.cpp') {
+    verify([9], ['2 1', '1 2 2 0 -3', '2 2', '1 1 1000000 1 0', '1 1 1000000 2 -500000', '2 499999', '2 500000', '2 500001', '2 1000000'], ['EMPTY', -3, 499999, 500000, 500002, 1500000]);
+  }
+}
+
 const ranks = pages.filter(p => p.level).map(p => difficulty(p.level).rank);
 assert.deepEqual([...new Set(ranks)], [1, 2, 3, 4, 5, 6, 7, 8], '难度档位或排序不一致');
 assert.ok(ranks.every((rank, i) => i === 0 || ranks[i - 1] <= rank), '文章难度未按升序排列');
@@ -1330,6 +1390,7 @@ for (const name of sources) {
     assert.equal(run(read(`${sample}.in`)), read(`${sample}.ans`));
     console.log(`${name} ${std} 编译与样例通过`);
   }
+  checkRevisedLessons(basename(name), run);
   checkGraphLessons(name, run);
   checkBatchLessons(name, run);
   checkTreeLessons(name, run);

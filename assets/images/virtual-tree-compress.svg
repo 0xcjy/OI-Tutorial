@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 241" role="img" aria-labelledby="t d">
+<title id="t">压缩原树路径</title><desc id="d">关键点为 4、3。删除中间点 2 后，虚边 1 到 4 长度为 2。</desc>
+<style>
+svg{background:#f5f8fc;color:#19344d;--mark:#a13b10;--fill:#ffead9;--bg:#fff;--line:#456681}
+@media(prefers-color-scheme:dark){svg{background:#162434;color:#edf6ff;--mark:#ffbc87;--fill:#482d1d;--bg:#20354a;--line:#a0bcd2}}
+text{font:16px sans-serif;text-anchor:middle;fill:currentColor}
+path,circle,rect{stroke:var(--line);stroke-width:2;fill:var(--bg)}
+.hot{stroke:var(--mark);fill:var(--fill);stroke-width:2.5}
+text.hot{stroke:none;fill:var(--mark);font-weight:bold}
+</style>
+<text x="87" y="26" class="">原树</text>
+<text x="268" y="26" class="">虚树</text>
+<path d="M87 56L50.17 105.37"/>
+<path d="M87 56L122.98 105.27"/>
+<path d="M40 119L40.00 164.00"/>
+<circle cx="87" cy="56" r="16" class=""/>
+<text x="87" y="62" class="">1</text>
+<circle cx="40" cy="119" r="16" class=""/>
+<text x="40" y="125" class="">2</text>
+<circle cx="133" cy="119" r="16" class="hot"/>
+<text x="133" y="125" class="hot">3</text>
+<circle cx="40" cy="181" r="16" class="hot"/>
+<text x="40" y="187" class="hot">4</text>
+<path d="M268 56L226.09 165.13"/>
+<path d="M268 56L303.98 105.27"/>
+<circle cx="268" cy="56" r="16" class=""/>
+<text x="268" y="62" class="">1</text>
+<circle cx="220" cy="181" r="16" class="hot"/>
+<text x="220" y="187" class="hot">4</text>
+<circle cx="314" cy="119" r="16" class="hot"/>
+<text x="314" y="125" class="hot">3</text>
+<text x="218" y="116" class="hot">长 2</text>
+<text x="320" y="78" class="hot">长 1</text>
+<text x="180" y="225" class="">关键点 4、3　｜　保留分叉点 1</text>
+</svg>

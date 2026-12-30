@@ -45,6 +45,33 @@ try {
     }
   }
   await size(360);
+  await page.goto(pathToFileURL('dist/virtual-tree.html').href);
+  const vt = key => $(`#vt-demo [data-${key}]`);
+  for (const [steps, edges, length] of [[4, 2, 3], [6, 3, 3], [2, 1, 1]]) {
+    if (steps === 6) await $('#vt-demo input[value="2"]').check();
+    if (steps === 2) await $('#vt-demo input[value="3"]').uncheck();
+    for (let i = 0; i < steps; ++i) await vt('next').click();
+    assert.ok(await vt('next').isDisabled());
+    assert.equal(await vt('tree').locator('line').count(), 3 + edges);
+    assert.ok((await vt('stack').innerText()).endsWith(`总长度 ${length}`));
+    await vt('back').click();
+    assert.ok(await vt('next').isEnabled());
+  }
+  await vt('reset').click();
+  assert.ok(await vt('back').isDisabled());
+  await page.goto(pathToFileURL('dist/point-tree.html').href);
+  const pt = key => $(`#pt-demo [data-${key}]`);
+  for (const [i, distance] of [2, 1, 2, 0, 3, 3, 4].entries()) {
+    await pt('reset').click();
+    for (let k = 0; k < i; ++k) await pt('next').click();
+    await pt('mark').click();
+    assert.ok((await pt('result').innerText()).endsWith(`最短距离为 ${distance}。`));
+  }
+  await pt('back').click();
+  await pt('mark').click();
+  assert.match(await pt('result').innerText(), /最短距离为 3。/);
+  await pt('reset').click();
+  assert.match(await pt('result').innerText(), /−1/);
   await page.goto(pathToFileURL('dist/topological-sort.html').href);
   const pick = u => $(`.topo-demo [data-pick="${u}"]`);
   const topo = selector => $(`.topo-demo ${selector}`);

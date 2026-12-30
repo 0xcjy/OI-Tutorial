@@ -1,6 +1,4 @@
-#include <algorithm>
 #include <iostream>
-#include <queue>
 
 constexpr int MAXN = 200005;
 constexpr int LOG = 60;
@@ -8,7 +6,7 @@ constexpr int LOG = 60;
 int n, q;
 int to[MAXN], indeg[MAXN], depth[MAXN];
 int cycle_id[MAXN], cycle_pos[MAXN], cycle_len[MAXN];
-int up[LOG][MAXN];
+int up[LOG][MAXN], peeled[MAXN];
 
 int jump(int x, unsigned long long k) {
   for (int j = 0; j < LOG; ++j) {
@@ -20,26 +18,20 @@ int jump(int x, unsigned long long k) {
 int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
-
   std::cin >> n;
   for (int i = 1; i <= n; ++i) {
     std::cin >> to[i];
     ++indeg[to[i]];
   }
-
-  std::queue<int> que;
+  int peeled_cnt = 0;
   for (int i = 1; i <= n; ++i) {
-    if (indeg[i] == 0) que.push(i);
+    if (indeg[i] == 0) peeled[peeled_cnt++] = i;
   }
-  int peeled[MAXN], peeled_cnt = 0;
-  while (!que.empty()) {
-    int u = que.front();
-    que.pop();
-    peeled[peeled_cnt++] = u;
+  for (int i = 0; i < peeled_cnt; ++i) {
+    int u = peeled[i];
     int v = to[u];
-    if (--indeg[v] == 0) que.push(v);
+    if (--indeg[v] == 0) peeled[peeled_cnt++] = v;
   }
-
   int components = 0;
   for (int i = 1; i <= n; ++i) {
     if (indeg[i] != 0 && cycle_id[i] == 0) {
@@ -59,14 +51,12 @@ int main() {
     depth[u] = depth[to[u]] + 1;
     cycle_id[u] = cycle_id[to[u]];
   }
-
   for (int i = 1; i <= n; ++i) up[0][i] = to[i];
   for (int j = 1; j < LOG; ++j) {
     for (int i = 1; i <= n; ++i) {
       up[j][i] = up[j - 1][up[j - 1][i]];
     }
   }
-
   std::cin >> q;
   while (q--) {
     char op;
@@ -78,17 +68,16 @@ int main() {
       std::cout << jump(x, k) << '\n';
       continue;
     }
-
     int x, y;
     std::cin >> x >> y;
     if (cycle_id[x] != cycle_id[y]) {
       std::cout << -1 << '\n';
-    } else if (depth[x] >= depth[y] && jump(x, depth[x] - depth[y]) == y) {
-      std::cout << depth[x] - depth[y] << '\n';
     } else if (depth[y] > 0) {
-      std::cout << -1 << '\n';
+      int d = depth[x] - depth[y];
+      std::cout << (d >= 0 && jump(x, d) == y ? d : -1) << '\n';
     } else {
-      int distance = cycle_pos[y] - cycle_pos[x];
+      int entry = jump(x, depth[x]);
+      int distance = cycle_pos[y] - cycle_pos[entry];
       if (distance < 0) distance += cycle_len[cycle_id[x]];
       std::cout << depth[x] + distance << '\n';
     }

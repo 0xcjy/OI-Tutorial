@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 285" role="img" aria-labelledby="t d">
+<title id="t">祖先栈的变化</title><desc id="d">处理 3 时先弹出 4，再弹出 2，保留 1 并连接 1 到 3。</desc>
+<style>
+svg{background:#f5f8fc;color:#19344d;--mark:#a13b10;--fill:#ffead9;--bg:#fff;--line:#456681}
+@media(prefers-color-scheme:dark){svg{background:#162434;color:#edf6ff;--mark:#ffbc87;--fill:#482d1d;--bg:#20354a;--line:#a0bcd2}}
+text{font:16px sans-serif;text-anchor:middle;fill:currentColor}
+path,circle,rect{stroke:var(--line);stroke-width:2;fill:var(--bg)}
+.hot{stroke:var(--mark);fill:var(--fill);stroke-width:2.5}
+text.hot{stroke:none;fill:var(--mark);font-weight:bold}
+</style>
+<text x="85" y="25" class="">处理过程</text>
+<text x="252" y="25" class="">栈底 → 栈顶</text>
+<text x="86" y="58" class="">根 1 入栈</text>
+<rect x="174.0" y="36" width="42" height="32" rx="6" class="hot"/>
+<text x="195" y="58" class="hot">1</text>
+<text x="86" y="99" class="">连 1 到 2</text>
+<rect x="174.0" y="77" width="42" height="32" rx="6" class=""/>
+<text x="195" y="99" class="">1</text>
+<rect x="229.0" y="77" width="42" height="32" rx="6" class="hot"/>
+<text x="250" y="99" class="hot">2</text>
+<text x="86" y="140" class="">连 2 到 4</text>
+<rect x="174.0" y="118" width="42" height="32" rx="6" class=""/>
+<text x="195" y="140" class="">1</text>
+<rect x="229.0" y="118" width="42" height="32" rx="6" class=""/>
+<text x="250" y="140" class="">2</text>
+<rect x="284.0" y="118" width="42" height="32" rx="6" class="hot"/>
+<text x="305" y="140" class="hot">4</text>
+<text x="86" y="181" class="hot">读到 3，弹出 4</text>
+<rect x="174.0" y="159" width="42" height="32" rx="6" class=""/>
+<text x="195" y="181" class="">1</text>
+<rect x="229.0" y="159" width="42" height="32" rx="6" class="hot"/>
+<text x="250" y="181" class="hot">2</text>
+<text x="86" y="222" class="hot">再弹出 2</text>
+<rect x="174.0" y="200" width="42" height="32" rx="6" class="hot"/>
+<text x="195" y="222" class="hot">1</text>
+<text x="86" y="263" class="">连 1 到 3</text>
+<rect x="174.0" y="241" width="42" height="32" rx="6" class=""/>
+<text x="195" y="263" class="">1</text>
+<rect x="229.0" y="241" width="42" height="32" rx="6" class="hot"/>
+<text x="250" y="263" class="hot">3</text>
+</svg>

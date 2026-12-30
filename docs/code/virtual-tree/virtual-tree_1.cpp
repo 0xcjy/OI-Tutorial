@@ -1,10 +1,10 @@
 #include <algorithm>
 #include <iostream>
-#include <vector>
 
 constexpr int N = 200005;
 constexpr int LOG = 19;
 int n, q, ec, timer;
+int order[N], st[N], a[2 * N];
 int head[N], to[2 * N], nxt[2 * N];
 int dep[N], tin[N], tout[N], up[LOG][N];
 
@@ -37,24 +37,23 @@ int main() {
     add(u, v);
     add(v, u);
   }
-  std::vector<int> order;
-  std::vector<int> st{1};
+  int top = 0;
+  st[++top] = 1;
   up[0][1] = 1;
-  while (!st.empty()) {
-    int u = st.back();
-    st.pop_back();
+  while (top) {
+    int u = st[top--];
     tin[u] = ++timer;
-    order.push_back(u);
+    order[timer] = u;
     for (int e = head[u]; e; e = nxt[e]) {
       int v = to[e];
       if (v == up[0][u]) continue;
       up[0][v] = u;
       dep[v] = dep[u] + 1;
-      st.push_back(v);
+      st[++top] = v;
     }
   }
   for (int u = 1; u <= n; ++u) tout[u] = tin[u];
-  for (int i = n - 1; i > 0; --i) {
+  for (int i = n; i > 1; --i) {
     int u = order[i];
     tout[up[0][u]] = std::max(tout[up[0][u]], tout[u]);
   }
@@ -64,19 +63,20 @@ int main() {
   while (q--) {
     int k;
     std::cin >> k;
-    std::vector<int> a(k);
-    for (int &x : a) std::cin >> x;
-    std::sort(a.begin(), a.end(), [](int x, int y) { return tin[x] < tin[y]; });
-    std::vector<int> all = a;
-    for (int i = 1; i < k; ++i) all.push_back(lca(a[i - 1], a[i]));
-    std::sort(all.begin(), all.end(), [](int x, int y) { return tin[x] < tin[y]; });
-    all.erase(std::unique(all.begin(), all.end()), all.end());
-    std::vector<int> st;
+    for (int i = 0; i < k; ++i) std::cin >> a[i];
+    auto cmp = [](int x, int y) { return tin[x] < tin[y]; };
+    std::sort(a, a + k, cmp);
+    int m = k;
+    for (int i = 1; i < k; ++i) a[m++] = lca(a[i - 1], a[i]);
+    std::sort(a, a + m, cmp);
+    m = std::unique(a, a + m) - a;
+    top = 0;
     long long sum = 0;
-    for (int x : all) {
-      while (!st.empty() && !anc(st.back(), x)) st.pop_back();
-      if (!st.empty()) sum += dep[x] - dep[st.back()];
-      st.push_back(x);
+    for (int i = 0; i < m; ++i) {
+      int x = a[i];
+      while (top && !anc(st[top], x)) --top;
+      if (top) sum += dep[x] - dep[st[top]];
+      st[++top] = x;
     }
     std::cout << sum << '\n';
   }

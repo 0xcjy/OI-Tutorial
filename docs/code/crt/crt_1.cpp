@@ -35,10 +35,9 @@ int main() {
       return 0;
     }
     long long q = n / g;
-    long long t = norm((d / g) * norm(u, q), q);
-    long long next_m = m * q;
-    x = norm(x + m * t, next_m);
-    m = next_m;
+    long long t = norm(d / g, q) * norm(u, q) % q;
+    x += m * t;
+    m *= q;
   }
   std::cout << x << ' ' << m << '\n';
 }

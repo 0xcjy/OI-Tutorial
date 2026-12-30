@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 237" role="img" aria-labelledby="t d">
+<title id="t">查询从 4 到 3 的路径</title><desc id="d">链顶到 4 的顺序是 1、2、4。反转后拼上 3，得到点权 4、负 2、1、3。</desc>
+<style>
+svg{background:#f5f8fc;color:#19344d;--mark:#a13b10;--fill:#ffead9;--bg:#fff;--line:#456681}
+@media(prefers-color-scheme:dark){svg{background:#162434;color:#edf6ff;--mark:#ffbc87;--fill:#482d1d;--bg:#20354a;--line:#a0bcd2}}
+text{font:16px sans-serif;text-anchor:middle;fill:currentColor}
+path,circle,rect{stroke:var(--line);stroke-width:2;fill:var(--bg)}
+.hot{stroke:var(--mark);fill:var(--fill);stroke-width:2.5}
+text.hot{stroke:none;fill:var(--mark);font-weight:bold}
+</style>
+<text x="61" y="36" class="">链上编号顺序</text>
+<rect x="128.0" y="14" width="44" height="32" rx="6" class=""/>
+<text x="150" y="36" class="">1</text>
+<rect x="183.0" y="14" width="44" height="32" rx="6" class=""/>
+<text x="205" y="36" class="">2</text>
+<rect x="238.0" y="14" width="44" height="32" rx="6" class=""/>
+<text x="260" y="36" class="">4</text>
+<text x="61" y="83" class="">反向读点号</text>
+<rect x="128.0" y="61" width="44" height="32" rx="6" class=""/>
+<text x="150" y="83" class="">4</text>
+<rect x="183.0" y="61" width="44" height="32" rx="6" class=""/>
+<text x="205" y="83" class="">2</text>
+<rect x="238.0" y="61" width="44" height="32" rx="6" class=""/>
+<text x="260" y="83" class="">1</text>
+<text x="61" y="130" class="">接上右段</text>
+<rect x="128.0" y="108" width="44" height="32" rx="6" class=""/>
+<text x="150" y="130" class="">4</text>
+<rect x="183.0" y="108" width="44" height="32" rx="6" class=""/>
+<text x="205" y="130" class="">2</text>
+<rect x="238.0" y="108" width="44" height="32" rx="6" class=""/>
+<text x="260" y="130" class="">1</text>
+<rect x="293.0" y="108" width="44" height="32" rx="6" class="hot"/>
+<text x="315" y="130" class="hot">3</text>
+<text x="61" y="177" class="">对应点权</text>
+<rect x="128.0" y="155" width="44" height="32" rx="6" class=""/>
+<text x="150" y="177" class="">4</text>
+<rect x="183.0" y="155" width="44" height="32" rx="6" class=""/>
+<text x="205" y="177" class="">−2</text>
+<rect x="238.0" y="155" width="44" height="32" rx="6" class=""/>
+<text x="260" y="177" class="">1</text>
+<rect x="293.0" y="155" width="44" height="32" rx="6" class="hot"/>
+<text x="315" y="177" class="hot">3</text>
+<text x="180" y="221" class="hot">最大子段跨过链的边界，和为 6</text>
+</svg>

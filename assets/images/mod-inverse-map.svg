@@ -1,16 +1,39 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 220" role="img" aria-labelledby="title desc">
-  <title id="title">模 11 下乘以 3 的映射</title>
-  <desc id="desc">余数 4 乘以 3 得 12，规范余数为 1，因此 4 是 3 的模 11 逆元。</desc>
-  <rect width="600" height="220" fill="#f7fafc"/>
-  <g font-family="sans-serif" fill="#16212b">
-    <text x="24" y="38" font-size="20" font-weight="700">映射 r → 3r mod 11</text>
-    <text x="30" y="90" font-size="18">输入余数 r</text><text x="390" y="90" font-size="18">输出余数</text>
-    <text x="70" y="145" font-size="30" font-weight="700" fill="#16827a">4</text>
-    <path d="M125 137 H350" stroke="#16827a" stroke-width="3" marker-end="url(#a)"/>
-    <text x="190" y="125" font-size="16">× 3，再取模 11</text>
-    <text x="410" y="145" font-size="30" font-weight="700" fill="#c44536">1</text>
-    <text x="30" y="190" font-size="16">3 × 4 = 12 = 1 × 11 + 1，因此 3⁻¹ ≡ 4 (mod 11)。</text>
-  </g>
-  <defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8" fill="#16827a"/></marker></defs>
-  <style>@media (prefers-color-scheme: dark) { rect { fill: #17212b } text { fill: #ecf2f7 } }</style>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 138" role="img" aria-labelledby="title desc">
+  <title id="title">乘以 3 再对 11 取模</title>
+  <desc id="desc">输入 4 时输出 1，所有输出互不重复。</desc>
+  <style>
+    text { font: 16px sans-serif; text-anchor: middle; fill: #183347 }
+    .head { font-weight: bold; font-size: 18px }
+    .bg { fill: #f5f8fc } .mark { fill: #c8f2e7; stroke: #147464 }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #edf5fa } .bg { fill: #17212b } .mark { fill: #144b45; stroke: #65dec4 }
+    }
+  </style>
+  <rect class="bg" width="400" height="138" rx="12"/>
+  <text class="head" x="200" y="30">乘以 3 再对 11 取模</text>
+  <rect class="mark" x="182" y="48" width="28" height="76" rx="7"/>
+  <text x="30" y="72">输入</text>
+  <text x="68" y="72">0</text>
+  <text x="100" y="72">1</text>
+  <text x="132" y="72">2</text>
+  <text x="164" y="72">3</text>
+  <text x="196" y="72">4</text>
+  <text x="228" y="72">5</text>
+  <text x="260" y="72">6</text>
+  <text x="292" y="72">7</text>
+  <text x="324" y="72">8</text>
+  <text x="356" y="72">9</text>
+  <text x="388" y="72">10</text>
+  <text x="30" y="112">输出</text>
+  <text x="68" y="112">0</text>
+  <text x="100" y="112">3</text>
+  <text x="132" y="112">6</text>
+  <text x="164" y="112">9</text>
+  <text x="196" y="112">1</text>
+  <text x="228" y="112">4</text>
+  <text x="260" y="112">7</text>
+  <text x="292" y="112">10</text>
+  <text x="324" y="112">2</text>
+  <text x="356" y="112">5</text>
+  <text x="388" y="112">8</text>
 </svg>

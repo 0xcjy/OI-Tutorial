@@ -43,5 +43,6 @@ int main() {
   long long fk = 1, fnk = 1;
   for (long long i = 1; i <= k; ++i) fk = fk * i % p;
   for (long long i = 1; i <= n - k; ++i) fnk = fnk * i % p;
-  std::cout << fact * power(fk, p - 2, p) % p * power(fnk, p - 2, p) % p << '\n';
+  long long den = fk * fnk % p;
+  std::cout << fact * power(den, p - 2, p) % p << '\n';
 }

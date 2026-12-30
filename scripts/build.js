@@ -66,6 +66,9 @@ for (const page of pages) {
     if (!path.endsWith('.html')) throw Error(`不支持的引用：${path}`);
     return content;
   });
+  if (/(?:语言审校记录|审稿记录|内部审校|作者提示：)/u.test(source)) {
+    throw Error(`请将审校记录和作者提示移出公开正文：${page.id}`);
+  }
   const body = md.parse(source);
   const parts = raw.split(/^## .+$/gm);
   const label = page.level ? difficulty(page.level).label : '';

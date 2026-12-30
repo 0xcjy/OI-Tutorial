@@ -1,12 +1,11 @@
 #include <algorithm>
 #include <iostream>
-#include <vector>
 
 constexpr int N = 100005;
 constexpr int LOG = 17;
 int n, q, ec;
 int head[N], to[2 * N], nxt[2 * N], edge_id[2 * N];
-int dep[N], fa[LOG][N], pe[N];
+int dep[N], fa[LOG][N], pe[N], order[N];
 long long d[N], e[N], ans[N];
 
 void add(int u, int v, int id) {
@@ -41,9 +40,10 @@ int main() {
     add(u, v, i);
     add(v, u, i);
   }
-  std::vector<int> order{1};
+  int len = 1;
+  order[0] = 1;
   fa[0][1] = 1;
-  for (int i = 0; i < (int)order.size(); ++i) {
+  for (int i = 0; i < len; ++i) {
     int u = order[i];
     for (int k = head[u]; k; k = nxt[k]) {
       int v = to[k];
@@ -51,7 +51,7 @@ int main() {
       fa[0][v] = u;
       pe[v] = edge_id[k];
       dep[v] = dep[u] + 1;
-      order.push_back(v);
+      order[len++] = v;
     }
   }
   for (int j = 1; j < LOG; ++j) {
@@ -80,5 +80,9 @@ int main() {
     int u = order[i];
     ans[pe[u]] = e[u];
   }
-  for (int i = 1; i < n; ++i) std::cout << ans[i] << (i + 1 == n ? '\n' : ' ');
+  for (int i = 1; i < n; ++i) {
+    if (i > 1) std::cout << ' ';
+    std::cout << ans[i];
+  }
+  std::cout << '\n';
 }
