@@ -1,18 +1,16 @@
-#include <functional>
-#include <iostream>
-#include <queue>
-#include <vector>
+#include<bits/stdc++.h>
+using namespace std;
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
   int n;
-  if (!(std::cin >> n)) return 0;
-  std::priority_queue<int> lo;
-  std::priority_queue<int, std::vector<int>, std::greater<int>> hi;
+  cin >> n;
+  priority_queue<int> lo;
+  priority_queue<int, vector<int>, greater<int>> hi;
   for (int i = 1; i <= n; ++i) {
     int x;
-    std::cin >> x;
+    cin >> x;
     if (lo.empty() || x <= lo.top()) {
       lo.push(x);
     } else {
@@ -25,7 +23,7 @@ int main() {
       lo.push(hi.top());
       hi.pop();
     }
-    if (i % 2 == 1) std::cout << lo.top() << '\n';
+    if (i % 2 == 1) cout << lo.top() << '\n';
   }
   return 0;
 }

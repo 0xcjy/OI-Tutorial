@@ -1,5 +1,5 @@
-#include <algorithm>
-#include <iostream>
+#include<bits/stdc++.h>
+using namespace std;
 
 constexpr int N = 1000005;
 struct Event {
@@ -13,11 +13,11 @@ bool cmp(const Event &x, const Event &y) {
 }
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
-  std::cin >> n;
-  for (int i = 1; i <= n; ++i) std::cin >> a[i].l >> a[i].r;
-  std::sort(a + 1, a + n + 1, cmp);
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
+  cin >> n;
+  for (int i = 1; i <= n; ++i) cin >> a[i].l >> a[i].r;
+  sort(a + 1, a + n + 1, cmp);
   int last = 0, ans = 0;
   for (int i = 1; i <= n; ++i) {
     if (a[i].l >= last) {
@@ -25,6 +25,6 @@ int main() {
       ++ans;
     }
   }
-  std::cout << ans << '\n';
+  cout << ans << '\n';
   return 0;
 }

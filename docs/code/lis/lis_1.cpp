@@ -1,21 +1,21 @@
-#include <algorithm>
-#include <iostream>
+#include<bits/stdc++.h>
+using namespace std;
 
 constexpr int N = 200005;
 int n, mode, len, t[N], p[N], pre[N], ans[N];
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
-  if (!(std::cin >> n >> mode)) return 0;
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
+  cin >> n >> mode;
   for (int i = 1; i <= n; ++i) {
     int x;
-    std::cin >> x;
+    cin >> x;
     int *q;
     if (mode == 0) {
-      q = std::lower_bound(t + 1, t + len + 1, x);
+      q = lower_bound(t + 1, t + len + 1, x);
     } else {
-      q = std::upper_bound(t + 1, t + len + 1, x);
+      q = upper_bound(t + 1, t + len + 1, x);
     }
     int k = q - t;
     pre[i] = p[k - 1];
@@ -27,11 +27,11 @@ int main() {
     ans[k] = i;
     i = pre[i];
   }
-  std::cout << len << '\n';
+  cout << len << '\n';
   for (int k = 1; k <= len; ++k) {
-    if (k > 1) std::cout << ' ';
-    std::cout << ans[k];
+    if (k > 1) cout << ' ';
+    cout << ans[k];
   }
-  std::cout << '\n';
+  cout << '\n';
   return 0;
 }

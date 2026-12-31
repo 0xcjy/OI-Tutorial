@@ -1,18 +1,17 @@
-#include <algorithm>
-#include <iostream>
-#include <string>
+#include<bits/stdc++.h>
+using namespace std;
 
 constexpr int N = 100005, K = 17;
 int n, sa[N], rk[N], tmp[N], id[N], cnt[N], h[N];
 int lg[N], st[K][N];
-std::string s;
+string s;
 
 int key(int i, int w) {
   return i + w <= n ? rk[i + w] : 0;
 }
 
 void radix(int a[], int b[], int w, int m) {
-  std::fill(cnt, cnt + m + 1, 0);
+  fill(cnt, cnt + m + 1, 0);
   for (int i = 1; i <= n; ++i) ++cnt[key(a[i], w)];
   for (int v = 1; v <= m; ++v) cnt[v] += cnt[v - 1];
   for (int i = n; i >= 1; --i) {
@@ -62,7 +61,7 @@ void init() {
   for (int i = 1; i <= n; ++i) st[0][i] = h[i];
   for (int t = 1; (1 << t) <= n; ++t) {
     for (int i = 1; i + (1 << t) - 1 <= n; ++i) {
-      st[t][i] = std::min(st[t - 1][i], st[t - 1][i + (1 << (t - 1))]);
+      st[t][i] = min(st[t - 1][i], st[t - 1][i + (1 << (t - 1))]);
     }
   }
 }
@@ -70,28 +69,28 @@ void init() {
 int lcp(int x, int y) {
   if (x == y) return n - x + 1;
   int l = rk[x], r = rk[y];
-  if (l > r) std::swap(l, r);
+  if (l > r) swap(l, r);
   ++l;
   int t = lg[r - l + 1];
-  return std::min(st[t][l], st[t][r - (1 << t) + 1]);
+  return min(st[t][l], st[t][r - (1 << t) + 1]);
 }
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
   int q;
-  std::cin >> s >> q;
+  cin >> s >> q;
   n = static_cast<int>(s.size());
   s = " " + s;
   build();
   kasai();
   init();
-  for (int r = 1; r <= n; ++r) std::cout << sa[r] << (r == n ? '\n' : ' ');
-  for (int r = 1; r <= n; ++r) std::cout << h[r] << (r == n ? '\n' : ' ');
+  for (int r = 1; r <= n; ++r) cout << sa[r] << (r == n ? '\n' : ' ');
+  for (int r = 1; r <= n; ++r) cout << h[r] << (r == n ? '\n' : ' ');
   while (q--) {
     int x, y;
-    std::cin >> x >> y;
-    std::cout << lcp(x, y) << '\n';
+    cin >> x >> y;
+    cout << lcp(x, y) << '\n';
   }
   return 0;
 }

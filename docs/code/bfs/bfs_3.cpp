@@ -1,4 +1,5 @@
-#include <iostream>
+#include<bits/stdc++.h>
+using namespace std;
 
 constexpr int N = 405, Q = 400 * 400;
 struct Pos {
@@ -27,17 +28,17 @@ void bfs(int sx, int sy) {
 }
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
   int sx, sy;
-  std::cin >> n >> m >> sx >> sy;
+  cin >> n >> m >> sx >> sy;
   for (int x = 1; x <= n; ++x) {
     for (int y = 1; y <= m; ++y) dis[x][y] = -1;
   }
   bfs(sx, sy);
   for (int x = 1; x <= n; ++x) {
     for (int y = 1; y <= m; ++y) {
-      std::cout << dis[x][y] << (y == m ? '\n' : ' ');
+      cout << dis[x][y] << (y == m ? '\n' : ' ');
     }
   }
   return 0;

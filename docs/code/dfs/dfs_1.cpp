@@ -1,15 +1,10 @@
-#include <iostream>
+#include<bits/stdc++.h>
+using namespace std;
 
 constexpr int N = 200005, M = 300005;
 int n, m, s, tot, head[N], to[M], nxt[M];
-int fa[N], in[N], out[N], cnt;
+int fa[N], in[N], out[N], cnt, k;
 bool vis[N];
-
-struct Frame {
-  int u, e;
-};
-Frame st[N];
-int top;
 
 void add(int u, int v) {
   ++tot;
@@ -18,49 +13,36 @@ void add(int u, int v) {
   head[u] = tot;
 }
 
-void enter(int u) {
+void dfs(int u) {
   vis[u] = true;
   in[++cnt] = u;
-  st[++top] = Frame{u, head[u]};
-}
-
-void dfs(int s) {
-  int k = 0;
-  enter(s);
-  while (top > 0) {
-    int u = st[top].u, e = st[top].e;
-    if (e == 0) {
-      out[++k] = u;
-      --top;
-      continue;
-    }
-    st[top].e = nxt[e];
+  for (int e = head[u]; e != 0; e = nxt[e]) {
     int v = to[e];
-    if (!vis[v]) {
-      fa[v] = u;
-      enter(v);
-    }
+    if (vis[v]) continue;
+    fa[v] = u;
+    dfs(v);
   }
+  out[++k] = u;
 }
 
 void print(const int a[], int k) {
   for (int i = 1; i <= k; ++i) {
-    std::cout << a[i] << (i == k ? '\n' : ' ');
+    cout << a[i] << (i == k ? '\n' : ' ');
   }
 }
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
-  std::cin >> n >> m >> s;
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
+  cin >> n >> m >> s;
   for (int i = 1; i <= m; ++i) {
     int u, v;
-    std::cin >> u >> v;
+    cin >> u >> v;
     add(u, v);
   }
   dfs(s);
   print(in, cnt);
-  print(out, cnt);
+  print(out, k);
   print(fa, n);
   return 0;
 }

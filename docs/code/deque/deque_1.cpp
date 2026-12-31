@@ -1,22 +1,22 @@
-#include <iostream>
-#include <string>
+#include<bits/stdc++.h>
+using namespace std;
 
 constexpr int N = 100005;
 int cap, a[N], l, len;
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
   int q;
-  if (!(std::cin >> cap >> q)) return 0;
+  cin >> cap >> q;
   for (int i = 0; i < q; ++i) {
-    std::string op;
-    std::cin >> op;
+    string op;
+    cin >> op;
     if (op == "PF" || op == "PB") {
       int x;
-      std::cin >> x;
+      cin >> x;
       if (len == cap) {
-        std::cout << "FULL\n";
+        cout << "FULL\n";
         continue;
       }
       if (op == "PF") {
@@ -28,11 +28,11 @@ int main() {
       ++len;
     } else {
       if (len == 0) {
-        std::cout << "EMPTY\n";
+        cout << "EMPTY\n";
         continue;
       }
       int r = (l + len - 1) % cap;
-      std::cout << (op == "F" || op == "DF" ? a[l] : a[r]) << '\n';
+      cout << (op == "F" || op == "DF" ? a[l] : a[r]) << '\n';
       if (op == "DF") {
         l = (l + 1) % cap;
         --len;

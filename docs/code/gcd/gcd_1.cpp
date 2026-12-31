@@ -1,10 +1,12 @@
-#include <iostream>
+#include<bits/stdc++.h>
+using namespace std;
+using ll = long long;
 
-long long gcd(long long a, long long b) {
+ll gcd(ll a, ll b) {
   if (a < 0) a = -a;
   if (b < 0) b = -b;
   while (b != 0) {
-    long long r = a % b;
+    ll r = a % b;
     a = b;
     b = r;
   }
@@ -12,8 +14,8 @@ long long gcd(long long a, long long b) {
 }
 
 int main() {
-  long long a, b;
-  std::cin >> a >> b;
-  std::cout << gcd(a, b) << '\n';
+  ll a, b;
+  cin >> a >> b;
+  cout << gcd(a, b) << '\n';
   return 0;
 }

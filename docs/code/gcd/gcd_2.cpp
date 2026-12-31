@@ -1,4 +1,5 @@
-#include <iostream>
+#include<bits/stdc++.h>
+using namespace std;
 
 int gcd(int a, int b) {
   while (b != 0) {
@@ -11,9 +12,9 @@ int gcd(int a, int b) {
 
 int main() {
   int x, y;
-  std::cin >> x >> y;
+  cin >> x >> y;
   if (y % x != 0) {
-    std::cout << 0 << '\n';
+    cout << 0 << '\n';
     return 0;
   }
   int m = y / x, ans = 0;
@@ -22,6 +23,6 @@ int main() {
     int v = m / u;
     if (gcd(u, v) == 1) ans += (u == v ? 1 : 2);
   }
-  std::cout << ans << '\n';
+  cout << ans << '\n';
   return 0;
 }

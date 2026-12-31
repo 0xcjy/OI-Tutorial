@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { basename, resolve, join } from 'node:path';
 import { groups, pages, difficulty } from './catalog.js';
 
@@ -14,7 +14,7 @@ const edgesText = edges => edges.map(edge => `${edge.join(' ')}\n`).join('');
 const answerLines = rows => rows.map(row => `${row.join(' ')}\n`).join('');
 const directed = (n, m, rand) => Array.from({ length: m }, () => [rand(n) + 1, rand(n) + 1]);
 
-// 用小图递归作为显式栈的参照；按题目定义直接查询原始边，不复用链式存储。
+// 用小图递归核对访问次序；按题目定义直接查询原始边，不复用链式存储。
 function dfsRef(n, s, neighbors) {
   const enter = [], exit = [], fa = Array(n).fill(0), seen = new Set();
   const visit = u => {
@@ -1348,7 +1348,7 @@ const sectionTerms = {
   'bfs.html': ['邻接表', '连通分量', '网格', '最短路计数'],
   'knapsack.html': ['0-1 背包', '完全背包', '多重背包', '分组背包'],
   'graph.html': ['邻接矩阵', '邻接表'],
-  'dfs.html': ['显式栈', '连通分量'],
+  'dfs.html': ['递归返回后', '连通分量'],
   'topological-sort.html': ['入度', '判环', '唯一性'],
   'dijkstra.html': ['松弛', '小根堆'],
   'treap.html': ['旋转 Treap', '无旋 Treap', '按位置翻转'],
@@ -1377,16 +1377,39 @@ console.log('静态页面和内部链接检查通过');
 mkdirSync('.test', { recursive: true });
 const sources = readdirSync('docs/code', { recursive: true }).filter(name => name.endsWith('.cpp'));
 assert.ok(sources.length);
+// 同一标准下复用万能头的解析结果，每份程序仍独立编译和运行。
+const cxx = process.env.CXX || 'g++';
+const flags = ['-O2', '-Wall', '-Wextra', '-pedantic-errors', '-Werror'];
+const standards = ['c++14', 'c++17', 'c++20'];
+const usePch = /(?:^|[/\\])g\+\+(?:-\d+)?(?:\.exe)?$/.test(cxx);
+if (usePch) {
+  const header = join('.test', 'precompile.hpp');
+  writeFileSync(header, '#include<bits/stdc++.h>\n');
+  for (const std of standards) {
+    const dir = join('.test', std, 'bits');
+    mkdirSync(dir, { recursive: true });
+    execFileSync(cxx, [`-std=${std}`, ...flags, '-x', 'c++-header', header, '-o', join(dir, 'stdc++.h.gch')],
+      { stdio: 'inherit' });
+  }
+}
 for (const name of sources) {
   const src = join('docs/code', name);
   const sample = join('docs/examples', name.slice(0, -4));
   const cpp = read(src);
   assert.doesNotMatch(cpp, /\t|\n\n\n|[ \t]+$/m, '请检查缩进、空行和行尾空格');
-  assert.doesNotMatch(cpp, /#include\s*<bits\/|#define\s+int\b|using namespace std/);
+  assert.match(cpp, /^#include<bits\/stdc\+\+\.h>\nusing namespace std;\n/, name);
+  assert.equal(cpp.match(/^#include/gm)?.length, 1, name);
+  const body = cpp.replace(/^using (?:ll = long long|ull = unsigned long long);$/gm, '');
+  assert.doesNotMatch(body, /#define\s+int\b|std::|\blong long\b|if\s*\(\s*!\s*\(?\s*(?:cin\s*>>|getline\(cin,)|\bdistance\b/, name);
   const binary = resolve('.test', 'example' + (process.platform === 'win32' ? '.exe' : ''));
-  const run = input => execFileSync(binary, [], { input, encoding: 'utf8', timeout: 5000, maxBuffer: 8 * 1024 * 1024 }).replaceAll('\r\n', '\n');
-  for (const std of ['c++14', 'c++17', 'c++20']) {
-    execFileSync(process.env.CXX || 'g++', [`-std=${std}`, '-O2', '-Wall', '-Wextra', '-pedantic-errors', '-Werror', src, '-o', binary], { stdio: 'inherit' });
+  // 仅为 Linux 下深递归示例调整子进程软栈限制，保留原规模长链测试。
+  const deep = /^(dfs|dfs-order|tree-dp|tree-diameter|tree-difference(?:-advanced)?|centroid-node|point-tree|dsu-on-tree|virtual-tree|hld(?:-advanced)?|bridge|scc|two-sat|splay|treap)_/.test(basename(name));
+  const [cmd, ...args] = deep && process.platform === 'linux'
+    ? ['bash', '-c', 'ulimit -S -s 262144 || exit 1; exec "$1"', 'example', binary] : [binary];
+  const run = input => execFileSync(cmd, args, { input, encoding: 'utf8', timeout: 5000, maxBuffer: 8 * 1024 * 1024 }).replaceAll('\r\n', '\n');
+  for (const std of standards) {
+    const includes = usePch ? ['-I', join('.test', std)] : [];
+    execFileSync(cxx, [`-std=${std}`, ...flags, ...includes, src, '-o', binary], { stdio: 'inherit' });
     assert.equal(run(read(`${sample}.in`)), read(`${sample}.ans`));
     console.log(`${name} ${std} 编译与样例通过`);
   }

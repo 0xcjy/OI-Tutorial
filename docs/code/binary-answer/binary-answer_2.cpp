@@ -1,11 +1,12 @@
-#include <algorithm>
-#include <iostream>
+#include<bits/stdc++.h>
+using namespace std;
+using ll = long long;
 
 constexpr int N = 1000005;
 int n, m, a[N];
 
 bool check(int h) {
-  long long s = 0;
+  ll s = 0;
   for (int i = 1; i <= n; ++i) {
     if (a[i] > h) s += a[i] - h;
   }
@@ -13,13 +14,13 @@ bool check(int h) {
 }
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
-  if (!(std::cin >> n >> m)) return 0;
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
+  cin >> n >> m;
   int l = 0, r = 0;
   for (int i = 1; i <= n; ++i) {
-    std::cin >> a[i];
-    r = std::max(r, a[i]);
+    cin >> a[i];
+    r = max(r, a[i]);
   }
   while (r - l > 1) {
     int mid = l + (r - l) / 2;
@@ -29,6 +30,6 @@ int main() {
       r = mid;
     }
   }
-  std::cout << l << '\n';
+  cout << l << '\n';
   return 0;
 }

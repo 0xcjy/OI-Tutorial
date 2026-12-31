@@ -1,12 +1,12 @@
-#include <iostream>
-#include <queue>
+#include<bits/stdc++.h>
+using namespace std;
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
   int n, m;
-  if (!(std::cin >> n >> m)) return 0;
-  std::queue<int> q;
+  cin >> n >> m;
+  queue<int> q;
   for (int i = 1; i <= n; ++i) q.push(i);
   for (int i = 0; i < n; ++i) {
     int k = (m - 1) % static_cast<int>(q.size());
@@ -15,10 +15,10 @@ int main() {
       q.pop();
       q.push(x);
     }
-    if (i > 0) std::cout << ' ';
-    std::cout << q.front();
+    if (i > 0) cout << ' ';
+    cout << q.front();
     q.pop();
   }
-  std::cout << '\n';
+  cout << '\n';
   return 0;
 }

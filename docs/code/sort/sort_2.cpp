@@ -1,5 +1,5 @@
-#include <algorithm>
-#include <iostream>
+#include<bits/stdc++.h>
+using namespace std;
 
 constexpr int N = 305;
 struct Stu {
@@ -14,17 +14,17 @@ bool cmp(const Stu& x, const Stu& y) {
 }
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
   int n;
-  if (!(std::cin >> n)) return 0;
+  cin >> n;
   for (int i = 0; i < n; ++i) {
     int ch, ma, en;
-    std::cin >> ch >> ma >> en;
+    cin >> ch >> ma >> en;
     a[i] = Stu{i + 1, ch + ma + en, ch};
   }
-  std::sort(a, a + n, cmp);
+  sort(a, a + n, cmp);
   for (int i = 0; i < 5; ++i) {
-    std::cout << a[i].id << ' ' << a[i].sum << '\n';
+    cout << a[i].id << ' ' << a[i].sum << '\n';
   }
 }

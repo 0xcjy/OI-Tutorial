@@ -1,4 +1,5 @@
-#include <iostream>
+#include<bits/stdc++.h>
+using namespace std;
 
 constexpr int N = 1000005;
 int n, k, a[N], q[N];
@@ -13,15 +14,15 @@ void run(bool mn) {
       --tail;
     }
     q[tail++] = r;
-    if (r >= k) std::cout << a[q[head]] << (r == n ? '\n' : ' ');
+    if (r >= k) cout << a[q[head]] << (r == n ? '\n' : ' ');
   }
 }
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
-  std::cin >> n >> k;
-  for (int i = 1; i <= n; ++i) std::cin >> a[i];
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
+  cin >> n >> k;
+  for (int i = 1; i <= n; ++i) cin >> a[i];
   run(true);
   run(false);
   return 0;

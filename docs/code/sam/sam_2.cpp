@@ -1,5 +1,6 @@
-#include <algorithm>
-#include <iostream>
+#include<bits/stdc++.h>
+using namespace std;
+using ll = long long;
 
 constexpr int N = 1000005, M = N * 2;
 char s[N];
@@ -36,19 +37,19 @@ void extend(int c) {
 }
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin >> s;
+  ios::sync_with_stdio(false);
+  cin >> s;
   int n = 0;
   while (s[n]) extend(s[n++] - 'a');
   for (int i = 1; i <= tot; ++i) ++b[len[i]];
   for (int i = 1; i <= n; ++i) b[i] += b[i - 1];
   for (int i = 1; i <= tot; ++i) ord[b[len[i]]--] = i;
-  long long ans = 0;
+  ll ans = 0;
   for (int i = tot; i >= 2; --i) {
     int u = ord[i];
-    if (cnt[u] >= 2) ans = std::max(ans, 1LL * cnt[u] * len[u]);
+    if (cnt[u] >= 2) ans = max(ans, 1LL * cnt[u] * len[u]);
     cnt[fa[u]] += cnt[u];
   }
-  std::cout << ans << '\n';
+  cout << ans << '\n';
   return 0;
 }

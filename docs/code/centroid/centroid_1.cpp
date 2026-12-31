@@ -1,11 +1,12 @@
-#include <algorithm>
-#include <iostream>
+#include<bits/stdc++.h>
+using namespace std;
+using ll = long long;
 
 constexpr int N = 200005;
 int n, k, head[N], to[2 * N], nxt[2 * N], tot;
 int q[N], fa[N], sz[N], dep[N], cnt[N];
 bool cut[N];
-long long ans;
+ll ans;
 
 void add(int u, int v) {
   to[++tot] = v;
@@ -74,10 +75,10 @@ void solve(int s) {
     for (int i = 0; i < m; ++i) {
       int d = dep[q[i]];
       ++cnt[d];
-      mx = std::max(mx, d);
+      mx = max(mx, d);
     }
   }
-  std::fill(cnt, cnt + mx + 1, 0);
+  fill(cnt, cnt + mx + 1, 0);
   for (int e = head[c]; e; e = nxt[e]) {
     int v = to[e];
     if (!cut[v]) solve(v);
@@ -85,16 +86,16 @@ void solve(int s) {
 }
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
-  std::cin >> n >> k;
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
+  cin >> n >> k;
   for (int i = 1; i < n; ++i) {
     int u, v;
-    std::cin >> u >> v;
+    cin >> u >> v;
     add(u, v);
     add(v, u);
   }
   solve(1);
-  std::cout << ans << '\n';
+  cout << ans << '\n';
   return 0;
 }

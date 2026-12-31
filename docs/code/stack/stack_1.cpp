@@ -1,20 +1,21 @@
-#include <iostream>
+#include<bits/stdc++.h>
+using namespace std;
 
 constexpr int N = 100005;
 int a[N], b[N];
 int t, l, r;
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
   int q;
-  if (!(std::cin >> q)) return 0;
+  cin >> q;
   for (int i = 0; i < q; ++i) {
     char ds, op;
-    std::cin >> ds >> op;
+    cin >> ds >> op;
     if (op == 'I') {
       int x;
-      std::cin >> x;
+      cin >> x;
       if (ds == 'S') {
         a[t++] = x;
       } else {
@@ -22,16 +23,16 @@ int main() {
       }
     } else if (ds == 'S') {
       if (t == 0) {
-        std::cout << "EMPTY\n";
+        cout << "EMPTY\n";
       } else {
-        std::cout << a[t - 1] << '\n';
+        cout << a[t - 1] << '\n';
         if (op == 'O') --t;
       }
     } else {
       if (l == r) {
-        std::cout << "EMPTY\n";
+        cout << "EMPTY\n";
       } else {
-        std::cout << b[l] << '\n';
+        cout << b[l] << '\n';
         if (op == 'O') ++l;
       }
     }

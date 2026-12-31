@@ -1,23 +1,23 @@
-#include <algorithm>
-#include <iostream>
+#include<bits/stdc++.h>
+using namespace std;
 
 constexpr int N = 10005;
 int f[N];
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
   int n, ans = 0;
-  std::cin >> n;
+  cin >> n;
   for (int i = 1; i <= n; ++i) {
     int u, len, v, pre = 0;
-    std::cin >> u >> len;
-    while (std::cin >> v && v != 0) {
-      pre = std::max(pre, f[v]);
+    cin >> u >> len;
+    while (cin >> v && v != 0) {
+      pre = max(pre, f[v]);
     }
     f[u] = pre + len;
-    ans = std::max(ans, f[u]);
+    ans = max(ans, f[u]);
   }
-  std::cout << ans << '\n';
+  cout << ans << '\n';
   return 0;
 }

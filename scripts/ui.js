@@ -213,7 +213,7 @@ try {
         permutations: /六个排列已全部输出/,
         'four-neighbors': /共 2 块/,
         'eight-neighbors': /共 1 块/,
-        'prefix-tree': /ant 的 end 由 2 变 1/,
+        'prefix-tree': /ant 的 fin 由 2 变 1/,
         cross: /整段答案为 6/,
         '2-6': /最大值得 8/,
         '3-6': /最大值得 8/,

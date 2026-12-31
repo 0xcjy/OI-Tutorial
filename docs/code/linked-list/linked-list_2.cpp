@@ -1,4 +1,5 @@
-#include <iostream>
+#include<bits/stdc++.h>
+using namespace std;
 
 constexpr int N = 100005;
 int pre[N], nxt[N];
@@ -21,25 +22,25 @@ void del(int x) {
 }
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
   int n, m;
-  std::cin >> n;
+  cin >> n;
   add(0, 1);
   for (int i = 2; i <= n; ++i) {
     int k, p;
-    std::cin >> k >> p;
+    cin >> k >> p;
     add(p == 0 ? pre[k] : k, i);
   }
-  std::cin >> m;
+  cin >> m;
   while (m--) {
     int x;
-    std::cin >> x;
+    cin >> x;
     del(x);
   }
   for (int x = nxt[0]; x != 0; x = nxt[x]) {
-    if (x != nxt[0]) std::cout << ' ';
-    std::cout << x;
+    if (x != nxt[0]) cout << ' ';
+    cout << x;
   }
-  std::cout << '\n';
+  cout << '\n';
 }

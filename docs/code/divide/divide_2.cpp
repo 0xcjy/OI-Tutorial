@@ -1,12 +1,14 @@
-#include <iostream>
+#include<bits/stdc++.h>
+using namespace std;
+using ll = long long;
 
 constexpr long N = 500005;
 long a[N], b[N];
 
-long long solve(long l, long r) {
+ll solve(long l, long r) {
   if (l == r) return 0;
   long mid = l + (r - l) / 2;
-  long long ans = solve(l, mid);
+  ll ans = solve(l, mid);
   ans += solve(mid + 1, r);
   long i = l, j = mid + 1, k = l;
   while (i <= mid && j <= r) {
@@ -24,10 +26,10 @@ long long solve(long l, long r) {
 }
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
   long n;
-  if (!(std::cin >> n)) return 0;
-  for (long i = 0; i < n; ++i) std::cin >> a[i];
-  std::cout << solve(0, n - 1) << '\n';
+  cin >> n;
+  for (long i = 0; i < n; ++i) cin >> a[i];
+  cout << solve(0, n - 1) << '\n';
 }

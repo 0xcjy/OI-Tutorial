@@ -1,9 +1,10 @@
-#include <algorithm>
-#include <iostream>
+#include<bits/stdc++.h>
+using namespace std;
+using ll = long long;
 
 constexpr int N = 200005;
 struct Point {
-  long long x, y;
+  ll x, y;
   bool operator<(const Point &b) const {
     return x != b.x ? x < b.x : y < b.y;
   }
@@ -13,7 +14,7 @@ struct Point {
 };
 Point p[N], lo[N], hi[N];
 
-long long cross(Point a, Point b, Point c) {
+ll cross(Point a, Point b, Point c) {
   return (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
 }
 
@@ -23,26 +24,26 @@ void add(Point s[], int &k, Point c) {
 }
 
 void print(Point a) {
-  std::cout << a.x << ' ' << a.y << '\n';
+  cout << a.x << ' ' << a.y << '\n';
 }
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
   int n;
-  std::cin >> n;
-  for (int i = 0; i < n; ++i) std::cin >> p[i].x >> p[i].y;
-  std::sort(p, p + n);
-  n = std::unique(p, p + n) - p;
+  cin >> n;
+  for (int i = 0; i < n; ++i) cin >> p[i].x >> p[i].y;
+  sort(p, p + n);
+  n = unique(p, p + n) - p;
   if (n == 1) {
-    std::cout << 1 << '\n';
+    cout << 1 << '\n';
     print(p[0]);
     return 0;
   }
   int l = 0, h = 0;
   for (int i = 0; i < n; ++i) add(lo, l, p[i]);
   for (int i = n - 1; i >= 0; --i) add(hi, h, p[i]);
-  std::cout << l + h - 2 << '\n';
+  cout << l + h - 2 << '\n';
   for (int i = 0; i + 1 < l; ++i) print(lo[i]);
   for (int i = 0; i + 1 < h; ++i) print(hi[i]);
   return 0;

@@ -1,14 +1,14 @@
-#include <iostream>
-#include <stack>
-#include <string>
+#include<bits/stdc++.h>
+using namespace std;
+using ll = long long;
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
-  std::string s;
-  if (!(std::cin >> s)) return 0;
-  std::stack<long long> st;
-  long long x = 0;
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
+  string s;
+  cin >> s;
+  stack<ll> st;
+  ll x = 0;
   for (char c : s) {
     if (c == '@') break;
     if (c >= '0' && c <= '9') {
@@ -17,9 +17,9 @@ int main() {
       st.push(x);
       x = 0;
     } else {
-      long long b = st.top();
+      ll b = st.top();
       st.pop();
-      long long a = st.top();
+      ll a = st.top();
       st.pop();
       if (c == '+') {
         st.push(a + b);
@@ -32,6 +32,6 @@ int main() {
       }
     }
   }
-  std::cout << st.top() << '\n';
+  cout << st.top() << '\n';
   return 0;
 }

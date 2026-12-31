@@ -1,12 +1,13 @@
-#include <iostream>
-#include <string>
+#include<bits/stdc++.h>
+using namespace std;
+using ull = unsigned long long;
 
 constexpr int W = 64;
-unsigned long long basis[W];
-unsigned long long ord[W];
+ull basis[W];
+ull ord[W];
 int r;
 
-void insert(unsigned long long x) {
+void insert(ull x) {
   for (int b = W - 1; b >= 0; --b) {
     if (((x >> b) & 1ULL) == 0) continue;
     if (basis[b] == 0) {
@@ -18,15 +19,15 @@ void insert(unsigned long long x) {
   }
 }
 
-unsigned long long getmax() {
-  unsigned long long ans = 0;
+ull getmax() {
+  ull ans = 0;
   for (int b = W - 1; b >= 0; --b) {
     if ((ans ^ basis[b]) > ans) ans ^= basis[b];
   }
   return ans;
 }
 
-bool has(unsigned long long x) {
+bool has(ull x) {
   for (int b = W - 1; b >= 0; --b) {
     if (((x >> b) & 1ULL) == 0) continue;
     if (basis[b] == 0) return false;
@@ -36,13 +37,13 @@ bool has(unsigned long long x) {
 }
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
   int n, q;
-  if (!(std::cin >> n >> q)) return 0;
+  cin >> n >> q;
   for (int i = 0; i < n; ++i) {
-    unsigned long long x;
-    std::cin >> x;
+    ull x;
+    cin >> x;
     insert(x);
   }
   for (int b = W - 1; b >= 0; --b) {
@@ -56,26 +57,26 @@ int main() {
     if (basis[b] != 0) ord[z++] = basis[b];
   }
   while (q--) {
-    std::string op;
-    std::cin >> op;
+    string op;
+    cin >> op;
     if (op == "MAX") {
-      std::cout << getmax() << '\n';
+      cout << getmax() << '\n';
     } else if (op == "HAS") {
-      unsigned long long x;
-      std::cin >> x;
-      std::cout << (has(x) ? "YES\n" : "NO\n");
+      ull x;
+      cin >> x;
+      cout << (has(x) ? "YES\n" : "NO\n");
     } else {
-      unsigned long long k;
-      std::cin >> k;
+      ull k;
+      cin >> k;
       if (r < 64 && k >= (1ULL << r)) {
-        std::cout << "NONE\n";
+        cout << "NONE\n";
         continue;
       }
-      unsigned long long ans = 0;
+      ull ans = 0;
       for (int i = 0; i < r; ++i) {
         if ((k >> i) & 1ULL) ans ^= ord[i];
       }
-      std::cout << ans << '\n';
+      cout << ans << '\n';
     }
   }
 }

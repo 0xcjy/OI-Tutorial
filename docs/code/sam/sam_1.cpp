@@ -1,4 +1,6 @@
-#include <iostream>
+#include<bits/stdc++.h>
+using namespace std;
+using ll = long long;
 
 constexpr int N = 100005, M = N * 2;
 char s[N];
@@ -34,10 +36,10 @@ void extend(int c) {
 }
 
 int main() {
-  std::cin >> s;
+  cin >> s;
   for (int i = 0; s[i]; ++i) extend(s[i] - 'a');
-  long long ans = 0;
+  ll ans = 0;
   for (int i = 2; i <= tot; ++i) ans += len[i] - len[fa[i]];
-  std::cout << ans << '\n';
+  cout << ans << '\n';
   return 0;
 }

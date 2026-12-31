@@ -1,4 +1,5 @@
-#include <iostream>
+#include<bits/stdc++.h>
+using namespace std;
 
 constexpr int N = 100005;
 int n, a[N];
@@ -20,8 +21,8 @@ int query(int x) {
 
 int main() {
   int x;
-  std::cin >> n >> x;
-  for (int i = 1; i <= n; ++i) std::cin >> a[i];
-  std::cout << query(x) << '\n';
+  cin >> n >> x;
+  for (int i = 1; i <= n; ++i) cin >> a[i];
+  cout << query(x) << '\n';
   return 0;
 }

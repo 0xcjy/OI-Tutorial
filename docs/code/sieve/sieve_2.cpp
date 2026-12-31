@@ -1,13 +1,14 @@
-#include <iostream>
+#include<bits/stdc++.h>
+using namespace std;
 
 constexpr int N = 1000005;
 int p[N], spf[N], cnt;
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
   int n, q;
-  std::cin >> n >> q;
+  cin >> n >> q;
   for (int i = 2; i <= n; ++i) {
     if (!spf[i]) {
       spf[i] = i;
@@ -20,8 +21,8 @@ int main() {
   }
   while (q--) {
     int x;
-    std::cin >> x;
-    std::cout << spf[x] << '\n';
+    cin >> x;
+    cout << spf[x] << '\n';
   }
   return 0;
 }

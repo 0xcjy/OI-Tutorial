@@ -1,8 +1,9 @@
-#include <iostream>
+#include<bits/stdc++.h>
+using namespace std;
 
 constexpr int N = 100005, M = 100005;
 int n, m, tot, head[N], to[M], nxt[M];
-int ans[N], st[N];
+int ans[N];
 
 void add(int u, int v) {
   ++tot;
@@ -11,35 +12,28 @@ void add(int u, int v) {
   head[u] = tot;
 }
 
-void dfs(int s) {
-  int top = 0;
-  ans[s] = s;
-  st[++top] = s;
-  while (top > 0) {
-    int u = st[top--];
-    for (int e = head[u]; e != 0; e = nxt[e]) {
-      int v = to[e];
-      if (ans[v] != 0) continue;
-      ans[v] = s;
-      st[++top] = v;
-    }
+void dfs(int u, int s) {
+  ans[u] = s;
+  for (int e = head[u]; e != 0; e = nxt[e]) {
+    int v = to[e];
+    if (ans[v] == 0) dfs(v, s);
   }
 }
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
-  std::cin >> n >> m;
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
+  cin >> n >> m;
   for (int i = 1; i <= m; ++i) {
     int u, v;
-    std::cin >> u >> v;
+    cin >> u >> v;
     add(v, u);
   }
   for (int s = n; s >= 1; --s) {
-    if (ans[s] == 0) dfs(s);
+    if (ans[s] == 0) dfs(s, s);
   }
   for (int u = 1; u <= n; ++u) {
-    std::cout << ans[u] << (u == n ? '\n' : ' ');
+    cout << ans[u] << (u == n ? '\n' : ' ');
   }
   return 0;
 }

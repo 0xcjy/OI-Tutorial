@@ -1,4 +1,5 @@
-#include <iostream>
+#include<bits/stdc++.h>
+using namespace std;
 
 constexpr int N = 1005, M = 250005;
 int n, m, e, cnt, tag;
@@ -26,12 +27,12 @@ bool dfs(int u) {
 }
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
-  std::cin >> n >> m >> e;
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
+  cin >> n >> m >> e;
   for (int i = 0; i < e; ++i) {
     int u, v;
-    std::cin >> u >> v;
+    cin >> u >> v;
     add(u, v);
   }
   int ans = 0;
@@ -42,11 +43,11 @@ int main() {
   for (int v = 1; v <= m; ++v) {
     if (match[v] != 0) p[match[v]] = v;
   }
-  std::cout << ans << '\n';
+  cout << ans << '\n';
   for (int u = 1; u <= n; ++u) {
-    if (u > 1) std::cout << ' ';
-    std::cout << p[u];
+    if (u > 1) cout << ' ';
+    cout << p[u];
   }
-  std::cout << '\n';
+  cout << '\n';
   return 0;
 }

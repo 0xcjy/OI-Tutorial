@@ -373,7 +373,7 @@
   }
 
   function trie() {
-    const nodes = new Map([['', { cnt: 0, end: 0 }]]);
+    const nodes = new Map([['', { cnt: 0, fin: 0 }]]);
     const frames = [];
     const nodeName = (prefix) => prefix || '根';
 
@@ -403,7 +403,7 @@
         text(x, y - 9, nodeName(prefix), 'ss-strong');
         text(x - 27, y + 10, `cnt ${state.cnt}`, 'ss-text');
         line(x, y + 3, x, y + 16);
-        text(x + 27, y + 10, `end ${state.end}`, state.end ? 'ss-strong' : 'ss-text');
+        text(x + 27, y + 10, `fin ${state.fin}`, state.fin ? 'ss-strong' : 'ss-text');
       }
       if (result.length === 3) {
         path('M168 167 V196', 'ss-missing');
@@ -418,7 +418,7 @@
         text(255, 294, '尚未创建的路径', 'ss-sub');
       } else {
         text(255, 272, 'cnt  前缀次数', 'ss-sub');
-        text(255, 294, 'end  整词次数', 'ss-sub');
+        text(255, 294, 'fin  整词次数', 'ss-sub');
       }
       return diagram;
     }
@@ -426,10 +426,10 @@
     function record(caption, operation, active, changed = [], result = []) {
       const levels = Array.from({ length: 4 }, (_, depth) => {
         const cells = [];
-        for (const [prefix, { cnt, end }] of nodes) {
+        for (const [prefix, { cnt, fin }] of nodes) {
           if (prefix.length !== depth) continue;
           const edge = depth ? `${nodeName(prefix.slice(0, -1))} ─${prefix.slice(-1)}→ ${prefix}` : '根（空前缀）';
-          const text = `${edge} ｜ cnt=${cnt}, end=${end}`;
+          const text = `${edge} ｜ cnt=${cnt}, fin=${fin}`;
           cells.push(prefix === active ? cell(text, 'active') : changed.includes(prefix) ? cell(text, 'done') : text);
         }
         return row(`第 ${depth} 层`, cells.length ? cells : ['无结点']);
@@ -447,14 +447,14 @@
         const parent = prefix;
         prefix += char;
         const created = !nodes.has(prefix);
-        if (created) nodes.set(prefix, { cnt: 0, end: 0 });
+        if (created) nodes.set(prefix, { cnt: 0, fin: 0 });
         const node = nodes.get(prefix);
         node.cnt++;
         const action = created ? `新建从 ${nodeName(parent)} 出发的 ${char} 边` : `沿 ${nodeName(parent)} 已有的 ${char} 边移动`;
         record(`${action}，到达 ${prefix}，它的 cnt 增至 ${node.cnt}。`, operation, prefix);
       }
-      const end = ++nodes.get(word).end;
-      record(`读完 ${word}，只把终点的 end 增至 ${end}。`, operation, word);
+      const fin = ++nodes.get(word).fin;
+      record(`读完 ${word}，只把终点的 fin 增至 ${fin}。`, operation, word);
     }
 
     function query(word) {
@@ -472,20 +472,20 @@
         prefix = next;
         record(`沿 ${char} 边走到 ${prefix}。${prefix === word ? '字符已读完。' : '还有字符未读。'}`, operation, prefix);
       }
-      const { cnt, end } = nodes.get(prefix);
-      const note = end === 0 ? '路径存在，不表示它本身已入库。' : '完整词次数看 end，前缀次数看 cnt。';
-      record(`来到 ${word} 的终点：${note}`, operation, prefix, [], [cell(`完整词 ${end}`, 'done'), cell(`前缀 ${cnt}`, 'done')]);
+      const { cnt, fin } = nodes.get(prefix);
+      const note = fin === 0 ? '路径存在，不表示它本身已入库。' : '完整词次数看 fin，前缀次数看 cnt。';
+      record(`来到 ${word} 的终点：${note}`, operation, prefix, [], [cell(`完整词 ${fin}`, 'done'), cell(`前缀 ${cnt}`, 'done')]);
     }
 
-    record('空字典只有根，cnt 和 end 都是 0。', '尚未插入', '');
+    record('空字典只有根，cnt 和 fin 都是 0。', '尚未插入', '');
     ['an', 'ant', 'ant', 'as'].forEach(insert);
     ['a', 'an', 'ant', 'az'].forEach(query);
     const path = ['', 'a', 'an', 'ant'];
     const operation = '删除一次 ant';
-    record('沿根 → a → an → ant 找到终点，end = 2，可以删一次。', operation, 'ant');
+    record('沿根 → a → an → ant 找到终点，fin = 2，可以删一次。', operation, 'ant');
     for (const prefix of path) nodes.get(prefix).cnt--;
-    nodes.get('ant').end--;
-    record('这条路径各结点的 cnt 减 1，只有 ant 的 end 减 1；an 的 cnt 由 3 变 2，ant 的 end 由 2 变 1。', operation, undefined, path);
+    nodes.get('ant').fin--;
+    record('这条路径各结点的 cnt 减 1，只有 ant 的 fin 减 1；an 的 cnt 由 3 变 2，ant 的 fin 由 2 变 1。', operation, undefined, path);
     return [scenario('prefix-tree', '插入、查询与删除', frames)];
   }
 

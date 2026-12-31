@@ -80,7 +80,7 @@ $$
 
 输入一组数据。第一行是 $n,m$，接下来 $m$ 行每行三个整数 $a,b,c$，表示 $x_a-x_b\le c$。$1\le n\le2000$，$0\le m\le10000$，$1\le a,b\le n$，$|c|\le10^9$。无解输出 `NO`，有解按编号输出一行 $n$ 个用空格分隔的整数，任意可行解均可。
 
-读入时第一个数是终点 `e[i].v`，第二个数才是起点 `e[i].u`。`dis` 利用全局数组的零初值，`changed` 记录本轮是否发生松弛。即使无解，至多检查 $nm$ 次边，候选值绝对值不超过 $nm\times10^9\le2\times10^{16}$，所以用 `long long`。按一个 `int` 占 4 字节、一个 `long long` 占 8 字节估算，边表和距离合计约 136 KB。
+读入时第一个数是终点 `e[i].v`，第二个数才是起点 `e[i].u`。`dis` 利用全局数组的零初值，`changed` 记录本轮是否发生松弛。即使无解，至多检查 $nm$ 次边，候选值绝对值不超过 $nm\times10^9\le2\times10^{16}$，所以用 `ll`。按一个 `int` 占 4 字节、一个 `ll` 占 8 字节估算，边表和距离合计约 136 KB。
 
 @include code/difference-constraints/difference-constraints_1.cpp
 

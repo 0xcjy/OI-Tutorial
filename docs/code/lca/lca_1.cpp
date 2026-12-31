@@ -1,5 +1,5 @@
-#include <iostream>
-#include <utility>
+#include<bits/stdc++.h>
+using namespace std;
 
 constexpr int N = 500005, K = 19;
 int n, q, s, head[N], to[2 * N], nxt[2 * N], cnt;
@@ -33,7 +33,7 @@ void bfs() {
 }
 
 int lca(int u, int v) {
-  if (dep[u] < dep[v]) std::swap(u, v);
+  if (dep[u] < dep[v]) swap(u, v);
   int d = dep[u] - dep[v];
   for (int j = K - 1; j >= 0; --j) {
     if ((d >> j) & 1) u = up[j][u];
@@ -49,20 +49,20 @@ int lca(int u, int v) {
 }
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
-  std::cin >> n >> q >> s;
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
+  cin >> n >> q >> s;
   for (int i = 1; i < n; ++i) {
     int u, v;
-    std::cin >> u >> v;
+    cin >> u >> v;
     add(u, v);
     add(v, u);
   }
   bfs();
   while (q--) {
     int u, v;
-    std::cin >> u >> v;
-    std::cout << lca(u, v) << '\n';
+    cin >> u >> v;
+    cout << lca(u, v) << '\n';
   }
   return 0;
 }

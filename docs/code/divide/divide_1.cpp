@@ -1,27 +1,28 @@
-#include <algorithm>
-#include <iostream>
+#include<bits/stdc++.h>
+using namespace std;
+using ll = long long;
 
 constexpr long N = 200005;
-long long a[N];
+ll a[N];
 
 struct Info {
-  long long sum, pre, suf, best;
+  ll sum, pre, suf, best;
 };
 
 Info solve(long l, long r) {
   if (l == r) return Info{a[l], a[l], a[l], a[l]};
   long mid = l + (r - l) / 2;
   Info x = solve(l, mid), y = solve(mid + 1, r);
-  return Info{x.sum + y.sum, std::max(x.pre, x.sum + y.pre),
-              std::max(y.suf, x.suf + y.sum),
-              std::max({x.best, y.best, x.suf + y.pre})};
+  return Info{x.sum + y.sum, max(x.pre, x.sum + y.pre),
+              max(y.suf, x.suf + y.sum),
+              max({x.best, y.best, x.suf + y.pre})};
 }
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
   long n;
-  if (!(std::cin >> n)) return 0;
-  for (long i = 0; i < n; ++i) std::cin >> a[i];
-  std::cout << solve(0, n - 1).best << '\n';
+  cin >> n;
+  for (long i = 0; i < n; ++i) cin >> a[i];
+  cout << solve(0, n - 1).best << '\n';
 }

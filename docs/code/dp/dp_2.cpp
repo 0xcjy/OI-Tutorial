@@ -1,16 +1,18 @@
-#include <iostream>
+#include<bits/stdc++.h>
+using namespace std;
+using ll = long long;
 
 constexpr int N = 21;
 constexpr int dx[] = {0, 1, 1, -1, -1, 2, 2, -2, -2};
 constexpr int dy[] = {0, 2, -2, 2, -2, 1, -1, 1, -1};
 int n, m, x, y;
 bool b[N][N];
-long long g[N][N];
+ll g[N][N];
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
-  if (!(std::cin >> n >> m >> x >> y)) return 0;
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
+  cin >> n >> m >> x >> y;
   for (int k = 0; k < 9; ++k) {
     int i = x + dx[k], j = y + dy[k];
     if (0 <= i && i <= n && 0 <= j && j <= m) b[i][j] = true;
@@ -23,6 +25,6 @@ int main() {
       if (j > 0) g[i][j] += g[i][j - 1];
     }
   }
-  std::cout << g[n][m] << '\n';
+  cout << g[n][m] << '\n';
   return 0;
 }

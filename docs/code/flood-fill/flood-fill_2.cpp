@@ -1,4 +1,5 @@
-#include <iostream>
+#include<bits/stdc++.h>
+using namespace std;
 
 constexpr int N = 32;
 constexpr int dx[4] = {0, 1, 0, -1};
@@ -28,20 +29,20 @@ void bfs() {
 }
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
-  std::cin >> n;
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
+  cin >> n;
   for (int x = 1; x <= n; ++x) {
-    for (int y = 1; y <= n; ++y) std::cin >> a[x][y];
+    for (int y = 1; y <= n; ++y) cin >> a[x][y];
   }
   bfs();
   for (int x = 1; x <= n; ++x) {
     for (int y = 1; y <= n; ++y) {
-      if (y > 1) std::cout << ' ';
+      if (y > 1) cout << ' ';
       if (a[x][y] == 0 && !vis[x][y]) a[x][y] = 2;
-      std::cout << a[x][y];
+      cout << a[x][y];
     }
-    std::cout << '\n';
+    cout << '\n';
   }
   return 0;
 }

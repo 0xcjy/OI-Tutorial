@@ -1,19 +1,21 @@
-#include <iostream>
+#include<bits/stdc++.h>
+using namespace std;
+using ll = long long;
 
 constexpr int N = 2005, M = 10005;
-constexpr long long INF = 1LL << 60;
+constexpr ll INF = 1LL << 60;
 struct Edge {
   int u, v, w;
 } e[M];
 int n, m, s;
-long long dis[N];
+ll dis[N];
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
-  std::cin >> n >> m >> s;
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
+  cin >> n >> m >> s;
   for (int i = 1; i <= m; ++i) {
-    std::cin >> e[i].u >> e[i].v >> e[i].w;
+    cin >> e[i].u >> e[i].v >> e[i].w;
   }
   for (int i = 1; i <= n; ++i) dis[i] = INF;
   dis[s] = 0;
@@ -27,18 +29,18 @@ int main() {
     }
     if (!changed) break;
     if (k == n) {
-      std::cout << "NEGATIVE CYCLE\n";
+      cout << "NEGATIVE CYCLE\n";
       return 0;
     }
   }
   for (int i = 1; i <= n; ++i) {
-    if (i > 1) std::cout << ' ';
+    if (i > 1) cout << ' ';
     if (dis[i] == INF) {
-      std::cout << "INF";
+      cout << "INF";
     } else {
-      std::cout << dis[i];
+      cout << dis[i];
     }
   }
-  std::cout << '\n';
+  cout << '\n';
   return 0;
 }

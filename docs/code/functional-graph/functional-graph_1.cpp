@@ -1,14 +1,16 @@
-#include <iostream>
+#include<bits/stdc++.h>
+using namespace std;
+using ull = unsigned long long;
 
-constexpr int MAXN = 200005;
+constexpr int N = 200005;
 constexpr int LOG = 60;
 
 int n, q;
-int to[MAXN], indeg[MAXN], depth[MAXN];
-int cycle_id[MAXN], cycle_pos[MAXN], cycle_len[MAXN];
-int up[LOG][MAXN], peeled[MAXN];
+int to[N], deg[N], dep[N];
+int id[N], pos[N], len[N];
+int up[LOG][N], que[N];
 
-int jump(int x, unsigned long long k) {
+int jump(int x, ull k) {
   for (int j = 0; j < LOG; ++j) {
     if ((k >> j) & 1ULL) x = up[j][x];
   }
@@ -16,40 +18,40 @@ int jump(int x, unsigned long long k) {
 }
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
-  std::cin >> n;
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
+  cin >> n;
   for (int i = 1; i <= n; ++i) {
-    std::cin >> to[i];
-    ++indeg[to[i]];
+    cin >> to[i];
+    ++deg[to[i]];
   }
-  int peeled_cnt = 0;
+  int tot = 0;
   for (int i = 1; i <= n; ++i) {
-    if (indeg[i] == 0) peeled[peeled_cnt++] = i;
+    if (deg[i] == 0) que[tot++] = i;
   }
-  for (int i = 0; i < peeled_cnt; ++i) {
-    int u = peeled[i];
+  for (int i = 0; i < tot; ++i) {
+    int u = que[i];
     int v = to[u];
-    if (--indeg[v] == 0) peeled[peeled_cnt++] = v;
+    if (--deg[v] == 0) que[tot++] = v;
   }
-  int components = 0;
+  int cnt = 0;
   for (int i = 1; i <= n; ++i) {
-    if (indeg[i] != 0 && cycle_id[i] == 0) {
-      ++components;
-      int u = i, length = 0;
+    if (deg[i] != 0 && id[i] == 0) {
+      ++cnt;
+      int u = i, sz = 0;
       do {
-        cycle_id[u] = components;
-        cycle_pos[u] = length++;
-        depth[u] = 0;
+        id[u] = cnt;
+        pos[u] = sz++;
+        dep[u] = 0;
         u = to[u];
       } while (u != i);
-      cycle_len[components] = length;
+      len[cnt] = sz;
     }
   }
-  for (int i = peeled_cnt - 1; i >= 0; --i) {
-    int u = peeled[i];
-    depth[u] = depth[to[u]] + 1;
-    cycle_id[u] = cycle_id[to[u]];
+  for (int i = tot - 1; i >= 0; --i) {
+    int u = que[i];
+    dep[u] = dep[to[u]] + 1;
+    id[u] = id[to[u]];
   }
   for (int i = 1; i <= n; ++i) up[0][i] = to[i];
   for (int j = 1; j < LOG; ++j) {
@@ -57,29 +59,29 @@ int main() {
       up[j][i] = up[j - 1][up[j - 1][i]];
     }
   }
-  std::cin >> q;
+  cin >> q;
   while (q--) {
     char op;
-    std::cin >> op;
+    cin >> op;
     if (op == 'J') {
       int x;
-      unsigned long long k;
-      std::cin >> x >> k;
-      std::cout << jump(x, k) << '\n';
+      ull k;
+      cin >> x >> k;
+      cout << jump(x, k) << '\n';
       continue;
     }
     int x, y;
-    std::cin >> x >> y;
-    if (cycle_id[x] != cycle_id[y]) {
-      std::cout << -1 << '\n';
-    } else if (depth[y] > 0) {
-      int d = depth[x] - depth[y];
-      std::cout << (d >= 0 && jump(x, d) == y ? d : -1) << '\n';
+    cin >> x >> y;
+    if (id[x] != id[y]) {
+      cout << -1 << '\n';
+    } else if (dep[y] > 0) {
+      int d = dep[x] - dep[y];
+      cout << (d >= 0 && jump(x, d) == y ? d : -1) << '\n';
     } else {
-      int entry = jump(x, depth[x]);
-      int distance = cycle_pos[y] - cycle_pos[entry];
-      if (distance < 0) distance += cycle_len[cycle_id[x]];
-      std::cout << depth[x] + distance << '\n';
+      int rt = jump(x, dep[x]);
+      int dis = pos[y] - pos[rt];
+      if (dis < 0) dis += len[id[x]];
+      cout << dep[x] + dis << '\n';
     }
   }
   return 0;

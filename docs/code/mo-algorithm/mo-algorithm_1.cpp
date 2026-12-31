@@ -1,6 +1,5 @@
-#include <algorithm>
-#include <cmath>
-#include <iostream>
+#include<bits/stdc++.h>
+using namespace std;
 
 constexpr int N = 200005;
 struct Query {
@@ -26,25 +25,25 @@ void remove(int x) {
 }
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
   int n, q;
-  std::cin >> n >> q;
-  B = static_cast<int>(std::ceil(std::sqrt(n)));
+  cin >> n >> q;
+  B = static_cast<int>(ceil(sqrt(n)));
   for (int i = 1; i <= n; ++i) {
-    std::cin >> a[i];
+    cin >> a[i];
     b[i] = a[i];
   }
-  std::sort(b + 1, b + n + 1);
-  int m = static_cast<int>(std::unique(b + 1, b + n + 1) - (b + 1));
+  sort(b + 1, b + n + 1);
+  int m = static_cast<int>(unique(b + 1, b + n + 1) - (b + 1));
   for (int i = 1; i <= n; ++i) {
-    a[i] = static_cast<int>(std::lower_bound(b + 1, b + m + 1, a[i]) - b);
+    a[i] = static_cast<int>(lower_bound(b + 1, b + m + 1, a[i]) - b);
   }
   for (int i = 1; i <= q; ++i) {
-    std::cin >> qu[i].l >> qu[i].r;
+    cin >> qu[i].l >> qu[i].r;
     qu[i].id = i;
   }
-  std::sort(qu + 1, qu + q + 1, cmp);
+  sort(qu + 1, qu + q + 1, cmp);
   int L = 1, R = 0;
   for (int i = 1; i <= q; ++i) {
     int l = qu[i].l, r = qu[i].r;
@@ -54,6 +53,6 @@ int main() {
     while (R > r) remove(a[R--]);
     ans[qu[i].id] = k;
   }
-  for (int i = 1; i <= q; ++i) std::cout << ans[i] << '\n';
+  for (int i = 1; i <= q; ++i) cout << ans[i] << '\n';
   return 0;
 }

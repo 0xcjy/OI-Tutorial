@@ -1,4 +1,5 @@
-#include <iostream>
+#include<bits/stdc++.h>
+using namespace std;
 
 constexpr int N = 100005;
 int root, tot, ch[N][2], fa[N], val[N], cnt[N], sz[N];
@@ -33,7 +34,7 @@ void splay(int x) {
 }
 
 // 返回严格小于 v 的元素数，并伸展命中点或最后访问点。
-int countLess(int v) {
+int lessCnt(int v) {
   int x = root, last = 0, ans = 0;
   while (x) {
     last = x;
@@ -66,7 +67,7 @@ int kth(int k) {
 }
 
 void insert(int v) {
-  countLess(v);
+  lessCnt(v);
   int y = root;
   if (y && val[y] == v) {
     ++cnt[y];
@@ -90,7 +91,7 @@ void insert(int v) {
 }
 
 void erase(int v) {
-  countLess(v);
+  lessCnt(v);
   if (!root || val[root] != v) return;
   if (cnt[root] > 1) {
     --cnt[root];
@@ -114,27 +115,27 @@ void erase(int v) {
 }
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
   int n;
-  std::cin >> n;
+  cin >> n;
   while (n--) {
     int op, v;
-    std::cin >> op >> v;
+    cin >> op >> v;
     if (op == 1) {
       insert(v);
     } else if (op == 2) {
       erase(v);
     } else if (op == 3) {
-      std::cout << countLess(v) + 1 << '\n';
+      cout << lessCnt(v) + 1 << '\n';
     } else if (op == 4) {
-      std::cout << kth(v) << '\n';
+      cout << kth(v) << '\n';
     } else if (op == 5) {
-      std::cout << kth(countLess(v)) << '\n';
+      cout << kth(lessCnt(v)) << '\n';
     } else {
-      int k = countLess(v);
+      int k = lessCnt(v);
       if (val[root] == v) k += cnt[root];
-      std::cout << kth(k + 1) << '\n';
+      cout << kth(k + 1) << '\n';
     }
   }
 }

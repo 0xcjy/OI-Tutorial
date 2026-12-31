@@ -1,4 +1,5 @@
-#include <iostream>
+#include<bits/stdc++.h>
+using namespace std;
 
 constexpr int N = 1000005, M = 23000005;
 struct Node {
@@ -9,7 +10,7 @@ int n, q, tot, root[N];
 int build(int l, int r) {
   int u = ++tot;
   if (l == r) {
-    std::cin >> t[u].val;
+    cin >> t[u].val;
   } else {
     int mid = (l + r) / 2;
     t[u].ls = build(l, mid);
@@ -42,20 +43,20 @@ int query(int u, int l, int r, int p) {
 }
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
-  std::cin >> n >> q;
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
+  cin >> n >> q;
   root[0] = build(1, n);
   for (int i = 1; i <= q; ++i) {
     int v, op, p;
-    std::cin >> v >> op >> p;
+    cin >> v >> op >> p;
     if (op == 1) {
       int c;
-      std::cin >> c;
+      cin >> c;
       root[i] = change(root[v], 1, n, p, c);
     } else {
       root[i] = root[v];
-      std::cout << query(root[v], 1, n, p) << '\n';
+      cout << query(root[v], 1, n, p) << '\n';
     }
   }
   return 0;

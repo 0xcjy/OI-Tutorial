@@ -245,7 +245,7 @@ $$
 
 ```cpp
 bool solve() {
-  std::cin >> n;
+  cin >> n;
   cnt = 0;
   tag = 0;
   for (int i = 1; i <= n; ++i) {
@@ -256,7 +256,7 @@ bool solve() {
   for (int i = 1; i <= n; ++i) {
     for (int j = 1; j <= n; ++j) {
       int x;
-      std::cin >> x;
+      cin >> x;
       if (x == 1) add(i, j);
     }
   }

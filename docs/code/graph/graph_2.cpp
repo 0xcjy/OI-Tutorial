@@ -1,5 +1,5 @@
-#include <algorithm>
-#include <iostream>
+#include<bits/stdc++.h>
+using namespace std;
 
 constexpr int N = 100005, M = 1000005;
 struct Edge {
@@ -58,24 +58,24 @@ int bfs(int s) {
 
 void print(const int a[], int n) {
   for (int i = 0; i < n; ++i) {
-    std::cout << a[i] << (i + 1 == n ? '\n' : ' ');
+    cout << a[i] << (i + 1 == n ? '\n' : ' ');
   }
 }
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
   int n, m;
-  std::cin >> n >> m;
-  for (int i = 0; i < m; ++i) std::cin >> e[i].u >> e[i].v;
-  std::sort(e, e + m, [](const Edge &a, const Edge &b) {
+  cin >> n >> m;
+  for (int i = 0; i < m; ++i) cin >> e[i].u >> e[i].v;
+  sort(e, e + m, [](const Edge &a, const Edge &b) {
     if (a.u != b.u) return a.u < b.u;
     return a.v > b.v;
   });
   for (int i = 0; i < m; ++i) add(e[i].u, e[i].v);
   int k = dfs(1);
   print(ans, k);
-  std::fill(vis + 1, vis + n + 1, false);
+  fill(vis + 1, vis + n + 1, false);
   k = bfs(1);
   print(q, k);
   return 0;

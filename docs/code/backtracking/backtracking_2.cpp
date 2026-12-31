@@ -1,8 +1,10 @@
-#include <iostream>
+#include<bits/stdc++.h>
+using namespace std;
+using ll = long long;
 
 constexpr int N = 14;
 int n, a[N];
-long long ans;
+ll ans;
 bool col[N], sum[2 * N], dif[2 * N];
 
 void dfs(int r) {
@@ -10,10 +12,10 @@ void dfs(int r) {
     ++ans;
     if (ans <= 3) {
       for (int i = 1; i <= n; ++i) {
-        if (i > 1) std::cout << ' ';
-        std::cout << a[i];
+        if (i > 1) cout << ' ';
+        cout << a[i];
       }
-      std::cout << '\n';
+      cout << '\n';
     }
     return;
   }
@@ -28,10 +30,10 @@ void dfs(int r) {
 }
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
-  std::cin >> n;
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
+  cin >> n;
   dfs(1);
-  std::cout << ans << '\n';
+  cout << ans << '\n';
   return 0;
 }

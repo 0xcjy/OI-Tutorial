@@ -1,6 +1,5 @@
-#include <algorithm>
-#include <iostream>
-#include <utility>
+#include<bits/stdc++.h>
+using namespace std;
 
 constexpr long N = 100005;
 struct Item {
@@ -13,7 +12,7 @@ void bubble(long n) {
     bool moved = false;
     for (long i = 0; i < r; ++i) {
       if (a[i].key > a[i + 1].key) {
-        std::swap(a[i], a[i + 1]);
+        swap(a[i], a[i + 1]);
         moved = true;
       }
     }
@@ -27,7 +26,7 @@ void select(long n) {
     for (long j = i + 1; j < n; ++j) {
       if (a[j].key < a[p].key) p = j;
     }
-    if (i != p) std::swap(a[i], a[p]);
+    if (i != p) swap(a[i], a[p]);
   }
 }
 
@@ -49,13 +48,13 @@ bool cmp(const Item& x, const Item& y) {
 }
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
   int mode;
   long n;
-  if (!(std::cin >> mode >> n)) return 0;
+  cin >> mode >> n;
   for (long i = 0; i < n; ++i) {
-    std::cin >> a[i].key;
+    cin >> a[i].key;
     a[i].id = i + 1;
   }
   if (mode == 1) {
@@ -65,12 +64,12 @@ int main() {
   } else if (mode == 3) {
     insert(n);
   } else {
-    std::sort(a, a + n, cmp);
+    sort(a, a + n, cmp);
   }
   for (long i = 0; i < n; ++i) {
-    std::cout << a[i].key << (i + 1 == n ? '\n' : ' ');
+    cout << a[i].key << (i + 1 == n ? '\n' : ' ');
   }
   for (long i = 0; i < n; ++i) {
-    std::cout << a[i].id << (i + 1 == n ? '\n' : ' ');
+    cout << a[i].id << (i + 1 == n ? '\n' : ' ');
   }
 }

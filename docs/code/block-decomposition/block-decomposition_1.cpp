@@ -1,14 +1,14 @@
-#include <algorithm>
-#include <cmath>
-#include <iostream>
+#include<bits/stdc++.h>
+using namespace std;
+using ll = long long;
 
 constexpr int N = 100005, K = 325;
 int n, q, b;
-long long a[N], sum[K], tag[K];
+ll a[N], sum[K], tag[K];
 
-void add(int l, int r, long long x) {
+void add(int l, int r, ll x) {
   while (l <= r) {
-    int k = (l - 1) / b, end = std::min(n, (k + 1) * b);
+    int k = (l - 1) / b, end = min(n, (k + 1) * b);
     if (l == k * b + 1 && end <= r) {
       tag[k] += x;
       sum[k] += x * (end - l + 1);
@@ -21,10 +21,10 @@ void add(int l, int r, long long x) {
   }
 }
 
-long long query(int l, int r) {
-  long long ans = 0;
+ll query(int l, int r) {
+  ll ans = 0;
   while (l <= r) {
-    int k = (l - 1) / b, end = std::min(n, (k + 1) * b);
+    int k = (l - 1) / b, end = min(n, (k + 1) * b);
     if (l == k * b + 1 && end <= r) {
       ans += sum[k];
       l = end + 1;
@@ -37,23 +37,23 @@ long long query(int l, int r) {
 }
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
-  std::cin >> n >> q;
-  b = static_cast<int>(std::sqrt(n));
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
+  cin >> n >> q;
+  b = static_cast<int>(sqrt(n));
   for (int i = 1; i <= n; ++i) {
-    std::cin >> a[i];
+    cin >> a[i];
     sum[(i - 1) / b] += a[i];
   }
   while (q--) {
     int op, l, r;
-    std::cin >> op >> l >> r;
+    cin >> op >> l >> r;
     if (op == 1) {
-      long long x;
-      std::cin >> x;
+      ll x;
+      cin >> x;
       add(l, r, x);
     } else {
-      std::cout << query(l, r) << '\n';
+      cout << query(l, r) << '\n';
     }
   }
   return 0;

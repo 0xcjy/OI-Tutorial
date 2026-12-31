@@ -1,9 +1,11 @@
-#include <iostream>
+#include<bits/stdc++.h>
+using namespace std;
+using ll = long long;
 
 constexpr int N = 200005;
 int n, head[N], to[2 * N], nxt[2 * N], cnt;
 int fa[N], q[N], sz[N];
-long long ans[N];
+ll ans[N];
 
 void add(int u, int v) {
   to[++cnt] = v;
@@ -12,12 +14,12 @@ void add(int u, int v) {
 }
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
-  std::cin >> n;
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
+  cin >> n;
   for (int i = 1; i < n; ++i) {
     int u, v;
-    std::cin >> u >> v;
+    cin >> u >> v;
     add(u, v);
     add(v, u);
   }
@@ -43,9 +45,9 @@ int main() {
     ans[v] = ans[fa[v]] + n - 2 * sz[v];
   }
   for (int u = 1; u <= n; ++u) {
-    if (u > 1) std::cout << ' ';
-    std::cout << ans[u];
+    if (u > 1) cout << ' ';
+    cout << ans[u];
   }
-  std::cout << '\n';
+  cout << '\n';
   return 0;
 }

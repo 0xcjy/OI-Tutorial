@@ -1,11 +1,11 @@
-#include <iostream>
-#include <string>
+#include<bits/stdc++.h>
+using namespace std;
 
 constexpr int N = 200005;
 int ch[N][26], fail[N], cnt[N], pos[N], q[N];
 int tot, r;
 
-int add(const std::string &s) {
+int add(const string &s) {
   int u = 0;
   for (char x : s) {
     int c = x - 'a';
@@ -34,17 +34,17 @@ void build() {
 }
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
   int n;
-  std::string s;
-  std::cin >> n;
+  string s;
+  cin >> n;
   for (int i = 0; i < n; ++i) {
-    std::cin >> s;
+    cin >> s;
     pos[i] = add(s);
   }
   build();
-  std::cin >> s;
+  cin >> s;
   int u = 0;
   for (char x : s) {
     u = ch[u][x - 'a'];
@@ -54,6 +54,6 @@ int main() {
     int v = q[i];
     cnt[fail[v]] += cnt[v];
   }
-  for (int i = 0; i < n; ++i) std::cout << cnt[pos[i]] << '\n';
+  for (int i = 0; i < n; ++i) cout << cnt[pos[i]] << '\n';
   return 0;
 }

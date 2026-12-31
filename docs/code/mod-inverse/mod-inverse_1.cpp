@@ -1,24 +1,26 @@
-#include <iostream>
+#include<bits/stdc++.h>
+using namespace std;
+using ll = long long;
 
-long long norm(long long a, long long m) {
+ll norm(ll a, ll m) {
   return (a % m + m) % m;
 }
 
-long long egcd(long long a, long long b, long long &x, long long &y) {
+ll egcd(ll a, ll b, ll &x, ll &y) {
   if (b == 0) {
     x = 1;
     y = 0;
     return a;
   }
-  long long x1, y1;
-  long long g = egcd(b, a % b, x1, y1);
+  ll x1, y1;
+  ll g = egcd(b, a % b, x1, y1);
   x = y1;
   y = x1 - (a / b) * y1;
   return g;
 }
 
-long long power(long long a, long long b, long long m) {
-  long long ans = 1 % m;
+ll power(ll a, ll b, ll m) {
+  ll ans = 1 % m;
   while (b > 0) {
     if (b & 1) ans = ans * a % m;
     a = a * a % m;
@@ -28,21 +30,21 @@ long long power(long long a, long long b, long long m) {
 }
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
-  long long m, a, n, k, p;
-  if (!(std::cin >> m >> a >> n >> k >> p)) return 0;
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
+  ll m, a, n, k, p;
+  cin >> m >> a >> n >> k >> p;
   a = norm(a, m);
-  long long x, y;
-  long long g = egcd(a, m, x, y);
-  std::cout << a << ' ';
-  if (g != 1) std::cout << "NO\n";
-  else std::cout << norm(x, m) << '\n';
-  long long fact = 1;
-  for (long long i = 1; i <= n; ++i) fact = fact * i % p;
-  long long fk = 1, fnk = 1;
-  for (long long i = 1; i <= k; ++i) fk = fk * i % p;
-  for (long long i = 1; i <= n - k; ++i) fnk = fnk * i % p;
-  long long den = fk * fnk % p;
-  std::cout << fact * power(den, p - 2, p) % p << '\n';
+  ll x, y;
+  ll g = egcd(a, m, x, y);
+  cout << a << ' ';
+  if (g != 1) cout << "NO\n";
+  else cout << norm(x, m) << '\n';
+  ll fact = 1;
+  for (ll i = 1; i <= n; ++i) fact = fact * i % p;
+  ll fk = 1, fnk = 1;
+  for (ll i = 1; i <= k; ++i) fk = fk * i % p;
+  for (ll i = 1; i <= n - k; ++i) fnk = fnk * i % p;
+  ll den = fk * fnk % p;
+  cout << fact * power(den, p - 2, p) % p << '\n';
 }

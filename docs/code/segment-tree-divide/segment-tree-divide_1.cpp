@@ -1,13 +1,11 @@
-#include <iostream>
-#include <map>
-#include <utility>
-#include <vector>
+#include<bits/stdc++.h>
+using namespace std;
 
 constexpr int N = 100005, Q = 100005;
 int n, q, u[Q], v[Q], last[Q], fa[N], sz[N], top;
 char op[Q];
-std::map<std::pair<int, int>, int> st;
-std::vector<int> seg[4 * Q];
+map<pair<int, int>, int> st;
+vector<int> seg[4 * Q];
 struct Change {
   int x, y, old;
 };
@@ -22,7 +20,7 @@ void merge(int x, int y) {
   x = find(x);
   y = find(y);
   if (x == y) return;
-  if (sz[x] < sz[y]) std::swap(x, y);
+  if (sz[x] < sz[y]) swap(x, y);
   stk[++top] = Change{x, y, sz[x]};
   fa[y] = x;
   sz[x] += sz[y];
@@ -51,7 +49,7 @@ void dfs(int p, int l, int r) {
   for (int i : seg[p]) merge(u[i], v[i]);
   if (l == r) {
     if (op[l] == '?') {
-      std::cout << (find(u[l]) == find(v[l]) ? "Yes" : "No") << '\n';
+      cout << (find(u[l]) == find(v[l]) ? "Yes" : "No") << '\n';
     }
   } else {
     int mid = (l + r) / 2;
@@ -62,17 +60,17 @@ void dfs(int p, int l, int r) {
 }
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
-  std::cin >> n >> q;
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
+  cin >> n >> q;
   for (int i = 1; i <= n; ++i) {
     fa[i] = i;
     sz[i] = 1;
   }
   for (int t = 1; t <= q; ++t) {
-    std::cin >> op[t] >> u[t] >> v[t];
-    if (u[t] > v[t]) std::swap(u[t], v[t]);
-    auto e = std::make_pair(u[t], v[t]);
+    cin >> op[t] >> u[t] >> v[t];
+    if (u[t] > v[t]) swap(u[t], v[t]);
+    auto e = make_pair(u[t], v[t]);
     if (op[t] == '+') {
       st[e] = t;
       last[t] = q;

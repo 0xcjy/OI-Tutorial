@@ -1,10 +1,11 @@
-#include <iostream>
-#include <random>
+#include<bits/stdc++.h>
+using namespace std;
+using ull = unsigned long long;
 
 constexpr int N = 100005;
 int root, tot, ch[N][2], val[N], cnt[N], sz[N];
-unsigned long long pri[N];
-std::mt19937_64 rng(std::random_device{}());
+ull pri[N];
+mt19937_64 rng(random_device{}());
 
 bool before(int u, int v) {
   return pri[u] < pri[v] || (pri[u] == pri[v] && u < v);
@@ -93,19 +94,19 @@ int kth(int k) {
 }
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
   int n;
-  std::cin >> n;
+  cin >> n;
   while (n--) {
     int op, x;
-    std::cin >> op >> x;
+    cin >> op >> x;
     if (op == 1) change(x, 1);
     if (op == 2) change(x, -1);
-    if (op == 3) std::cout << count(x, false) + 1 << '\n';
-    if (op == 4) std::cout << kth(x) << '\n';
-    if (op == 5) std::cout << kth(count(x, false)) << '\n';
-    if (op == 6) std::cout << kth(count(x, true) + 1) << '\n';
+    if (op == 3) cout << count(x, false) + 1 << '\n';
+    if (op == 4) cout << kth(x) << '\n';
+    if (op == 5) cout << kth(count(x, false)) << '\n';
+    if (op == 6) cout << kth(count(x, true) + 1) << '\n';
   }
   return 0;
 }

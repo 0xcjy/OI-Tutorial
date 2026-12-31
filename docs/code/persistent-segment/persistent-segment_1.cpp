@@ -1,5 +1,5 @@
-#include <algorithm>
-#include <iostream>
+#include<bits/stdc++.h>
+using namespace std;
 
 constexpr int N = 200005, M = 3800005;
 struct Node {
@@ -30,23 +30,23 @@ int kth(int x, int y, int l, int r, int k) {
 }
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
-  std::cin >> n >> q;
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
+  cin >> n >> q;
   for (int i = 1; i <= n; ++i) {
-    std::cin >> a[i];
+    cin >> a[i];
     b[i] = a[i];
   }
-  std::sort(b + 1, b + n + 1);
-  m = std::unique(b + 1, b + n + 1) - (b + 1);
+  sort(b + 1, b + n + 1);
+  m = unique(b + 1, b + n + 1) - (b + 1);
   for (int i = 1; i <= n; ++i) {
-    int p = std::lower_bound(b + 1, b + m + 1, a[i]) - b;
+    int p = lower_bound(b + 1, b + m + 1, a[i]) - b;
     root[i] = add(root[i - 1], 1, m, p);
   }
   while (q--) {
     int l, r, k;
-    std::cin >> l >> r >> k;
-    std::cout << kth(root[l - 1], root[r], 1, m, k) << '\n';
+    cin >> l >> r >> k;
+    cout << kth(root[l - 1], root[r], 1, m, k) << '\n';
   }
   return 0;
 }

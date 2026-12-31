@@ -1,8 +1,8 @@
-#include <iostream>
-#include <utility>
+#include<bits/stdc++.h>
+using namespace std;
 
 constexpr int N = 100005;
-int n, m, root, ch[N][2], fa[N], sz[N], st[N];
+int n, m, root, ch[N][2], fa[N], sz[N];
 bool rev[N];
 
 void pull(int x) {
@@ -21,7 +21,7 @@ int build(int l, int r, int p) {
 
 void flip(int x) {
   if (!x) return;
-  std::swap(ch[x][0], ch[x][1]);
+  swap(ch[x][0], ch[x][1]);
   rev[x] = !rev[x];
 }
 
@@ -77,36 +77,31 @@ int selectK(int k, int goal) {
   return 0;
 }
 
-void print() {
-  int x = root, top = 0, used = 0;
-  while (x || top) {
-    while (x) {
-      push(x);
-      st[++top] = x;
-      x = ch[x][0];
-    }
-    x = st[top--];
-    if (x != 1 && x != n + 2) {
-      if (used) std::cout << ' ';
-      std::cout << x - 1;
-      ++used;
-    }
-    x = ch[x][1];
+int used;
+
+void print(int u) {
+  if (!u) return;
+  push(u);
+  print(ch[u][0]);
+  if (u != 1 && u != n + 2) {
+    if (used++) cout << ' ';
+    cout << u - 1;
   }
-  std::cout << '\n';
+  print(ch[u][1]);
 }
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
-  std::cin >> n >> m;
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
+  cin >> n >> m;
   root = build(1, n + 2, 0);
   while (m--) {
     int l, r;
-    std::cin >> l >> r;
+    cin >> l >> r;
     int x = selectK(l, 0);
     int y = selectK(r + 2, x);
     flip(ch[y][0]);
   }
-  print();
+  print(root);
+  cout << '\n';
 }

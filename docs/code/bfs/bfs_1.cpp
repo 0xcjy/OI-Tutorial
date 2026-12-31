@@ -1,4 +1,5 @@
-#include <iostream>
+#include<bits/stdc++.h>
+using namespace std;
 
 constexpr int N = 200005, M = 2 * 300000 + 5;
 int n, m, cnt;
@@ -30,26 +31,26 @@ int bfs(int s) {
 }
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
   int s;
-  std::cin >> n >> m >> s;
+  cin >> n >> m >> s;
   for (int i = 1; i <= n; ++i) dis[i] = -1;
   for (int i = 1; i <= m; ++i) {
     int u, v;
-    std::cin >> u >> v;
+    cin >> u >> v;
     add(u, v);
     add(v, u);
   }
   int k = bfs(s);
   for (int i = 0; i < k; ++i) {
-    std::cout << q[i] << (i + 1 == k ? '\n' : ' ');
+    cout << q[i] << (i + 1 == k ? '\n' : ' ');
   }
   for (int i = 1; i <= n; ++i) {
-    std::cout << dis[i] << (i == n ? '\n' : ' ');
+    cout << dis[i] << (i == n ? '\n' : ' ');
   }
   for (int i = 1; i <= n; ++i) {
-    std::cout << fa[i] << (i == n ? '\n' : ' ');
+    cout << fa[i] << (i == n ? '\n' : ' ');
   }
   return 0;
 }

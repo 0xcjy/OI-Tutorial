@@ -1,5 +1,5 @@
-#include <iostream>
-#include <utility>
+#include<bits/stdc++.h>
+using namespace std;
 
 constexpr int N = 100005, M = 200005;
 int n, m, fa[N], sz[N], top;
@@ -17,7 +17,7 @@ void merge(int x, int y) {
   x = find(x);
   y = find(y);
   if (x == y) return;
-  if (sz[x] < sz[y]) std::swap(x, y);
+  if (sz[x] < sz[y]) swap(x, y);
   stk[++top] = Change{x, y, sz[x]};
   fa[y] = x;
   sz[x] += sz[y];
@@ -32,19 +32,19 @@ void rollback(int s) {
 }
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
-  std::cin >> n >> m;
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
+  cin >> n >> m;
   for (int i = 1; i <= n; ++i) {
     fa[i] = i;
     sz[i] = 1;
   }
   for (int i = 1; i <= m; ++i) {
-    std::cin >> op[i];
+    cin >> op[i];
     if (op[i] == 2) {
-      std::cin >> par[i];
+      cin >> par[i];
     } else {
-      std::cin >> a[i] >> b[i];
+      cin >> a[i] >> b[i];
       par[i] = i - 1;
     }
     nxt[i] = head[par[i]];
@@ -66,7 +66,7 @@ int main() {
     }
   }
   for (int i = 1; i <= m; ++i) {
-    if (op[i] == 3) std::cout << ans[i] << '\n';
+    if (op[i] == 3) cout << ans[i] << '\n';
   }
   return 0;
 }

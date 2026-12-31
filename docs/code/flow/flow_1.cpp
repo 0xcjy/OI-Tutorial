@@ -1,13 +1,14 @@
-#include <algorithm>
-#include <iostream>
+#include<bits/stdc++.h>
+using namespace std;
+using ll = long long;
 
 constexpr int N = 205, M = 10005;
-constexpr long long INF = 1LL << 60;
+constexpr ll INF = 1LL << 60;
 int n, m, s, t, cnt = 1, tag;
 int head[N], to[M], nxt[M], pre[N], vis[N], q[N];
-long long cap[M];
+ll cap[M];
 
-void add(int u, int v, long long c) {
+void add(int u, int v, ll c) {
   to[++cnt] = v;
   cap[cnt] = c;
   nxt[cnt] = head[u];
@@ -33,21 +34,21 @@ bool bfs() {
 }
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
-  std::cin >> n >> m >> s >> t;
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
+  cin >> n >> m >> s >> t;
   for (int i = 0; i < m; ++i) {
     int u, v;
-    long long c;
-    std::cin >> u >> v >> c;
+    ll c;
+    cin >> u >> v >> c;
     add(u, v, c);
     add(v, u, 0);
   }
-  long long ans = 0;
+  ll ans = 0;
   while (bfs()) {
-    long long f = INF;
+    ll f = INF;
     for (int v = t; v != s; v = to[pre[v] ^ 1]) {
-      f = std::min(f, cap[pre[v]]);
+      f = min(f, cap[pre[v]]);
     }
     for (int v = t; v != s; v = to[pre[v] ^ 1]) {
       cap[pre[v]] -= f;
@@ -55,6 +56,6 @@ int main() {
     }
     ans += f;
   }
-  std::cout << ans << '\n';
+  cout << ans << '\n';
   return 0;
 }

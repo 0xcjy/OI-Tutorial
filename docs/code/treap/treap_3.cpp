@@ -1,12 +1,12 @@
-#include <iostream>
-#include <random>
-#include <utility>
+#include<bits/stdc++.h>
+using namespace std;
+using ull = unsigned long long;
 
 constexpr int N = 100005;
-int root, ch[N][2], sz[N], st[N];
+int root, ch[N][2], sz[N];
 bool rev[N];
-unsigned long long pri[N];
-std::mt19937_64 rng(std::random_device{}());
+ull pri[N];
+mt19937_64 rng(random_device{}());
 
 bool before(int u, int v) {
   return pri[u] < pri[v] || (pri[u] == pri[v] && u < v);
@@ -18,7 +18,7 @@ void pull(int u) {
 
 void flip(int u) {
   if (!u) return;
-  std::swap(ch[u][0], ch[u][1]);
+  swap(ch[u][0], ch[u][1]);
   rev[u] = !rev[u];
 }
 
@@ -60,29 +60,22 @@ int merge(int a, int b) {
   return b;
 }
 
-void print() {
-  int u = root, top = 0;
-  bool first = true;
-  while (u || top) {
-    while (u) {
-      push(u);
-      st[++top] = u;
-      u = ch[u][0];
-    }
-    u = st[top--];
-    if (!first) std::cout << ' ';
-    std::cout << u;
-    first = false;
-    u = ch[u][1];
-  }
-  std::cout << '\n';
+int used;
+
+void print(int u) {
+  if (!u) return;
+  push(u);
+  print(ch[u][0]);
+  if (used++) cout << ' ';
+  cout << u;
+  print(ch[u][1]);
 }
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
   int n, m;
-  std::cin >> n >> m;
+  cin >> n >> m;
   for (int i = 1; i <= n; ++i) {
     pri[i] = rng();
     sz[i] = 1;
@@ -90,12 +83,13 @@ int main() {
   }
   while (m--) {
     int l, r, a, b, c, t;
-    std::cin >> l >> r;
+    cin >> l >> r;
     split(root, l - 1, a, t);
     split(t, r - l + 1, b, c);
     flip(b);
     root = merge(merge(a, b), c);
   }
-  print();
+  print(root);
+  cout << '\n';
   return 0;
 }

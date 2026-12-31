@@ -1,0 +1,18 @@
+<figure>
+<svg viewBox="0 0 360 207" width="360" style="display:block;max-width:100%;height:auto;margin:auto;color:var(--ink)" role="img" aria-labelledby="dfs-title dfs-desc">
+<title id="dfs-title">递归返回后继续扫描邻接表</title>
+<desc id="dfs-desc">点 4 检查边 4 时，点 3 和点 1 的循环分别停在边 3 和边 2。返回点 3 后循环结束，返回点 1 后继续检查边 1。</desc>
+<g text-anchor="middle" fill="currentColor" font-size="15">
+<text x="60" y="20">进入 4</text><text x="180" y="20">回到 3</text><text x="300" y="20">回到 1</text>
+<g fill="var(--panel)" stroke="var(--muted)">
+<rect x="7" y="78" width="106" height="34" rx="6"/><rect x="7" y="121" width="106" height="34" rx="6"/><rect x="127" y="121" width="106" height="34" rx="6"/>
+</g>
+<g fill="var(--mint)" stroke="var(--green)" stroke-width="2.5">
+<rect x="7" y="35" width="106" height="34" rx="6"/><rect x="127" y="78" width="106" height="34" rx="6"/><rect x="247" y="121" width="106" height="34" rx="6"/>
+</g>
+<text x="60" y="57">dfs(4)　e=4</text><text x="60" y="100">dfs(3)　e=3</text><text x="60" y="143">dfs(1)　e=2</text>
+<text x="180" y="100">dfs(3)　e=0</text><text x="180" y="143">dfs(1)　e=2</text><text x="300" y="143">dfs(1)　e=1</text>
+<text x="60" y="182">跳过已访问点</text><text x="180" y="182">结束循环</text><text x="300" y="182">继续检查边 1</text>
+</g>
+</svg>
+</figure>

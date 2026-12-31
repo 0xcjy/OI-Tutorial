@@ -1,5 +1,5 @@
-#include <algorithm>
-#include <iostream>
+#include<bits/stdc++.h>
+using namespace std;
 
 constexpr int N = 100005, K = 200005;
 struct Point {
@@ -42,13 +42,13 @@ void cdq(int l, int r) {
 }
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
-  std::cin >> n >> k;
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
+  cin >> n >> k;
   for (int i = 1; i <= n; ++i) {
-    std::cin >> a[i].x >> a[i].y >> a[i].z;
+    cin >> a[i].x >> a[i].y >> a[i].z;
   }
-  std::sort(a + 1, a + n + 1);
+  sort(a + 1, a + n + 1);
   for (int i = 1; i <= n; ++i) {
     if (!m || a[m] < a[i]) a[++m] = a[i];
     ++a[m].cnt;
@@ -57,6 +57,6 @@ int main() {
   for (int i = 1; i <= m; ++i) {
     ans[a[i].sum + a[i].cnt - 1] += a[i].cnt;
   }
-  for (int d = 0; d < n; ++d) std::cout << ans[d] << '\n';
+  for (int d = 0; d < n; ++d) cout << ans[d] << '\n';
   return 0;
 }

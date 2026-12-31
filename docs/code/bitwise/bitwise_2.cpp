@@ -1,12 +1,12 @@
-#include <cstddef>
-#include <cstdio>
+#include<bits/stdc++.h>
+using namespace std;
 
 char buf[16384];
-std::size_t p, len;
+size_t p, len;
 
 int gc() {
   if (p == len) {
-    len = std::fread(buf, 1, sizeof buf, stdin);
+    len = fread(buf, 1, sizeof buf, stdin);
     p = 0;
     if (len == 0) return EOF;
   }
@@ -27,5 +27,5 @@ unsigned long rd() {
 int main() {
   unsigned long n = rd(), ans = 0;
   for (unsigned long i = 0; i < n; ++i) ans ^= rd();
-  std::printf("%lu\n", ans);
+  printf("%lu\n", ans);
 }

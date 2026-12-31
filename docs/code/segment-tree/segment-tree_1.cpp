@@ -1,8 +1,10 @@
-#include <iostream>
+#include<bits/stdc++.h>
+using namespace std;
+using ll = long long;
 
 constexpr int N = 100005;
 int n, q;
-long long sum[4 * N], tag[4 * N];
+ll sum[4 * N], tag[4 * N];
 
 void pull(int u) {
   sum[u] = sum[2 * u] + sum[2 * u + 1];
@@ -10,7 +12,7 @@ void pull(int u) {
 
 void build(int u, int l, int r) {
   if (l == r) {
-    std::cin >> sum[u];
+    cin >> sum[u];
     return;
   }
   int mid = (l + r) / 2;
@@ -19,7 +21,7 @@ void build(int u, int l, int r) {
   pull(u);
 }
 
-void apply(int u, int len, long long k) {
+void apply(int u, int len, ll k) {
   sum[u] += len * k;
   if (len > 1) tag[u] += k;
 }
@@ -32,7 +34,7 @@ void push(int u, int l, int r) {
   tag[u] = 0;
 }
 
-void add(int u, int l, int r, int x, int y, long long k) {
+void add(int u, int l, int r, int x, int y, ll k) {
   if (x <= l && r <= y) {
     apply(u, r - l + 1, k);
     return;
@@ -44,30 +46,30 @@ void add(int u, int l, int r, int x, int y, long long k) {
   pull(u);
 }
 
-long long query(int u, int l, int r, int x, int y) {
+ll query(int u, int l, int r, int x, int y) {
   if (x <= l && r <= y) return sum[u];
   push(u, l, r);
   int mid = (l + r) / 2;
-  long long ans = 0;
+  ll ans = 0;
   if (x <= mid) ans += query(2 * u, l, mid, x, y);
   if (y > mid) ans += query(2 * u + 1, mid + 1, r, x, y);
   return ans;
 }
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
-  std::cin >> n >> q;
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
+  cin >> n >> q;
   build(1, 1, n);
   while (q--) {
     int op, x, y;
-    std::cin >> op >> x >> y;
+    cin >> op >> x >> y;
     if (op == 1) {
-      long long k;
-      std::cin >> k;
+      ll k;
+      cin >> k;
       add(1, 1, n, x, y, k);
     } else {
-      std::cout << query(1, 1, n, x, y) << '\n';
+      cout << query(1, 1, n, x, y) << '\n';
     }
   }
   return 0;

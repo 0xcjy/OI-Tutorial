@@ -1,10 +1,10 @@
-#include <iostream>
-#include <string>
+#include<bits/stdc++.h>
+using namespace std;
 
 constexpr int N = 200002;
-int ch[N][26], cnt[N], end[N], tot = 1;
+int ch[N][26], cnt[N], fin[N], tot = 1;
 
-void add(const std::string &s) {
+void add(const string &s) {
   int u = 1;
   ++cnt[u];
   for (char c : s) {
@@ -13,10 +13,10 @@ void add(const std::string &s) {
     u = ch[u][k];
     ++cnt[u];
   }
-  ++end[u];
+  ++fin[u];
 }
 
-int find(const std::string &s) {
+int find(const string &s) {
   int u = 1;
   for (char c : s) {
     u = ch[u][c - 'a'];
@@ -26,19 +26,19 @@ int find(const std::string &s) {
 }
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
   int q;
-  std::cin >> q;
+  cin >> q;
   while (q--) {
     int op;
-    std::string s;
-    std::cin >> op >> s;
+    string s;
+    cin >> op >> s;
     if (op == 1) {
       add(s);
     } else {
       int u = find(s);
-      std::cout << (op == 2 ? end[u] : cnt[u]) << '\n';
+      cout << (op == 2 ? fin[u] : cnt[u]) << '\n';
     }
   }
 }

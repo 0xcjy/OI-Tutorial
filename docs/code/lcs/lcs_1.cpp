@@ -1,15 +1,15 @@
-#include <algorithm>
-#include <iostream>
-#include <string>
+#include<bits/stdc++.h>
+using namespace std;
 
 constexpr int N = 3005;
 int n, m, f[N][N];
-std::string s, t, ans;
+string s, t, ans;
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
-  if (!std::getline(std::cin, s) || !std::getline(std::cin, t)) return 0;
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
+  getline(cin, s);
+  getline(cin, t);
   n = s.size();
   m = t.size();
   for (int i = 1; i <= n; ++i) {
@@ -17,7 +17,7 @@ int main() {
       if (s[i - 1] == t[j - 1]) {
         f[i][j] = f[i - 1][j - 1] + 1;
       } else {
-        f[i][j] = std::max(f[i - 1][j], f[i][j - 1]);
+        f[i][j] = max(f[i - 1][j], f[i][j - 1]);
       }
     }
   }
@@ -33,7 +33,7 @@ int main() {
       --j;
     }
   }
-  std::reverse(ans.begin(), ans.end());
-  std::cout << f[n][m] << '\n' << ans << '\n';
+  reverse(ans.begin(), ans.end());
+  cout << f[n][m] << '\n' << ans << '\n';
   return 0;
 }

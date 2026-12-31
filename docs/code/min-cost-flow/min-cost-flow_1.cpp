@@ -1,12 +1,8 @@
-#include <algorithm>
-#include <functional>
-#include <iostream>
-#include <queue>
-#include <utility>
-#include <vector>
-
+#include<bits/stdc++.h>
+using namespace std;
 using ll = long long;
-using P = std::pair<ll, int>;
+
+using P = pair<ll, int>;
 constexpr int N = 5005, M = 100005;
 constexpr ll INF = 1LL << 60;
 int n, m, s, t, cnt = 1;
@@ -37,8 +33,8 @@ bool init() {
 }
 
 bool dijkstra() {
-  std::fill(dis + 1, dis + n + 1, INF);
-  std::priority_queue<P, std::vector<P>, std::greater<P>> q;
+  fill(dis + 1, dis + n + 1, INF);
+  priority_queue<P, vector<P>, greater<P>> q;
   dis[s] = 0;
   q.push(P{0, s});
   while (!q.empty()) {
@@ -60,25 +56,25 @@ bool dijkstra() {
 }
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
-  std::cin >> n >> m >> s >> t;
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
+  cin >> n >> m >> s >> t;
   for (int i = 1; i <= m; ++i) {
     int u, v, c, a;
-    std::cin >> u >> v >> c >> a;
+    cin >> u >> v >> c >> a;
     add(u, v, c, a);
     add(v, u, 0, -a);
   }
   if (!init()) {
-    std::cout << "NEGATIVE CYCLE\n";
+    cout << "NEGATIVE CYCLE\n";
     return 0;
   }
   ll flow = 0, cost = 0;
   while (dijkstra()) {
-    for (int v = 1; v <= n; ++v) h[v] += std::min(dis[v], dis[t]);
+    for (int v = 1; v <= n; ++v) h[v] += min(dis[v], dis[t]);
     int f = cap[pre[t]];
     for (int v = t; v != s; v = to[pre[v] ^ 1]) {
-      f = std::min(f, cap[pre[v]]);
+      f = min(f, cap[pre[v]]);
     }
     for (int v = t; v != s; v = to[pre[v] ^ 1]) {
       int i = pre[v];
@@ -88,6 +84,6 @@ int main() {
     flow += f;
     cost += f * (h[t] - h[s]);
   }
-  std::cout << flow << ' ' << cost << '\n';
+  cout << flow << ' ' << cost << '\n';
   return 0;
 }

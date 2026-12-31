@@ -1,15 +1,17 @@
-#include <iostream>
+#include<bits/stdc++.h>
+using namespace std;
+using ull = unsigned long long;
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
-  unsigned long long x;
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
+  ull x;
   long q;
-  if (!(std::cin >> x >> q)) return 0;
+  cin >> x >> q;
   for (long i = 0; i < q; ++i) {
     int op, k;
-    std::cin >> op >> k;
-    unsigned long long m = 1ULL << k;
+    cin >> op >> k;
+    ull m = 1ULL << k;
     if (op == 1) {
       x |= m;
     } else if (op == 2) {
@@ -17,8 +19,8 @@ int main() {
     } else if (op == 3) {
       x ^= m;
     } else {
-      std::cout << ((x & m) != 0) << '\n';
+      cout << ((x & m) != 0) << '\n';
     }
   }
-  std::cout << x << '\n';
+  cout << x << '\n';
 }

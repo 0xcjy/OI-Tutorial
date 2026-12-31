@@ -1,39 +1,39 @@
-#include <cmath>
-#include <iomanip>
-#include <iostream>
+#include<bits/stdc++.h>
+using namespace std;
+using ll = long long;
 
 struct Point {
-  long long x, y;
+  ll x, y;
 };
 
 Point sub(Point a, Point b) {
   return Point{a.x - b.x, a.y - b.y};
 }
 
-long long dot(Point u, Point v) {
+ll dot(Point u, Point v) {
   return u.x * v.x + u.y * v.y;
 }
 
 double dist(Point a, Point b, Point p) {
   Point u = sub(b, a), v = sub(p, a);
-  long long s = dot(u, u), k = dot(u, v);
-  if (s == 0 || k <= 0) return std::sqrt(dot(v, v));
+  ll s = dot(u, u), k = dot(u, v);
+  if (s == 0 || k <= 0) return sqrt(dot(v, v));
   if (k >= s) {
     Point w = sub(p, b);
-    return std::sqrt(dot(w, w));
+    return sqrt(dot(w, w));
   }
   double t = static_cast<double>(k) / s;
-  return std::hypot(v.x - t * u.x, v.y - t * u.y);
+  return hypot(v.x - t * u.x, v.y - t * u.y);
 }
 
 int main() {
   int q;
-  std::cin >> q;
-  std::cout << std::fixed << std::setprecision(6);
+  cin >> q;
+  cout << fixed << setprecision(6);
   while (q--) {
     Point a, b, p;
-    std::cin >> a.x >> a.y >> b.x >> b.y >> p.x >> p.y;
-    std::cout << dist(a, b, p) << '\n';
+    cin >> a.x >> a.y >> b.x >> b.y >> p.x >> p.y;
+    cout << dist(a, b, p) << '\n';
   }
   return 0;
 }

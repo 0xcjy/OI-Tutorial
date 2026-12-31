@@ -1,4 +1,5 @@
-#include <iostream>
+#include<bits/stdc++.h>
+using namespace std;
 
 constexpr int N = 200005, M = 300005;
 int head[N], to[M], nxt[M], cnt;
@@ -28,21 +29,21 @@ int topo(int n) {
 }
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
   int n, m;
-  std::cin >> n >> m;
+  cin >> n >> m;
   for (int i = 0; i < m; ++i) {
     int u, v;
-    std::cin >> u >> v;
+    cin >> u >> v;
     add(u, v);
   }
   if (topo(n) < n) {
-    std::cout << -1 << '\n';
+    cout << -1 << '\n';
     return 0;
   }
   for (int i = 0; i < n; ++i) {
-    std::cout << q[i] << (i + 1 == n ? '\n' : ' ');
+    cout << q[i] << (i + 1 == n ? '\n' : ' ');
   }
   return 0;
 }

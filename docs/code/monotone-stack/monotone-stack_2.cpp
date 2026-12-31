@@ -1,18 +1,18 @@
-#include <algorithm>
-#include <iostream>
+#include<bits/stdc++.h>
+using namespace std;
 
 constexpr int N = 1005;
 int h[N], l[N], st[N];
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
   int n, m, ans = 0;
-  std::cin >> n >> m;
+  cin >> n >> m;
   for (int i = 1; i <= n; ++i) {
     for (int j = 1; j <= m; ++j) {
       char c;
-      std::cin >> c;
+      cin >> c;
       h[j] = c == 'F' ? h[j] + 1 : 0;
     }
     int top = 0;
@@ -25,10 +25,10 @@ int main() {
     for (int j = m; j >= 1; --j) {
       while (top > 0 && h[st[top]] >= h[j]) --top;
       int r = top == 0 ? m + 1 : st[top];
-      ans = std::max(ans, h[j] * (r - l[j] - 1));
+      ans = max(ans, h[j] * (r - l[j] - 1));
       st[++top] = j;
     }
   }
-  std::cout << 3 * ans << '\n';
+  cout << 3 * ans << '\n';
   return 0;
 }

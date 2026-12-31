@@ -1,9 +1,9 @@
-#include <algorithm>
-#include <iostream>
+#include<bits/stdc++.h>
+using namespace std;
 
 constexpr int N = 100005, M = 200005;
 int n, m, head[N], to[2 * M], nxt[2 * M];
-int dfn[N], low[N], tim, in[N], cur[N], child[N];
+int dfn[N], low[N], tim;
 bool cut[N], bridge[M];
 
 void add(int u, int v, int e) {
@@ -12,63 +12,46 @@ void add(int u, int v, int e) {
   head[u] = e;
 }
 
-void enter(int u, int e) {
-  in[u] = e;
-  cur[u] = head[u];
+void dfs(int u, int in) {
   dfn[u] = low[u] = ++tim;
-}
-
-void dfs(int root) {
-  enter(root, 0);
-  int u = root;
-  while (true) {
-    if (cur[u]) {
-      int e = cur[u], v = to[e];
-      cur[u] = nxt[e];
-      if (e == (in[u] ^ 1)) continue;
-      if (!dfn[v]) {
-        ++child[u];
-        enter(v, e);
-        u = v;
-      } else {
-        low[u] = std::min(low[u], dfn[v]);
-      }
+  int son = 0;
+  for (int e = head[u]; e; e = nxt[e]) {
+    if (e == (in ^ 1)) continue;
+    int v = to[e];
+    if (!dfn[v]) {
+      ++son;
+      dfs(v, e);
+      low[u] = min(low[u], low[v]);
+      if (in && low[v] >= dfn[u]) cut[u] = true;
+      if (low[v] > dfn[u]) bridge[e / 2] = true;
     } else {
-      if (u == root) {
-        cut[u] = child[u] >= 2;
-        break;
-      }
-      // u 的子树已处理完，沿来边退回父结点。
-      int e = in[u], p = to[e ^ 1];
-      low[p] = std::min(low[p], low[u]);
-      if (p != root && low[u] >= dfn[p]) cut[p] = true;
-      if (low[u] > dfn[p]) bridge[e / 2] = true;
-      u = p;
+      low[u] = min(low[u], dfn[v]);
     }
   }
+  if (!in && son >= 2) cut[u] = true;
 }
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
-  std::cin >> n >> m;
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
+  cin >> n >> m;
   for (int i = 1; i <= m; ++i) {
     int u, v;
-    std::cin >> u >> v;
+    cin >> u >> v;
     add(u, v, 2 * i);
     add(v, u, 2 * i + 1);
   }
   for (int i = 1; i <= n; ++i) {
-    if (!dfn[i]) dfs(i);
+    if (!dfn[i]) dfs(i, 0);
   }
-  std::cout << std::count(cut + 1, cut + n + 1, true);
+  cout << count(cut + 1, cut + n + 1, true);
   for (int i = 1; i <= n; ++i) {
-    if (cut[i]) std::cout << ' ' << i;
+    if (cut[i]) cout << ' ' << i;
   }
-  std::cout << '\n' << std::count(bridge + 1, bridge + m + 1, true);
+  cout << '\n' << count(bridge + 1, bridge + m + 1, true);
   for (int i = 1; i <= m; ++i) {
-    if (bridge[i]) std::cout << ' ' << i;
+    if (bridge[i]) cout << ' ' << i;
   }
-  std::cout << '\n';
+  cout << '\n';
   return 0;
 }

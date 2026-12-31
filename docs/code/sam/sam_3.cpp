@@ -1,5 +1,5 @@
-#include <algorithm>
-#include <iostream>
+#include<bits/stdc++.h>
+using namespace std;
 
 constexpr int N = 250005, M = N * 2;
 char s[N], t[N];
@@ -35,8 +35,8 @@ void extend(int c) {
 }
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin >> s >> t;
+  ios::sync_with_stdio(false);
+  cin >> s >> t;
   for (int i = 0; s[i]; ++i) extend(s[i] - 'a');
   int p = 1, l = 0, ans = 0;
   for (int i = 0; t[i]; ++i) {
@@ -49,8 +49,8 @@ int main() {
       p = ch[p][c];
       ++l;  // 实际匹配长度不一定等于 len[p]
     }
-    ans = std::max(ans, l);
+    ans = max(ans, l);
   }
-  std::cout << ans << '\n';
+  cout << ans << '\n';
   return 0;
 }

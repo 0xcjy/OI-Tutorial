@@ -1,17 +1,19 @@
-#include <iostream>
+#include<bits/stdc++.h>
+using namespace std;
+using ll = long long;
 
 constexpr int N = 20;
 unsigned pre[N];
-long long dp[1u << N];
+ll dp[1u << N];
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
   int n, m;
-  std::cin >> n >> m;
+  cin >> n >> m;
   for (int j = 0; j < m; ++j) {
     int a, b;
-    std::cin >> a >> b;
+    cin >> a >> b;
     pre[b] |= 1u << a;
   }
   unsigned lim = 1u << n;
@@ -25,6 +27,6 @@ int main() {
       dp[mask | bit] += dp[mask];
     }
   }
-  std::cout << dp[lim - 1] << '\n';
+  cout << dp[lim - 1] << '\n';
   return 0;
 }

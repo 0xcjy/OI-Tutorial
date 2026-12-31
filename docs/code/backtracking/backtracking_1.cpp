@@ -1,5 +1,5 @@
-#include <iomanip>
-#include <iostream>
+#include<bits/stdc++.h>
+using namespace std;
 
 constexpr int N = 10;
 int n, a[N];
@@ -7,8 +7,8 @@ bool used[N];
 
 void dfs(int dep) {
   if (dep > n) {
-    for (int i = 1; i <= n; ++i) std::cout << std::setw(5) << a[i];
-    std::cout << '\n';
+    for (int i = 1; i <= n; ++i) cout << setw(5) << a[i];
+    cout << '\n';
     return;
   }
   for (int x = 1; x <= n; ++x) {
@@ -21,9 +21,9 @@ void dfs(int dep) {
 }
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
-  std::cin >> n;
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
+  cin >> n;
   dfs(1);
   return 0;
 }

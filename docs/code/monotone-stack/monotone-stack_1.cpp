@@ -1,20 +1,21 @@
-#include <iostream>
+#include<bits/stdc++.h>
+using namespace std;
 
 constexpr int N = 3000005;
 int a[N], st[N], ans[N], top;
 
 int main() {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
   int n;
-  std::cin >> n;
+  cin >> n;
   for (int i = 1; i <= n; ++i) {
-    std::cin >> a[i];
+    cin >> a[i];
     while (top > 0 && a[st[top]] < a[i]) ans[st[top--]] = i;
     st[++top] = i;
   }
   for (int i = 1; i <= n; ++i) {
-    std::cout << ans[i] << (i == n ? '\n' : ' ');
+    cout << ans[i] << (i == n ? '\n' : ' ');
   }
   return 0;
 }
