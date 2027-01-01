@@ -1,0 +1,11 @@
+<div id="lab-root"><h1>动画广场</h1><p>选择算法，用自定义数据逐步推演。请启用 JavaScript 以使用播放器。</p></div>
+<span hidden id="bubble-sort"></span>
+<span hidden id="selection-sort"></span>
+<span hidden id="insertion-sort"></span>
+<span hidden id="quick-sort"></span>
+<span hidden id="merge-sort"></span>
+<span hidden id="heap-sort"></span>
+<span hidden id="binary-search"></span>
+<span hidden id="two-pointers"></span>
+<span hidden id="prefix-sum"></span>
+<span hidden id="monotone-stack"></span>

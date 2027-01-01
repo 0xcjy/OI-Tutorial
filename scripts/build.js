@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync } from 'node:fs'
 import { Marked, Renderer } from 'marked';
 import markedKatex from 'marked-katex-extension';
 import { createHighlighter } from 'shiki';
-import { groups, pages, topicURL, levels, difficulty } from './catalog.js';
+import { labs, groups, pages, topicURL, levels, difficulty } from './catalog.js';
 import { icon, layout, esc, levelBadge } from './layout.js';
 
 const read = path => readFileSync(path, 'utf8').replace(/\r\n/g, '\n');
@@ -36,6 +36,11 @@ for (const page of pages) {
     writeFileSync(`${out}/${page.file}`, layout(page, [], ''));
     search.push({ title: page.title, section: 'OI-Tutorial', url: page.file, text: '教程首页 信息学竞赛 算法与数据结构' });
     continue;
+  }
+  if (page.id === 'animations') {
+    for (const { id, title, desc, group } of labs) {
+      search.push({title: `${title}动画`, section: page.title, url: `${page.file}#${id}`, text: `${group} ${desc} ${id}`});
+    }
   }
   const raw = read(`docs/${page.id}.md`);
   const toc = [];

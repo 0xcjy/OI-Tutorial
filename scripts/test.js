@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { basename, resolve, join } from 'node:path';
-import { groups, pages, difficulty } from './catalog.js';
+import { runInNewContext } from 'node:vm';
+import { labs, groups, pages, difficulty } from './catalog.js';
 
 const read = file => readFileSync(file, 'utf8').replaceAll('\r\n', '\n');
 const sequence = seed => mod => (seed = seed * 48271 % 2147483647) % mod;
@@ -1256,6 +1257,42 @@ function checkRollbackDsu(run) {
   console.log('rollback-dsu：朴素对照通过');
 }
 
+// 验证播放器使用的真实算法脚本。每次 emit 时核对数组身份和代码行。
+function checkAnimations() {
+  const window = {};
+  for (const file of ['lab-sorts', 'lab-basics']) runInNewContext(read(`assets/${file}.js`), {window});
+  const rand = sequence(42001);
+  for (const { id, group } of labs) {
+    const { run, code } = window.labAlgorithms[id];
+    const lines = code.split('\n');
+    for (let k = 0; k < 72; ++k) {
+      const n = k % 24 + 1;
+      const input = Array.from({length:n}, (_, i) => k===23 ? n-i : k===47 ? 0 : rand(31)-15);
+      if (group === '查找') input.sort((x,y)=>x-y);
+      const a = input.slice(), target = rand(41)-20, l = rand(n), r = l+rand(n-l);
+      let first, last;
+      run(a, {target,l,r}, frame => {
+        first ??= frame.action;
+        last = frame;
+        assert.ok(lines[frame.line-1]?.trim() && frame.text, id);
+        if (frame.ids) assert.ok(frame.ids.every((v,i)=>input[v]===a[i]),id);
+      });
+      assert.equal(first, 'start');
+      assert.equal(last.action, 'end');
+      if (group === '排序') assert.deepEqual(a,input.sort((x,y)=>x-y),id);
+      if (id === 'binary-search') assert.equal(last.result,input.filter(v=>v<target).length);
+      if (id === 'prefix-sum') assert.equal(last.result,input.slice(l,r+1).reduce((x,y)=>x+y));
+      if (id === 'monotone-stack') assert.deepEqual([...last.result],input.map((v,i)=>input.findIndex((w,j)=>j>i && w>v)));
+      if (id === 'two-pointers') {
+        const [i,j] = last.result;
+        if (i===undefined) assert.ok(!input.some((v,i)=>input.slice(i+1).includes(target-v)));
+        else assert.ok(i<j && input[i]+input[j]===target);
+      }
+    }
+  }
+}
+checkAnimations();
+
 const built = new Map(pages.map(p => [p.file, read(`dist/${p.file}`)]));
 function checkRevisedLessons(file, run) {
   const verify = (header, ops, answers) => {
@@ -1335,7 +1372,7 @@ for (const [i, [section]] of groups.entries()) {
   assert.ok(built.get('roadmap.html').includes(`<h2 id="sec-${i + 1}">${section}</h2>`));
 }
 for (const { id, file, section, level, title } of pages) {
-  if (['home', 'roadmap'].includes(id)) continue;
+  if (['home', 'roadmap', 'animations'].includes(id)) continue;
   const { label } = difficulty(level);
   assert.ok(built.get(file).includes(`>${label}</span>`), `${file} 难度标注不一致`);
   assert.ok(index.some(item => item.url === file && item.level === label));

@@ -180,7 +180,21 @@ export const pages = [
   { id: 'splay', file: 'splay.html', section: '数据结构', title: 'Splay', english: 'Splay Tree', level: '专题', prereq: '二叉搜索树、二叉树旋转、对数', time: 39, tags: 'Splay 伸展树 平衡树 旋转 单旋 同向双旋 异向双旋 均摊复杂度 区间翻转', summary: '通过旋转把访问的结点移到根，分析一系列操作的总开销，并把序列中的一段转成可整体翻转的子树。', tip: '同向双旋先转父结点；异向双旋先转目标结点。每次旋转都要更新父子关系和子树大小。' },
   { id: 'segment-tree-beats', file: 'segment-tree-beats.html', section: '数据结构', title: '吉司机线段树', english: 'Segment Tree Beats', level: '专题', prereq: '线段树、懒标记、区间和', time: 37, tags: 'Segment Tree Beats 区间取最小值 严格次大值 区间和', summary: '维护最大值、严格次大值和最大值次数，支持区间取最小值及区间求和。', tip: '新上限等于严格次大值时，必须递归更新并重新合并。' },
   { id: 'roadmap', file: 'roadmap.html', section: '学习路线', title: '学习路线', time: 4, tip: '不必按目录顺序读完。能独立解决一个小问题，就可以试着往前走一步。' },
+  { id: 'animations', file: 'animations.html', section: '动画广场', title: '动画广场', tags: '算法可视化 动画 自定义数据 演示' },
   { id: 'home', file: 'index.html', section: '首页', title: '首页' }
 ];
 
 export const topicURL = id => pages.find(p => p.id === id)?.file ?? `roadmap.html#${id}`;
+
+export const labs = [
+  ['bubble-sort', '冒泡排序', '排序', 'sort', '比较相邻元素，把最大值逐轮送到右端。'],
+  ['selection-sort', '选择排序', '排序', 'sort', '扫描未排序区间，选出最小值放到开头。'],
+  ['insertion-sort', '插入排序', '排序', 'sort', '移动比当前值大的元素，找到插入位置。'],
+  ['quick-sort', '快速排序', '排序', 'divide', '跟踪基准值与指针，递归划分左右区间。'],
+  ['merge-sort', '归并排序', '排序', 'divide', '将序列拆分，再借助辅助数组逐段合并。'],
+  ['heap-sort', '堆排序', '排序', 'heap', '先建大根堆，取出堆顶后重新调整。'],
+  ['binary-search', '二分查找', '查找', 'binary-search', '在升序数组中找到第一个不小于目标的元素。'],
+  ['two-pointers', '双指针', '查找', 'two-pointers', '从两端向中间移动，寻找和为目标值的一对数。'],
+  ['prefix-sum', '前缀和', '区间统计', 'prefix-sum', '累加前缀，用两个前缀的差求区间和。'],
+  ['monotone-stack', '单调栈', '数据结构', 'monotone-stack', '观察压栈与弹栈，找出右侧首个更大元素。']
+].map(([id,title,group,lesson,desc]) => ({id,title,group,lesson,desc}));

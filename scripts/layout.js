@@ -1,5 +1,5 @@
 import { icons } from '@iconify-json/lucide';
-import { groups, pages, topicURL, levels, difficulty } from './catalog.js';
+import { labs, groups, pages, topicURL, levels, difficulty } from './catalog.js';
 
 export const esc = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 export function icon(name) {
@@ -84,7 +84,7 @@ function homeContent() {
     <div><strong>OI-Tutorial</strong>
       <h1>信息学竞赛<span>算法教程</span></h1>
       <p>跟着交互图解走一遍算法，再用 C++ 写出自己的解法。</p>
-      <div class="home-actions"><a href="#tutorials">选择教程 ${icon('arrow-down')}</a><a href="roadmap.html">${icon('route')} 学习路线</a></div>
+      <div class="home-actions"><a href="#tutorials">选择教程 ${icon('arrow-down')}</a><a href="roadmap.html">${icon('route')} 学习路线</a><a href="animations.html">${icon('play')} 动画广场</a></div>
     </div>
     <div class="home-art" aria-hidden="true"><img src="assets/reader.svg" width="240" height="155" alt=""></div>
   </div>
@@ -110,7 +110,9 @@ function homeContent() {
 }
 
 export function layout(page, toc, body) {
-  const home = page.id === 'home';
+  const lab = page.id === 'animations';
+  const home = page.id === 'home' || lab;
+  const demos = labs.filter(item => item.lesson === page.id);
   const links = toc.map(({ id, title }) => `<a href="#${id}">${esc(title)}</a>`).join('');
   const active = section => page.section === section ? 'class="current"' : '';
   const next = pages[(pages.indexOf(page) + 1) % pages.length];
@@ -120,8 +122,8 @@ export function layout(page, toc, body) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="${page.title} · OI-Tutorial，面向信息学竞赛初学者的算法与数据结构图解教程。">
-  <title>${home ? 'OI-Tutorial · 信息学竞赛算法教程' : `${page.title} · OI-Tutorial`}</title>
-  ${home ? `<script>if (/^#sec-\\d+$/.test(location.hash)) location.replace('binary-search.html' + location.search + location.hash);</script>` : ''}
+  <title>${home && !lab ? 'OI-Tutorial · 信息学竞赛算法教程' : `${page.title} · OI-Tutorial`}</title>
+  ${home && !lab ? `<script>if (/^#sec-\\d+$/.test(location.hash)) location.replace('binary-search.html' + location.search + location.hash);</script>` : ''}
   <link rel="icon" href="assets/logo.svg">
   <script>try { document.documentElement.dataset.theme = localStorage.oiTheme || 'light'; } catch {}</script>
   <link rel="stylesheet" href="assets/katex.min.css">
@@ -129,6 +131,9 @@ export function layout(page, toc, body) {
   <link rel="stylesheet" href="assets/chat.css">
   <link rel="stylesheet" href="assets/community.css">
   ${home ? '<link rel="stylesheet" href="assets/home.css">' : ''}
+  ${lab ? `<link rel="stylesheet" href="assets/lab.css">
+  <script type="application/json" id="lab-list">${JSON.stringify(labs)}</script>
+  <script defer src="assets/lab-basics.js"></script><script defer src="assets/lab-sorts.js"></script><script defer src="assets/lab.js"></script>` : ''}
   <script defer src="assets/search.js"></script>
   <script defer src="assets/site.js"></script>
   <script defer src="assets/chat.js"></script>
@@ -139,7 +144,7 @@ export function layout(page, toc, body) {
     ${home ? '' : button('menu', '打开导航', 'menu')}
     <a class="brand" href="index.html"><img src="assets/logo.svg" width="36" height="36" alt="">OI-Tutorial</a>
     <nav class="tabs" aria-label="算法分类">
-       ${groups.map(([section], i) => `<a ${active(section)} href="roadmap.html#sec-${i + 1}">${section}</a>`).join('')}<a ${active('学习路线')} href="roadmap.html">学习路线</a>
+       ${groups.map(([section], i) => `<a ${active(section)} href="roadmap.html#sec-${i + 1}">${section}</a>`).join('')}<a ${active('学习路线')} href="roadmap.html">学习路线</a><a ${active('动画广场')} href="animations.html">动画广场</a>
     </nav>
     <button id="search" aria-label="搜索文档">${icon('search')}<span>搜索文档…</span><kbd>Ctrl K</kbd></button>
     <button id="chat-open" title="AI 对话" aria-label="AI 对话" aria-controls="chat" aria-expanded="false">${icon('sparkles')}<span>AI 对话</span></button>
@@ -149,14 +154,15 @@ export function layout(page, toc, body) {
   <div class="shell">
     ${home ? '' : sidebar(page)}
     <main id="main">
-      ${home ? `<article>${homeContent()}</article>` : `<div class="crumbs"><a href="index.html" aria-label="首页">${icon('house')}</a>${icon('chevron-right')}${page.level ? `<a href="roadmap.html#sec-${groups.findIndex(g => g[0] === page.section) + 1}">${page.section}</a>` : page.section}${page.title === page.section ? '' : `${icon('chevron-right')}<span>${page.title}</span>`}</div>
+      ${lab ? `<article id="lab">${body}</article>` : home ? `<article>${homeContent()}</article>` : `<div class="crumbs"><a href="index.html" aria-label="首页">${icon('house')}</a>${icon('chevron-right')}${page.level ? `<a href="roadmap.html#sec-${groups.findIndex(g => g[0] === page.section) + 1}">${page.section}</a>` : page.section}${page.title === page.section ? '' : `${icon('chevron-right')}<span>${page.title}</span>`}</div>
       <article>
         <h1>${page.title}${page.english ? `<span lang="en">${page.english}</span>` : ''}</h1>
         <div class="meta">${page.level ? `<a href="roadmap.html#difficulty" aria-label="${difficulty(page.level).label}，查看难度说明">${levelBadge(page.level)}</a>` : ''}<span>${icon('clock')}约 ${page.time} 分钟</span>${page.prereq ? `<span>${icon('book-open')}前置知识：${page.prereq}</span>` : ''}</div>
         <details class="mobile-toc"><summary>${icon('list')}本文目录${icon('chevron-down')}</summary>${links}</details>
+       ${demos.length ? `<nav class="lab-links" aria-label="动画演示">${icon('play')} ${demos.map(d => `<a href="animations.html#${d.id}">${d.title}动画</a>`).join('')}</nav>` : ''}
        ${body}
       </article>`}
-      ${community(page)}
+      ${lab ? '' : community(page)}
       <footer>
         <a href="#top">${icon('arrow-up')}返回顶部</a>
         <a class="repo-link" href="https://github.com/0xcjy/OI-Tutorial" target="_blank" rel="noopener noreferrer">${icon('github')}GitHub · 0xcjy/OI-Tutorial</a>
@@ -169,7 +175,7 @@ export function layout(page, toc, body) {
     </div></aside>`}
      ${chat(page)}
   </div>
-  <script defer src="assets/community.js"></script>
+  ${lab ? '' : '<script defer src="assets/community.js"></script>'}
   <button id="ask-ai" hidden>${icon('sparkles')}问 AI</button>
   <dialog id="finder" aria-label="搜索文档">
     <div class="query">${icon('search')}<input type="search" aria-label="搜索关键词" placeholder="搜索教程、章节和专题…" autocomplete="off"><button id="esc">Esc</button></div>

@@ -225,3 +225,8 @@ footer .repo-link { min-height: 36px; }
   .shell { display: block; padding: 0; }
   .code,figure,table { break-inside: avoid; }
 }
+
+.lab-links { display:flex; align-items:center; flex-wrap:wrap; gap:8px 16px; margin:14px 0; font-size:14px; color:var(--green) }
+@media(min-width:901px){ .bar .tabs{gap:clamp(7px,1vw,14px); margin-inline:clamp(10px,2vw,32px) 10px} .bar .brand{width:auto} }
+@media(min-width:901px) and (max-width:1190px){ .bar #search{width:34px;padding:0} .bar #search span,.bar #search kbd,.bar #chat-open span{display:none} .bar #chat-open{width:34px;padding:0} }
+@media(max-width:900px){ .tabs a[href="animations.html"]{order:-1;color:var(--green)} }

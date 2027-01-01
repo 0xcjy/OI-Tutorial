@@ -1,7 +1,7 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
-import { groups, pages, difficulty } from './catalog.js';
+import { labs, groups, pages, difficulty } from './catalog.js';
 
 const channel = process.env.BROWSER_CHANNEL || (process.platform === 'win32' ? 'msedge' : 'chromium');
 const browser = await chromium.launch(channel === 'headless-shell' ? {} : { channel });
@@ -45,6 +45,43 @@ try {
     }
   }
   await size(360);
+  const labURL = pathToFileURL('dist/animations.html').href;
+  await page.goto(labURL);
+  assert.equal(await $('.lab-cards a').count(), 10);
+  await $('.lab-search input').fill('快');
+  assert.equal(await $('.lab-cards a:visible').count(), 1);
+  await $('.lab-search input').fill('');
+  const act = name => $(`#lab [data-act="${name}"]`);
+  for (const { id, title } of labs) {
+    await page.goto(`${labURL}#${id}`);
+    await page.waitForFunction(t => document.querySelector('#lab h1')?.textContent === t, title);
+    await $('#lab-input [name=a]').fill('-3, 0, 0, 6, 8, 12');
+    await $('#lab-input .primary').click();
+    assert.equal(await $('#lab [role=alert]').innerText(), '');
+    assert.equal(await $('.lab-col').count(), 6);
+    await act('next').click();
+    const note = await $('.lab-note').innerText();
+    await act('last').click();
+    assert.equal(await $('.lab-note strong').innerText(), '完成');
+    assert.equal(await $('.lab-lines .live').count(), 1);
+    await act('first').click();
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await $('.lab-note').innerText(), note);
+    await act('back').click();
+    assert.ok(await act('first').isDisabled());
+    await act('round').click();
+    assert.ok(await act('back').isEnabled());
+    await $('#theme').click();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 360);
+    await $('#theme').click();
+  }
+  await $('#lab-input [name=a]').fill('1,2.5');
+  await $('#lab-input .primary').click();
+  assert.match(await $('#lab [role=alert]').innerText(), /整数/);
+  await $('#lab [data-sample=random]').click();
+  await act('play').click();
+  await act('play').click();
+  assert.ok(await act('back').isEnabled());
   await page.goto(pathToFileURL('dist/virtual-tree.html').href);
   const vt = key => $(`#vt-demo [data-${key}]`);
   for (const [steps, edges, length] of [[4, 2, 3], [6, 3, 3], [2, 1, 1]]) {
@@ -447,7 +484,7 @@ try {
   await $('#focus').click();
   assert.equal(await $('#sidebar').isVisible(), false);
   await $('#focus').click();
-  assert.equal(await $('.tabs > a').count(), groups.length + 1);
+  assert.equal(await $('.tabs > a').count(), groups.length + 2);
   assert.equal(await $('#sidebar .topic-link').count(), groups[0][2].length);
   assert.equal(await $('.tabs > a').filter({ hasText: '算法基础' }).getAttribute('href'), 'roadmap.html#sec-1');
   for (const [target, answer] of [[21, 8], [20, -1], [4, 2], [3, -1], [12, 5], [25, 9]]) {

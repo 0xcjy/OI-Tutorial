@@ -83,3 +83,5 @@
   .home-actions { gap: 8px; }
   .home-actions a { padding-inline: 9px; }
 }
+
+.home-actions { flex-wrap:wrap }
