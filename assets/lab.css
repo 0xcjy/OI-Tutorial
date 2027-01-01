@@ -95,7 +95,7 @@
 @media(max-width:940px),(max-width:1200px) and (min-width:901px){ .chat-open .lab-layout {grid-template-columns:minmax(0,1fr)} }
 @media(max-width:940px){.lab-layout {grid-template-columns:minmax(0,1fr)} .lab-lines {max-height:330px} }
 @media(max-width:600px){#lab .lab-head{padding:20px} #lab .lab-search{width:100%} #lab .lab-search input{flex:1} #lab .lab-groups button{padding:5px 7px} #lab .lab-fields label:first-child{flex-basis:100%} #lab .lab-fields label:not(:first-child){flex:1} #lab-input{padding:10px} #lab .lab-fields{gap:6px} #lab button.primary{padding:6px 10px} #lab .lab-buttons{gap:2px} #lab .lab-buttons button{padding:5px 6px} #lab .lab-buttons select{padding:4px} .lab-player{padding:10px 7px} .lab-note{font-size:14px;min-height:92px} #lab .lab-title{gap:4px} #lab .lab-legend{gap:10px} }
-@media(prefers-reduced-motion:reduce){#lab *{transition:none!important} #lab .lab-cards a:hover{transform:none}}
+#lab .no-motion *{transition:none!important} #lab .no-motion .lab-cards a:hover{transform:none}
 
 @media(min-width:941px) and (max-height:940px){
   .home main:has(#lab .lab-layout){padding-top:12px}
@@ -134,3 +134,9 @@
 #lab .lab-col { pointer-events:none }
 #lab .lab-col span { min-width:38px; max-width:60px }
 @media(max-width:600px){#lab .lab-player{padding:8px} #lab .lab-buttons button{padding:4px 5px} #lab .lab-buttons button[data-act=play]{padding-inline:10px}}
+
+#lab .motion-panel {display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-bottom:5px}
+#lab .motion-panel span {margin-right:auto}
+#lab .motion-panel button {min-height:28px;padding:3px 6px;font-size:13px;color:var(--green)}
+#lab .no-motion .motion-panel [data-motion] {background:var(--green);color:var(--bg);padding-inline:10px}
+#lab .no-motion .motion-panel span {color:var(--hot)}

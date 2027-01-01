@@ -55,6 +55,12 @@ try {
   // 取交换中途的实际坐标，确保暂停冻结运动，且数组下标不随值一起走。
   await page.goto(`${labURL}#bubble-sort`);
   await $('.lab-col').first().waitFor();
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await $('#lab-root.no-motion').waitFor();
+  await $('[data-motion]').click();
+  await page.reload();
+  await $('.lab-col').first().waitFor();
+  assert.equal(await $('#lab-root.no-motion').count(), 0);
   await $('#lab select').selectOption({index:0});
   const firstBar = () => $('.lab-col').first().evaluate(el => el.getBoundingClientRect().left);
   const startX = await firstBar();
@@ -86,6 +92,9 @@ try {
   assert.ok(await firstBar() > midX);
   await act('first').click();
   await $('#lab select').selectOption({index:2});
+  await $('[data-auto]').click();
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await $('#lab-root:not(.no-motion)').waitFor();
   for (const { id, title } of labs) {
     await page.goto(`${labURL}#${id}`);
     await page.waitForFunction(t => document.querySelector('#lab h1')?.textContent === t, title);

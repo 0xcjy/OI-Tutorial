@@ -4,6 +4,25 @@
   const get = s => root.querySelector(s);
   const labs = JSON.parse(document.querySelector('#lab-list').textContent);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let preference='system';
+  try { preference=localStorage.getItem('oiLabMotion') || 'system'; } catch {}
+  const motionOff=()=>preference==='system'?reduced.matches:preference==='off';
+  function updateMotion() {
+    root.classList.toggle('no-motion',motionOff());
+    const panel=get('.motion-panel');
+    if (!panel) return;
+    const off=motionOff();
+    panel.querySelector('span').textContent=off ? (preference==='system'?'系统设置已减少动态效果，当前仅切换步骤。':'当前仅切换步骤。') : '连续动画已开启，点击 ▶ 或按空格播放。';
+    panel.querySelector('button').textContent=off?'开启连续动画':'关闭动效';
+    panel.querySelector('[data-auto]').hidden=preference==='system';
+  }
+  function changeMotion(mode) {
+    preference=mode;
+    try { localStorage.setItem('oiLabMotion',mode); } catch {}
+    if(current) seek(at);
+    updateMotion();
+  }
+  reduced.addEventListener('change',()=>{ if(preference==='system') changeMotion('system'); });
   const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
   const sorted = id => ['binary-search','two-pointers'].includes(id);
   const asc = (a,b) => a-b;
@@ -47,7 +66,7 @@
       card.innerHTML = `<div class="mini">${thumbnail(record[start])}</div><div class="lab-caption"><small>${item.group} · ${item.id.replaceAll('-',' ')}</small><strong>${item.title} ${icon('play')}</strong><p>${item.desc}</p></div>`;
       let preview;
       card.onmouseenter = () => {
-        if (reduced.matches) return;
+        if (motionOff()) return;
         let k=start;
         const rects=card.querySelectorAll('rect');
         const advance=()=>{
@@ -98,7 +117,7 @@
       <div class="lab-scroll" tabindex="0" aria-label="数组与辅助结构，可横向滚动"><div id="lab-visual"><div id="lab-tree"></div><div id="lab-bars"></div><div id="lab-aux"></div></div></div>
       <div class="lab-legend"><span>当前操作</span><span>已确定</span><span>区间外</span></div><div id="lab-vars"></div>
       <div class="lab-note" aria-live="polite"><strong></strong><div></div></div>
-      <div class="lab-player"><div class="lab-progress"><input type="range" min="0" step="1" aria-label="执行进度"><output></output></div>
+      <div class="lab-player"><div class="motion-panel"><span role="status"></span><button type="button" data-motion></button><button type="button" data-auto>跟随系统</button></div><div class="lab-progress"><input type="range" min="0" step="1" aria-label="执行进度"><output></output></div>
       <div class="lab-buttons">${control('first','回到开始 (Home)')}${control('back','上一步 (←)')}${control('play','播放 (空格)')}${control('next','下一步 (→)')}${control('last','跳到结尾 (End)')}${control('round','下一轮或关键步骤')}<select aria-label="播放速度">${speeds.map(x=>`<option>${x}×</option>`).join('')}</select></div></div></div>
       <div class="lab-source"><div class="lab-top"><strong>C++ 核心代码</strong><button type="button" id="lab-copy">复制代码</button></div><div class="lab-lines" tabindex="0">${code.split('\n').map((s,i)=>`<div><i>${i+1}</i>${esc(s).replace(/\b(int|void|ll|for|while|return|if|else|bool|break|auto|const|using|namespace|vector|true|false)\b/g,'<b>$1</b>')}</div>`).join('')}</div></div></div>
       <details class="lab-help"><summary>键盘操作和统计说明</summary><p>空格播放或暂停，← / → 单步，↑ / ↓ 调速，Home / End 跳到首尾，F 全屏。双箭头跳到下一轮或关键步骤。输入框内使用原有编辑按键。</p><p>统计按演示中标出的比较、交换和写入步骤计数。浅色柱表示当前处理区间之外的元素，柱下数字为下标。负数向零线下方延伸。修改后点「载入数据」重新开始。</p></details>`;
@@ -148,12 +167,14 @@
     get('select').selectedIndex=speed;
     get('select').onchange=e=>setSpeed(e.target.selectedIndex);
     root.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{ action(b.dataset.act);b.blur(); });
+    get('[data-motion]').onclick=()=>changeMotion(motionOff()?'on':'off');
+    get('[data-auto]').onclick=()=>changeMotion('system');
     sample('normal');
   }
   // 每个动作都有独立的时间线。暂停、改变速度和单步都作用于这组动画。
   let motions=[], clock=null, playing=false, duration=0;
   function move(el, keyframes, fraction=1, delay=0) {
-    if (!el || !duration || reduced.matches) return;
+    if (!el || !duration || motionOff()) return;
     const anim=el.animate(keyframes,{duration:duration*fraction,delay:duration*delay,
       fill:'backwards',easing:'cubic-bezier(.42,0,.58,1)'});
     anim.playbackRate=speeds[speed];
@@ -174,7 +195,7 @@
     get('#lab-visual')?.querySelectorAll('.flight').forEach(el=>el.remove());
   }
   function fly(from,to,value,delay=0,part=.78) {
-    if (!from || !to || !duration || reduced.matches) return;
+    if (!from || !to || !duration || motionOff()) return;
     const visual=get('#lab-visual'), rect=visual.getBoundingClientRect();
     const [a,b]=[from,to].map(el=>el.getBoundingClientRect());
     const token=document.createElement('span');
@@ -305,7 +326,7 @@
           fly(reverse?cell:src,reverse?src:cell,dest.aux[i]);
         });
       }
-      if (!reduced.matches && f.stack && prev.stack && prev.stack.length!==f.stack.length) {
+      if (!motionOff() && f.stack && prev.stack && prev.stack.length!==f.stack.length) {
         const push=f.stack.length>prev.stack.length;
         const index=(push?f:prev).stack.at(-1);
         const slot=get('.stack>div');
@@ -313,7 +334,7 @@
           const ghost=document.createElement('span');ghost.className='stack-out';ghost.textContent=index;ghost.setAttribute('aria-hidden','true');
           if(!f.stack.length)slot.replaceChildren();slot.append(ghost);
           move(ghost,[{opacity:1,transform:'none'},{opacity:0,transform:'translate(18px,-34px)'}],.75);
-          if(motions.length&&!reduced.matches)motions.at(-1).onfinish=()=>{ghost.remove();if(!f.stack.length)slot.textContent='空';};
+          if(motions.length&&!motionOff())motions.at(-1).onfinish=()=>{ghost.remove();if(!f.stack.length)slot.textContent='空';};
           else ghost.remove();
         }else fly(bars.querySelectorAll(':scope > small')[index],slot.lastElementChild,index);
       }
@@ -321,7 +342,7 @@
     const viewport=get('.lab-scroll');
     if (f.active.length && viewport.scrollWidth>viewport.clientWidth) {
       const x=(f.active.at(-1)+.5)*bars.clientWidth/n;
-      if(x<viewport.scrollLeft+18 || x>viewport.scrollLeft+viewport.clientWidth-18) viewport.scrollTo({left:x-viewport.clientWidth/2,behavior:duration&&!reduced.matches?'smooth':'instant'});
+      if(x<viewport.scrollLeft+18 || x>viewport.scrollLeft+viewport.clientWidth-18) viewport.scrollTo({left:x-viewport.clientWidth/2,behavior:duration&&!motionOff()?'smooth':'instant'});
     }
   }
   function draw(i) {
@@ -411,6 +432,7 @@
     if (document.fullscreenElement===root) document.exitFullscreen();
     current=labs.find(x=>x.id===location.hash.slice(1));
     if (current) editor(current);else gallery();
+    updateMotion();
     scrollTo(0,0);
   }
   addEventListener('hashchange',route);
