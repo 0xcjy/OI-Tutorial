@@ -52,6 +52,40 @@ try {
   assert.equal(await $('.lab-cards a:visible').count(), 1);
   await $('.lab-search input').fill('');
   const act = name => $(`#lab [data-act="${name}"]`);
+  // 取交换中途的实际坐标，确保暂停冻结运动，且数组下标不随值一起走。
+  await page.goto(`${labURL}#bubble-sort`);
+  await $('.lab-col').first().waitFor();
+  await $('#lab select').selectOption({index:0});
+  const firstBar = () => $('.lab-col').first().evaluate(el => el.getBoundingClientRect().left);
+  const startX = await firstBar();
+  await act('next').click();
+  await act('next').click();
+  const midX = await page.evaluate(async () => {
+    const play = document.querySelector('[data-act=play]');
+    const el = document.querySelector('.lab-col');
+    play.click();
+    const swap = el.getAnimations()[0];
+    const moves = document.querySelector('#lab-visual').getAnimations({subtree:true});
+    for (const move of moves) move.currentTime = swap.effect.getTiming().duration / 2;
+    play.click();
+    await Promise.all(moves.map(move => move.ready));
+    if (swap.playState !== 'paused') throw Error('暂停未冻结元素');
+    return el.getBoundingClientRect().left;
+  });
+  assert.ok(midX > startX);
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  assert.ok(Math.abs(await firstBar() - midX) < .1);
+  await $('#lab select').selectOption({index:5});
+  await page.evaluate(async () => {
+    const play = document.querySelector('[data-act=play]');
+    const swap = document.querySelector('.lab-col').getAnimations()[0];
+    play.click();
+    await swap.finished;
+    play.click();
+  });
+  assert.ok(await firstBar() > midX);
+  await act('first').click();
+  await $('#lab select').selectOption({index:2});
   for (const { id, title } of labs) {
     await page.goto(`${labURL}#${id}`);
     await page.waitForFunction(t => document.querySelector('#lab h1')?.textContent === t, title);
