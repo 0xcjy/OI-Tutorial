@@ -226,3 +226,20 @@ labs.push(...[
   ['hld','树链剖分','观察重链、DFS 序和线段树如何协同处理路径。'],
   ['virtual-tree','虚树','自选关键点，观察相邻 LCA、祖先栈与路径压缩。']
 ].map(([id,title,desc,lesson=id])=>({id,title,desc,lesson,group:'数据结构',structure:true})));
+
+labs.push(...[
+  ['knapsack-01','0-1 背包','比较取与不取，找出正序更新重复使用物品的第一步。','knapsack'],
+  ['lcs','最长公共子序列 LCS','沿匹配格回溯，在两个字符串中同时标出对应字符。','lcs'],
+  ['interval-dp','区间 DP · 石子合并','枚举分割点，按最优合并树还原相邻石堆的合并顺序。'],
+  ['tree-dp','树形 DP · 舞会','对比选与不选，沿树边汇总子树贡献并还原邀请名单。'],
+  ['triangle-dp','数字三角形','从底层向上比较两条路径，沿最优方向回到塔底。','dp'],
+  ['grid-dp','网格路径 DP','放置障碍，观察上方和左方的路径数如何累加。','dp'],
+  ['knapsack-full','完全背包','追踪同一行的状态依赖，理解正序枚举容量。','knapsack'],
+  ['knapsack-multi','多重背包','比较限量枚举和二进制拆分，还原每件物品的选取次数。','knapsack'],
+  ['lis','最长上升子序列 LIS','逐个比较前驱，区分严格递增和非严格递增。','lis'],
+  ['rerooting','换根 DP','从子树累加到全树换根，计算每个点到其余点的距离和。'],
+  ['bitmask-dp','状压 DP · 旅行商','把已访问顶点映射到二进制集合，找出最短巡回路线。'],
+  ['digit-dp','数位 DP','跟踪上界、前导零和记忆化，统计相邻数位不同的正整数。'],
+  ['queue-dp','单调队列优化 DP','移动候选窗口，淘汰过期和较差的跳跃方案。','monotone-queue-dp'],
+  ['dag-dp','DAG 上的 DP','按拓扑序更新各点的最长距离，沿前驱还原路径。']
+].map(([id,title,desc,lesson=id])=>({id,title,desc,lesson,group:'动态规划',dp:true})));

@@ -1262,7 +1262,7 @@ function checkAnimations() {
   const window = {};
   for (const file of ['lab-sorts', 'lab-basics']) runInNewContext(read(`assets/${file}.js`), {window});
   const rand = sequence(42001);
-  for (const { id, group } of labs.filter(x=>!x.graph&&!x.structure)) {
+  for (const { id, group } of labs.filter(x=>!x.graph&&!x.structure&&!x.dp)) {
     const { run, code } = window.labAlgorithms[id];
     const lines = code.split('\n');
     for (let k = 0; k < 72; ++k) {
@@ -1355,6 +1355,169 @@ function checkStructures() {
     assert.throws(()=>def.run(def.initial,['invalid'],()=>{}));
   }
 }
+// 直接执行播放器实际使用的脚本；小规模输入枚举可行解，不依赖动画里的转移和回溯表。
+function checkDpLabs() {
+  const window = {}, rand = sequence(73061);
+  for (const file of ['dp-sequence', 'dp-graph', 'dp-table']) {
+    runInNewContext(read(`assets/${file}.js`), {window}, {filename: file});
+  }
+  const defs = window.dpLabs, ids = labs.filter(x => x.dp).map(x => x.id);
+  assert.equal(ids.length, 14);
+  assert.deepEqual(Object.keys(defs).sort(), ids.sort());
+  let runs = 0, frames = 0;
+  function run(id, input, mode = 'normal') {
+    const def = defs[id], code = def.code.split('\n'), label = `${id}/${mode}: ${input}`;
+    let last, errors = 0;
+    def.run(input, mode, frame => {
+      ++frames;
+      if (!last) assert.equal(frame.action, 'start', label);
+      assert.ok(Number.isInteger(frame.line) && code[frame.line - 1]?.trim() && frame.text, label);
+      assert.equal(frame.grid.length, frame.rows.length, label);
+      assert.ok(frame.grid.every(row => row.length === frame.cols.length), label);
+      const valid = ([i, j]) => Number.isInteger(i) && Number.isInteger(j) && i >= 0 && j >= 0 && i < frame.rows.length && j < frame.cols.length;
+      if (frame.cell) assert.ok(valid(frame.cell), label);
+      for (const from of frame.from || []) assert.ok(valid(from.at) && from.label, label);
+      for (const pos of frame.path || []) assert.ok(valid(pos), label);
+      if (frame.error) ++errors;
+      last = frame;
+    });
+    ++runs;
+    assert.equal(last?.action, 'end', label);
+    assert.ok(last.result !== undefined && last.solution, label);
+    if (mode !== 'wrong') assert.equal(errors, 0, label);
+    else if (input === def.counter) assert.equal(errors, 1, label);
+    return structuredClone(last);
+  }
+  for (const id of ids) {
+    const def = defs[id];
+    run(id, def.sample);
+    assert.throws(() => def.run('', 'normal', () => {}), id);
+    if (def.modes?.wrong) {
+      const good = run(id, def.counter), bad = run(id, def.counter, 'wrong');
+      assert.notEqual(good.result, bad.result, id);
+      if (bad.correct != null) assert.equal(bad.correct, good.result, id);
+    }
+  }
+  assert.throws(() => defs['dag-dp'].run('2 2\n1 2 1\n2 1 1', 'normal', () => {}));
+  assert.throws(() => defs['tree-dp'].run('4 3\n1 2 3 4\n1 2\n2 3\n3 1', 'normal', () => {}));
+  assert.equal(run('bitmask-dp', '3 1\n1 2 5').result, null);
+  assert.equal(run('digit-dp', '999999').result, 9+81+729+6561+59049+531441);
+  assert.equal(run('grid-dp', '.#\n#.').result, 0);
+  assert.equal(run('knapsack-multi', '20\n1 9 0', 'binary').result, 0);
+  const arr = (n, fn) => Array.from({length:n}, (_,i) => fn(i));
+  const rows = data => data.map(row => row.join(' ')).join('\n');
+  const val = () => rand(15)-7;
+  const sum = a => a.reduce((s,v) => s+v, 0);
+  const subset = (a, mask) => a.filter((_,i) => mask & (1<<i));
+  const sub = (a,b) => { let i=0; for (const x of b) if (x===a[i]) ++i; return i===a.length; };
+  for (let trial=0; trial<28; ++trial) {
+    const n = trial===0 ? 1 : rand(6)+1, a = arr(n,val);
+    const W = trial===0 ? 0 : rand(10), items = arr(1+rand(4), () => [1+rand(6),val(),rand(6)]);
+    for (const id of ['knapsack-01','knapsack-full','knapsack-multi']) {
+      const limit = (i,cap) => Math.min(Math.floor(cap/items[i][0]), id==='knapsack-01'?1:id==='knapsack-full'?cap:items[i][2]);
+      function pack(i,cap) {
+        if (i===items.length) return 0;
+        const [w,v] = items[i];
+        return Math.max(...arr(limit(i,cap)+1,t=>t*v+pack(i+1,cap-t*w)));
+      }
+      const input = W+'\n'+rows(items.map(x=>x.slice(0,id==='knapsack-multi'?3:2))), best=pack(0,W);
+      for (const mode of ['normal',id==='knapsack-multi'?'binary':'rolling']) {
+        const f=run(id,input,mode);
+        assert.equal(f.result,best,id);
+        const counts=items.map(()=>0);
+        for (const [,i,t] of f.solution.matchAll(/物品 (\d+) × (\d+)/g)) counts[i-1]+=+t;
+        assert.ok(counts.every((t,i)=>t<=limit(i,W)) && sum(counts.map((t,i)=>t*items[i][0]))<=W,id);
+        assert.equal(sum(counts.map((t,i)=>t*items[i][1])),best,id);
+      }
+    }
+    const b=arr(n,()=>String.fromCharCode(65+rand(3))), c=arr(1+rand(7),()=>String.fromCharCode(65+rand(3)));
+    let lis=0,lcs=0;
+    for (let mask=0; mask<1<<n; ++mask) {
+      const t=subset(a,mask), u=subset(b,mask);
+      if (t.every((x,i)=>!i||t[i-1]<x)) lis=Math.max(lis,t.length);
+      if (sub(u,c)) lcs=Math.max(lcs,u.length);
+    }
+    const asc=run('lis',a.join(' ')), common=run('lcs',b.join('')+'\n'+c.join(''));
+    assert.equal(asc.result,lis);
+    const chain=asc.active.map(i=>a[i]);
+    assert.ok(chain.length===lis && chain.every((x,i)=>!i||(asc.active[i-1]<asc.active[i] && chain[i-1]<x)));
+    assert.equal(common.result,lcs);
+    const seq=common.active.map(i=>b[i]);
+    assert.equal(seq.length,lcs);
+    assert.deepEqual(seq,common.extraActive.map(i=>c[i]));
+    assert.ok(sub(seq,b)&&sub(seq,c));
+
+    const tri=arr(n,i=>arr(i+1,val));
+    const descend=(i,j)=>tri[i][j]+(i+1===n?0:Math.max(descend(i+1,j),descend(i+1,j+1)));
+    const triangle=run('triangle-dp',rows(tri));
+    assert.equal(triangle.result,descend(0,0));
+    assert.equal(sum(triangle.path.map(([i,j])=>tri[i][j])),triangle.result);
+    const m=1+rand(6), board=arr(n,()=>arr(m,()=>rand(4)?'.':'#').join(''));
+    const paths=(i,j)=>board[i]?.[j]!=='.'?0:(i===n-1&&j===m-1?1:paths(i+1,j)+paths(i,j+1));
+    assert.equal(run('grid-dp',board.join('\n')).result,paths(0,0));
+    const stones=arr(n,()=>rand(10)+1);
+    function merge(v) {
+      if (v.length===1) return 0;
+      return Math.min(...arr(v.length-1,i=>{
+        const w=v[i]+v[i+1];
+        return w+merge([...v.slice(0,i),w,...v.slice(i+2)]);
+      }));
+    }
+    const interval=run('interval-dp',stones.join(' '));
+    assert.equal(interval.result,merge(stones));
+    assert.equal(interval.merges.length,n-1);
+    assert.equal(sum(interval.merges.map(([l,,r])=>sum(stones.slice(l,r+1)))),interval.result);
+    const bound=trial===0?0:rand(10000);
+    let digits=0;
+    for (let x=1;x<=bound;++x) if (!/(\d)\1/.test(String(x))) ++digits;
+    assert.equal(run('digit-dp',String(bound)).result,digits);
+    const k=1+rand(n);
+    const jump=i=>i===n?0:Math.max(...arr(Math.min(k,n-i),d=>a[i+d]+jump(i+d+1)));
+    const queue=run('queue-dp',`${k}\n${a.join(' ')}`);
+    assert.equal(queue.result,jump(0));
+    assert.equal(sum(queue.path.slice(1).map(([,i])=>a[i-1])),queue.result);
+
+    const tree=arr(n-1,i=>[i+2,rand(i+1)+1]);
+    const party=run('tree-dp',rows([[n,n-1],a,...tree]));
+    let best=0;
+    for (let mask=0;mask<1<<n;++mask) {
+      const selected=i=>mask&(1<<(i-1));
+      if (!tree.some(([u,v])=>selected(u)&&selected(v))) best=Math.max(best,sum(subset(a,mask)));
+    }
+    assert.equal(party.result,best);
+    assert.equal(sum(party.chosen.map(i=>a[i-1])),best);
+    assert.ok(!tree.some(([u,v])=>party.chosen.includes(u)&&party.chosen.includes(v)));
+    const distances=arr(n,i=>{
+      const dis=new Map([[i+1,0]]);
+      for (const [u,d] of dis) for (const edge of tree) if (edge.includes(u)) {
+        const v=edge[0]+edge[1]-u;
+        if (!dis.has(v)) dis.set(v,d+1);
+      }
+      return sum([...dis.values()]);
+    });
+    assert.deepEqual(run('rerooting',rows([[n,n-1],...tree])).result,distances);
+    const edges=[];
+    for (let i=1;i<n;i++) for (let j=i+1;j<=n;j++) if (rand(3)) edges.push([i,j,val()]);
+    const weighted=rows([[n,edges.length],...edges]);
+    const longest=u=>Math.max(0,...edges.filter(([x])=>x===u).map(([,v,w])=>w+longest(v)));
+    const dag=run('dag-dp',weighted);
+    assert.equal(dag.result,Math.max(...arr(n,i=>longest(i+1))));
+    const cost=(u,v)=>edges.find(([x,y])=>x===u&&y===v)?.[2]??Infinity;
+    assert.equal(sum(dag.route.slice(1).map((v,i)=>cost(dag.route[i],v))),dag.result);
+    const dist=(u,v)=>cost(Math.min(u,v),Math.max(u,v));
+    const travel=(u,left)=>left.length?Math.min(...left.map(v=>dist(u,v)+travel(v,left.filter(w=>v!==w)))):dist(u,1);
+    const opt=n===1?0:travel(1,arr(n-1,i=>i+2)),tour=run('bitmask-dp',weighted);
+    assert.equal(tour.result,Number.isFinite(opt)?opt:null);
+    if (tour.result!=null) {
+      assert.equal(tour.route[0],1);
+      assert.equal(tour.route.at(-1),1);
+      assert.equal(new Set(tour.route).size,n);
+      assert.equal(sum(tour.route.slice(1).map((v,i)=>dist(tour.route[i],v))),opt);
+    }
+  }
+  console.log(`动态规划动画：${ids.length} 项，${runs} 组，${frames} 帧验证通过`);
+}
+checkDpLabs();
 checkStructures();
 checkGraphs();
 checkAnimations();

@@ -62,7 +62,7 @@
       pause();const {frames,at}=state();const f=frames[at+1];if(!f)return;
       const label={step:'执行语句',compare:'比较',write:'写入',swap:'交换',end:'完成',start:'初始化'};
       const number=item.graph?(f.v??f.u):item.structure?f.active?.[0]:f.active?.[0];
-      const choices=item.graph?Array.from({length:state().data.g.n},(_,i)=>i+1):item.structure?frames[at].nodes.map(n=>n.id):frames[at].a.map((_,i)=>i);
+      const choices=item.dp?[]:item.graph?Array.from({length:state().data.g.n},(_,i)=>i+1):item.structure?frames[at].nodes.map(n=>n.id):frames[at].a.map((_,i)=>i);
       const useIndex=choices.includes(number)&&choices.length>1&&!item.structure;
       const correct=useIndex?String(number):String(f.line);
       const answers=[...new Set([correct,...(useIndex?choices:frames.map(x=>x.line)).map(String).filter(x=>x!==correct)])].slice(0,4).sort((a,b)=>+a-+b);

@@ -95,7 +95,7 @@ try {
   await $('[data-auto]').click();
   await page.emulateMedia({reducedMotion:'no-preference'});
   await $('#lab-root:not(.no-motion)').waitFor();
-  for (const { id, title } of labs.filter(x=>!x.graph&&!x.structure)) {
+  for (const { id, title } of labs.filter(x=>!x.graph&&!x.structure&&!x.dp)) {
     await page.goto(`${labURL}#${id}`);
     await page.waitForFunction(t => document.querySelector('#lab h1')?.textContent === t, title);
     await $('#lab-input [name=a]').fill('-3, 0, 0, 6, 8, 12');
@@ -172,6 +172,31 @@ try {
     await $('[data-tool=nextOp]').click();
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),360,id);
   }
+  for(const {id,title} of labs.filter(x=>x.dp)) {
+    await page.goto(`${labURL}#${id}`);
+    await page.waitForFunction(t=>document.querySelector('#lab h1')?.textContent===t,title);
+    await act('next').click();
+    await act('back').click();
+    await act('last').click();
+    assert.match(await $('.dp-solution').innerText(),/答案/);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),360,id);
+    await $('.dp-row button:not(.empty):not(.unused)').first().click();
+    await $('[data-dp=return]').click();
+    if(await $('[data-dp=counter]').count()) {
+      await $('[data-dp=counter]').click();
+      assert.ok(await $('[data-dp=error]').isVisible(),id);
+      assert.match(await $('.dp-solution').innerText(),/正确答案/);
+    }
+  }
+  await page.goto(`${labURL}#knapsack-01`);
+  await act('last').click();
+  await $('[data-cell="3,7"]').click();
+  assert.match(await $('.dp-analysis').innerText(),/9/);
+  assert.ok(await $('.dp-arrows path').count()>=2);
+  await $('[data-dp=goto]').click();
+  await $('[data-mode-dp=rolling]').click();
+  await act('last').click();
+  assert.match(await $('.dp-solution').innerText(),/答案：12/);
   await page.goto(`${labURL}#persistent-segment`);
   await $('[data-version="1"]').click();
   assert.equal(await $('.pst-node.fresh').count(),4);

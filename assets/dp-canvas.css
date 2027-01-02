@@ -1,0 +1,39 @@
+.dpc {min-width:0;--dc-accent:var(--hot,#b34f0a);--dc-violet:#8154ac;--dc-blue:#386bb0;--dc-wash:#f1ecfa}
+[data-theme=dark] .dpc {--dc-violet:#cfabff;--dc-blue:#91bcff;--dc-wash:#392d4e}
+#lab .dpc details {margin:6px 0 8px;border:1px solid var(--edge);border-radius:10px;background:var(--panel);padding:7px 10px}
+#lab .dpc summary {font-size:14px;color:var(--green)}
+.dpc .dpc-bar {display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:6px}
+#lab .dpc .dpc-bar button {background:var(--bg);border:1px solid var(--edge);padding:4px 9px;min-height:32px;font-size:13px}
+#lab .dpc .dpc-bar button:is([aria-pressed=true],[data-task=apply]) {background:var(--green);color:var(--bg)}
+#lab .dpc .dpc-bar input {width:70px;padding:4px 6px}
+.dpc .dpc-bar label,.dpc .dpc-info,.dpc .dpc-legend {font-size:13px;color:var(--muted)}
+.dpc .dpc-info,.dpc .dpc-legend {margin-top:6px;line-height:1.6}
+.dpc .dpc-window {overflow:auto;max-height:460px;scrollbar-width:thin}
+.dpc .dpc-window svg {display:block;margin:auto;width:100%;max-width:740px;overflow:visible;user-select:none}
+.dpc:has(details[open]) .dpc-window svg {touch-action:none;cursor:crosshair}
+.dpc:has(details[open]) .dpc-window svg[data-tool=drag] .dpc-node {cursor:grab}
+.dpc :is(.dpc-node,.dpc-link,marker path){--edge-color:var(--dim);--surface:var(--bg)}
+.dpc .selected {--edge-color:var(--green);--surface:var(--mint)}
+.dpc .route,.dpc marker path.route {--edge-color:var(--dc-violet);--surface:var(--dc-wash)}
+.dpc .live,.dpc marker path.live {--edge-color:var(--dc-accent);--surface:var(--hotbg)}
+.dpc .dpc-line {fill:none;stroke:var(--edge-color);stroke-width:2.3}
+.dpc .dpc-hit {stroke-width:20;stroke:transparent;fill:none}
+.dpc :is(.route,.live) .dpc-line {stroke-width:4}
+.dpc marker path {fill:var(--edge-color)}
+.dpc .dpc-node circle,.dpc .dpc-link rect {fill:var(--surface);stroke:var(--edge-color);stroke-width:2.4}
+.dpc .dpc-node .dpc-ring {fill:none;stroke-dasharray:4 3;stroke:var(--green)}
+.dpc .dpc-node.route .dpc-ring {stroke:var(--dc-violet)}
+.dpc .dpc-node.live .dpc-core {stroke-width:4}
+.dpc .dpc-link rect {stroke-width:1.3}
+.dpc text {text-anchor:middle;fill:var(--title);font:600 18px monospace;pointer-events:none;paint-order:stroke;stroke:var(--bg);stroke-width:3px}
+.dpc .dpc-id {font-size:21px}
+.dpc .dpc-weight,.dpc .dpc-label {fill:var(--dc-blue);font-size:16px}
+.dpc .dpc-flow {pointer-events:none;opacity:0;fill:var(--dc-accent);stroke:var(--bg);stroke-width:2px}
+.dpc .dpc-flow text {fill:var(--bg);stroke:none;font-size:16px}
+.dpc .dpc-state {font-size:14px;line-height:1.7;overflow-wrap:anywhere;color:var(--dc-violet)}
+.dpc .dpc-bits {display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin:4px 0}
+.dpc .dpc-bits span {padding:4px 8px;min-width:30px;background:var(--panel);color:var(--muted);border-radius:6px;font:600 15px/19px monospace;text-align:center}
+.dpc .dpc-bits span.on {color:var(--green);background:var(--mint)}
+.dpc .dpc-bits span small {display:block;font:12px/16px system-ui}
+#lab-root.teaching .dpc details {display:none}
+@media(max-width:600px){#lab .dpc .dpc-bar button{padding:4px 6px}.dpc .dpc-bits span{padding:3px 5px}}

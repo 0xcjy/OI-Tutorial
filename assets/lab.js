@@ -53,18 +53,18 @@
   function gallery() {
     document.title = '动画广场 · OI-Tutorial';
     const groups = ['全部', ...new Set(labs.map(x=>x.group))];
-    root.innerHTML = `<div class="lab-head"><div><small>OI-Tutorial / 算法可视化</small><h1>动画广场</h1><p>输入数组或画一张图，逐步观察算法怎样得到答案。</p></div><label class="lab-search">${icon('search')}<input type="search" aria-label="搜索动画" placeholder="搜索动画，如归并、Dijkstra"></label></div>
+    root.innerHTML = `<div class="lab-head"><div><small>OI-Tutorial / 算法可视化</small><h1>动画广场</h1><p>输入数据、绘制图形，逐步观察算法怎样得到答案。</p></div><label class="lab-search">${icon('search')}<input type="search" aria-label="搜索动画" placeholder="搜索动画，如归并、Dijkstra"></label></div>
       <div class="lab-groups">${groups.map(g=>`<button data-group="${g}">${g}</button>`).join('')}<span role="status"></span></div><div class="lab-cards"></div><p id="lab-none" hidden>没有匹配的动画。试试其他关键词或切换到全部分类。</p>`;
     const field = get('input');
     field.value = query;
     for (const [i,item] of labs.entries()) {
-      const record = item.graph||item.structure ? [] : trace(item,classic(item),{l:1,r:5,target:item.id==='binary-search'?4:14});
+      const record = item.dp||item.graph||item.structure ? [] : trace(item,classic(item),{l:1,r:5,target:item.id==='binary-search'?4:14});
       const start = Math.max(0, record.findIndex(s=>s.active.length));
       const card = document.createElement('a');
       card.href = '#'+item.id;
       card.style.setProperty('--accent',colors[i%6]);
-      card.innerHTML = `<div class="mini">${item.structure ? window.structureLab.preview(item.id) : item.graph ? window.graphLab.preview(item.id) : thumbnail(record[start])}</div><div class="lab-caption"><small>${item.group} · ${item.id.replaceAll('-',' ')}</small><strong>${item.title} ${icon('play')}</strong><p>${item.desc}</p></div>`;
-      if (item.graph||item.structure) { get('.lab-cards').append(card); continue; }
+      card.innerHTML = `<div class="mini">${item.dp ? window.dpView.preview(item.id) : item.structure ? window.structureLab.preview(item.id) : item.graph ? window.graphLab.preview(item.id) : thumbnail(record[start])}</div><div class="lab-caption"><small>${item.group} · ${item.id.replaceAll('-',' ')}</small><strong>${item.title} ${icon('play')}</strong><p>${item.desc}</p></div>`;
+      if (item.dp||item.graph||item.structure) { get('.lab-cards').append(card); continue; }
       let preview;
       card.onmouseenter = () => {
         if (motionOff()) return;
@@ -104,7 +104,7 @@
   }
   function editor(item) {
     const params = sorted(item.id) ? ['target'] : item.id==='prefix-sum' ? ['l','r'] : [];
-    const code = (item.structure?window.structures:window.labAlgorithms)[item.id].code;
+    const code = (item.dp?window.dpLabs:item.structure?window.structures:window.labAlgorithms)[item.id].code;
     const labels = {target:'目标值',l:'左端 l',r:'右端 r'};
     document.title = `${item.title} · 动画广场 · OI-Tutorial`;
     root.innerHTML = `<div class="lab-title"><a href="#">← 动画广场</a><a href="${item.lesson}.html">阅读相关教程 ↗</a>${control('full','全屏演示 (F)')}</div>
@@ -124,7 +124,7 @@
       <details class="lab-help"><summary>键盘操作和统计说明</summary><p>空格播放或暂停，← / → 单步，↑ / ↓ 调速，Home / End 跳到首尾，F 全屏。双箭头跳到下一轮或关键步骤。输入框内使用原有编辑按键。</p><p>统计按演示中标出的比较、交换和写入步骤计数。浅色柱表示当前处理区间之外的元素，柱下数字为下标。负数向零线下方延伸。修改后点「载入数据」重新开始。</p></details>`;
     root.dataset.algo=item.id;
     const toggle=document.createElement('button');toggle.type='button';toggle.className='canvas-toggle';
-    const wide=item.id==='persistent-segment'||item.id==='hld'||item.id==='virtual-tree';
+    const wide=item.dp||item.id==='persistent-segment'||item.id==='hld'||item.id==='virtual-tree';
     function expand(value){root.classList.toggle('canvas-wide',value);toggle.textContent=value?'显示代码':'放大画布';toggle.setAttribute('aria-pressed',value);}
     expand(wide);toggle.onclick=()=>{expand(!root.classList.contains('canvas-wide'));if(frames?.length)seek(at);};
     get('.lab-title').insertBefore(toggle,button('full'));
@@ -176,8 +176,8 @@
     root.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{ action(b.dataset.act);b.blur(); });
     get('[data-motion]').onclick=()=>changeMotion(motionOff()?'on':'off');
     get('[data-auto]').onclick=()=>changeMotion('system');
-    if (item.structure) {
-      structure=window.structureLab.create({item,root,get,esc,move,pause,settle,seek,action,replace(steps,start){
+    if (item.structure||item.dp) {
+      structure=(item.dp?window.dpView:window.structureLab).create({item,root,get,esc,move,pause,settle,seek,action,replace(steps,start){
         pause();settle();frames=steps;at=-1;
         get('input[type=range]').max=steps.length-1;
         button('play').disabled=steps.length<2;draw(start);
@@ -388,7 +388,7 @@
     const prev=Math.abs(i-at)===1?frames[at]:null;
     const step=i<at?prev:f;
     duration=prev?({swap:860,write:720,compare:510,end:480}[step.action] || (step.key?620:430)):0;
-    if(structure) structure.draw(f,prev,i<at); else if(graph) graph.draw(f,prev,i<at); else plot(f,prev,i<at);
+    if(structure) structure.draw(f,prev,i<at,i); else if(graph) graph.draw(f,prev,i<at); else plot(f,prev,i<at);
     if (duration) {
       clock=get('#lab-visual').animate([{},{}],{duration:duration+(step.action==='compare'?230:150)});
       clock.playbackRate=speeds[speed];
@@ -419,6 +419,7 @@
         if(prev.vars[k]!==v) move(vars.children[j],[{background:'var(--hotbg)',transform:'translateY(-3px)'},{background:'var(--panel)',transform:'none'}],.7);
       });
     }
+    if(current.dp)structure.afterDraw();
     if(!structure&&!graph)window.arrayPolish({item:current,box:get('#lab-visual'),f,prev,esc,move,reverse});
     playLabel(playing);
     tools?.update();

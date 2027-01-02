@@ -31,3 +31,17 @@
 <span hidden id="persistent-segment"></span>
 <span hidden id="hld"></span>
 <span hidden id="virtual-tree"></span>
+<span hidden id="knapsack-01"></span>
+<span hidden id="lcs"></span>
+<span hidden id="interval-dp"></span>
+<span hidden id="tree-dp"></span>
+<span hidden id="triangle-dp"></span>
+<span hidden id="grid-dp"></span>
+<span hidden id="knapsack-full"></span>
+<span hidden id="knapsack-multi"></span>
+<span hidden id="lis"></span>
+<span hidden id="rerooting"></span>
+<span hidden id="bitmask-dp"></span>
+<span hidden id="digit-dp"></span>
+<span hidden id="queue-dp"></span>
+<span hidden id="dag-dp"></span>
