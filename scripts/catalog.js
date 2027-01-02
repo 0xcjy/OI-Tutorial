@@ -198,3 +198,16 @@ export const labs = [
   ['prefix-sum', '前缀和', '区间统计', 'prefix-sum', '累加前缀，用两个前缀的差求区间和。'],
   ['monotone-stack', '单调栈', '数据结构', 'monotone-stack', '观察压栈与弹栈，找出右侧首个更大元素。']
 ].map(([id,title,group,lesson,desc]) => ({id,title,group,lesson,desc}));
+
+labs.push(...[
+  ['bfs','BFS 广度优先搜索','按层扩展队列，统计起点到各点的最少边数。'],
+  ['dfs','DFS 深度优先搜索','沿边递归探索，观察调用栈和回溯顺序。'],
+  ['dijkstra','Dijkstra 最短路','从优先队列取出最近点，逐边松弛非负权路径。'],
+  ['bellman-ford','Bellman-Ford 最短路','逐轮扫描边，观察负权边和可达负环。'],
+  ['floyd','Floyd 多源最短路','枚举中转点，观察每对顶点之间的距离矩阵。'],
+  ['kruskal','Kruskal 最小生成树','按边权从小到大尝试连接不同的连通块。','mst'],
+  ['prim','Prim 最小生成树','从起点出发，每次选一条最轻的跨界边。','mst'],
+  ['topological-sort','拓扑排序','依次取出入度为零的点，判断有向图中是否存在环。'],
+  ['scc','Tarjan 强连通分量','跟踪访问次序和 low 值，观察分量栈如何弹出。'],
+  ['lca','LCA 最近公共祖先','选定树根，用倍增法对齐深度并向上试跳。']
+].map(([id,title,desc,lesson=id])=>({id,title,desc,lesson,group:'图论',graph:true})));

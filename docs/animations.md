@@ -9,3 +9,13 @@
 <span hidden id="two-pointers"></span>
 <span hidden id="prefix-sum"></span>
 <span hidden id="monotone-stack"></span>
+<span hidden id="bfs"></span>
+<span hidden id="dfs"></span>
+<span hidden id="dijkstra"></span>
+<span hidden id="bellman-ford"></span>
+<span hidden id="floyd"></span>
+<span hidden id="kruskal"></span>
+<span hidden id="prim"></span>
+<span hidden id="topological-sort"></span>
+<span hidden id="scc"></span>
+<span hidden id="lca"></span>

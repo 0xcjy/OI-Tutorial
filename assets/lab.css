@@ -140,3 +140,63 @@
 #lab .motion-panel button {min-height:28px;padding:3px 6px;font-size:13px;color:var(--green)}
 #lab .no-motion .motion-panel [data-motion] {background:var(--green);color:var(--bg);padding-inline:10px}
 #lab .no-motion .motion-panel span {color:var(--hot)}
+/* Graph workspace */
+#graph-input {border:1px solid var(--edge);background:var(--panel);border-radius:14px;margin-bottom:14px;padding:12px 16px}
+#lab .graph-params,#lab .graph-tools,.graph-list {display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px}
+#lab .graph-params label,#lab .graph-tools label {display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px}
+#lab .graph-params select,#lab .graph-tools input {padding:5px 7px;font-size:14px;min-height:34px}
+#lab .graph-tools input {width:70px}
+#lab .graph-params button,#lab .graph-tools button,#lab .graph-data button {border:1px solid var(--edge);background:var(--bg);min-height:34px}
+#lab .graph-params button:first-of-type {margin-left:auto}
+#lab .graph-tools button[aria-pressed=true],#lab .graph-data button.primary,#lab .graph-tools [data-g=apply] {background:var(--green);color:var(--bg)}
+#lab #graph-input summary {display:list-item;list-style:disclosure-closed;color:var(--green);font-size:14px;margin-top:8px;cursor:pointer}
+#lab #graph-input details[open] summary {list-style:disclosure-open}
+.graph-data {display:grid;grid-template-columns:1fr 1.4fr;gap:16px;margin-top:10px;font-size:14px}
+.graph-data textarea {width:100%;min-height:110px;background:var(--bg);color:var(--title);border:1px solid var(--edge);border-radius:8px;padding:8px 12px;font:15px/1.5 monospace;resize:vertical}
+.graph-data button {margin:8px 6px 0 0}
+.graph-tools {padding-top:2px}
+.graph-tip {color:var(--muted);font-size:13px;min-height:25px;padding-top:5px}
+.graph-canvas svg {display:block;width:100%;min-width:400px;touch-action:none;user-select:none;overflow:visible}
+.graph-canvas svg[data-mode=node] {cursor:crosshair}
+.graph-canvas svg[data-mode=drag] .gv {cursor:grab}
+.graph-canvas svg[data-mode=drag] .gv:active {cursor:grabbing}
+.gv,.ge {cursor:pointer;color:var(--dim)}
+.graph-canvas .neutral {--stroke:var(--dim);--surface:var(--bg)}
+.graph-canvas .chosen {--stroke:var(--green);--surface:var(--mint)}
+.graph-canvas .seen {--stroke:var(--bar);--surface:var(--panel)}
+.graph-canvas .active {--stroke:var(--hot);--surface:var(--hotbg)}
+.graph-canvas marker path {fill:var(--stroke)}
+.ge .edge-line {stroke:var(--stroke);stroke-width:2.4;fill:none}
+.ge.chosen .edge-line,.ge.active .edge-line,.ge:hover .edge-line {stroke-width:4}
+.gv circle {fill:var(--surface);stroke:var(--stroke);stroke-width:2.6}
+.gv.active circle,.gv:hover circle {stroke-width:4.5}
+.gv text,.ge text {text-anchor:middle;fill:var(--title);font:650 20px system-ui}
+.gv .node-role {font-size:15px;fill:var(--green);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.ge rect {fill:var(--surface);stroke:var(--line)}
+.ge text {font:600 17px monospace}
+.trace-edge {fill:none;stroke:var(--hot);stroke-width:5;stroke-dasharray:1;opacity:0}
+.trace-dot {fill:var(--hot);stroke:var(--bg);stroke-width:2;opacity:0}
+.trail {pointer-events:none}
+.graph-readout {padding-block:8px;color:var(--title);font-size:14px}
+.graph-list {margin:5px 0 10px;overflow-wrap:anywhere}
+.graph-list span {background:var(--mint);color:var(--green);border-radius:5px;padding:2px 8px;font:600 14px/22px monospace}
+.graph-table {overflow:auto;max-height:300px}
+#lab .graph-table table {width:100%;border-collapse:collapse;font:14px/1.5 monospace;background:var(--bg);margin:0}
+#lab .graph-table :is(td,th) {min-width:37px;text-align:center;padding:4px;border:1px solid var(--line);white-space:nowrap}
+#lab .graph-table th {background:var(--panel);color:var(--muted)}
+#lab .graph-table td.updated {background:var(--mint);color:var(--green);font-weight:bold}
+#lab .mini:has(circle) {padding:6px}
+#lab-root:not(.no-motion) .lab-cards a:hover .mini path {stroke-dasharray:12 6;animation:graph-preview 1s linear infinite}
+@keyframes graph-preview{to{stroke-dashoffset:-36}}
+#lab-root:is(.expanded,:fullscreen) #graph-input {display:none}
+@media(max-width:600px){.graph-data{grid-template-columns:1fr}#lab .graph-params button:first-of-type{margin-left:0}#graph-input{padding:9px}#lab .graph-tools button,#lab .graph-params button{font-size:13px;padding:3px 7px}.graph-canvas svg{min-width:0}#lab .lab-scroll:has(.graph-canvas){padding-inline:6px}.graph-canvas{overflow:auto}.graph-canvas svg{min-width:340px}}
+.graph-stage .lab-note {margin:0}
+#lab .graph-table td.examined {background:var(--hotbg);color:var(--hot)}
+
+.graph-canvas .gv text {pointer-events:none}
+
+.graph-stage .lab-scroll {padding-top:5px}
+.graph-stage .graph-canvas svg {max-height:315px}
+#lab .graph-stage .graph-list {max-height:96px; overflow:auto}
+#lab .graph-stage .graph-list span {white-space:nowrap}
+@media(min-width:941px){#lab .lab-layout:has(.graph-stage) .lab-lines {max-height:680px}}

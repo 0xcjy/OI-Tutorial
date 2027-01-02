@@ -32,7 +32,7 @@
   const icons = {first:'M5 4v16M19 5l-10 7 10 7z',back:'M15 5l-7 7 7 7',play:'M6 4v16l13-8z',pause:'M8 5v14M16 5v14',next:'M9 5l7 7-7 7',last:'M19 4v16M5 5l10 7-10 7z',full:'M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6',search:'M18 18l4 4M18 10A8 8 0 1 1 2 10a8 8 0 1 1 16 0',round:'M4 6l6 6-6 6m9-12 6 6-6 6'};
   const icon = id => `<svg width="19" height="19" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="${icons[id]}"/></svg>`;
   const control = (id,label) => `<button type="button" data-act="${id}" aria-label="${label}" title="${label}">${icon(id)}</button>`;
-  let at, frames, current, speed = 2, group = '全部', query = '';
+  let graph, at, frames, current, speed = 2, group = '全部', query = '';
   const button = id => get(`[data-act="${id}"]`);
   const classic = item => samples[labs.indexOf(item)].slice();
   function trace(item, values, params) {
@@ -53,17 +53,18 @@
   function gallery() {
     document.title = '动画广场 · OI-Tutorial';
     const groups = ['全部', ...new Set(labs.map(x=>x.group))];
-    root.innerHTML = `<div class="lab-head"><div><small>OI-Tutorial / 算法可视化</small><h1>动画广场</h1><p>输入一组数，逐步观察算法怎样得到答案。</p></div><label class="lab-search">${icon('search')}<input type="search" aria-label="搜索动画" placeholder="搜索动画，如归并、双指针"></label></div>
+    root.innerHTML = `<div class="lab-head"><div><small>OI-Tutorial / 算法可视化</small><h1>动画广场</h1><p>输入数组或画一张图，逐步观察算法怎样得到答案。</p></div><label class="lab-search">${icon('search')}<input type="search" aria-label="搜索动画" placeholder="搜索动画，如归并、Dijkstra"></label></div>
       <div class="lab-groups">${groups.map(g=>`<button data-group="${g}">${g}</button>`).join('')}<span role="status"></span></div><div class="lab-cards"></div><p id="lab-none" hidden>没有匹配的动画。试试其他关键词或切换到全部分类。</p>`;
     const field = get('input');
     field.value = query;
     for (const [i,item] of labs.entries()) {
-      const record = trace(item,classic(item),{l:1,r:5,target:item.id==='binary-search'?4:14});
+      const record = item.graph ? [] : trace(item,classic(item),{l:1,r:5,target:item.id==='binary-search'?4:14});
       const start = Math.max(0, record.findIndex(s=>s.active.length));
       const card = document.createElement('a');
       card.href = '#'+item.id;
       card.style.setProperty('--accent',colors[i%6]);
-      card.innerHTML = `<div class="mini">${thumbnail(record[start])}</div><div class="lab-caption"><small>${item.group} · ${item.id.replaceAll('-',' ')}</small><strong>${item.title} ${icon('play')}</strong><p>${item.desc}</p></div>`;
+      card.innerHTML = `<div class="mini">${item.graph ? window.graphLab.preview(item.id) : thumbnail(record[start])}</div><div class="lab-caption"><small>${item.group} · ${item.id.replaceAll('-',' ')}</small><strong>${item.title} ${icon('play')}</strong><p>${item.desc}</p></div>`;
+      if (item.graph) { get('.lab-cards').append(card); continue; }
       let preview;
       card.onmouseenter = () => {
         if (motionOff()) return;
@@ -164,12 +165,26 @@
       setTimeout(()=>b.textContent='复制代码',1500);
     };
     get('input[type=range]').oninput=e=>seek(+e.target.value);
-    get('select').selectedIndex=speed;
-    get('select').onchange=e=>setSpeed(e.target.selectedIndex);
+    get('.lab-player select').selectedIndex=speed;
+    get('.lab-player select').onchange=e=>setSpeed(e.target.selectedIndex);
     root.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{ action(b.dataset.act);b.blur(); });
     get('[data-motion]').onclick=()=>changeMotion(motionOff()?'on':'off');
     get('[data-auto]').onclick=()=>changeMotion('system');
-    sample('normal');
+    if (item.graph) {
+      graph=window.graphLab.create({item,root,get,esc,move,pause,settle,load(g,valid){
+        pause();settle();at=-1;
+        const stats={compare:0,write:0};frames=[];
+        if(valid) window.labAlgorithms[item.id].run(g,{},state=>{
+          if(Object.hasOwn(stats,state.action)) ++stats[state.action];
+          frames.push(structuredClone({stats,done:[],...state}));
+        });
+        else frames.push({stats,action:'start',line:1,vars:{},text:'请先完成图的编辑，再开始播放。'});
+        get('input[type=range]').max=frames.length-1;
+        button('play').disabled=!valid;
+        draw(0);
+      }});
+      graph.start();
+    } else sample('normal');
   }
   // 每个动作都有独立的时间线。暂停、改变速度和单步都作用于这组动画。
   let motions=[], clock=null, playing=false, duration=0;
@@ -351,9 +366,9 @@
     const prev=Math.abs(i-at)===1?frames[at]:null;
     const step=i<at?prev:f;
     duration=prev?({swap:860,write:720,compare:510,end:480}[step.action] || (step.key?620:430)):0;
-    plot(f,prev,i<at);
+    if(graph) graph.draw(f,prev,i<at); else plot(f,prev,i<at);
     if (duration) {
-      clock=get('#lab-bars').animate([{},{}],{duration:duration+(step.action==='compare'?230:150)});
+      clock=get('#lab-visual').animate([{},{}],{duration:duration+(step.action==='compare'?230:150)});
       clock.playbackRate=speeds[speed];
       motions.push(clock);
       clock.onfinish=()=>{
@@ -363,7 +378,7 @@
       };
     }
     at=i;
-    get('#lab-stats').textContent=`比较 ${f.stats.compare} · 交换 ${f.stats.swap} · 写入 ${f.stats.write}`+(f.depth?` · 深度 ${f.depth}`:'');
+    get('#lab-stats').textContent=graph?graph.stats(f):`比较 ${f.stats.compare} · 交换 ${f.stats.swap} · 写入 ${f.stats.write}`+(f.depth?` · 深度 ${f.depth}`:'');
     get('#lab-vars').innerHTML=Object.entries(f.vars).map(([k,v])=>`<span>${esc(k)} <b>${esc(v)}</b></span>`).join('');
     get('.lab-note strong').textContent=({compare:'比较',swap:'交换',write:'写入',start:'初始',end:'完成',step:'执行'})[f.action]||'执行';
     get('.lab-note div').textContent=f.text;
@@ -389,7 +404,7 @@
     if (button('play')) playLabel(false);
   }
   function setSpeed(index) {
-    speed=index;get('select').selectedIndex=index;
+    speed=index;get('.lab-player select').selectedIndex=index;
     for (const anim of motions) anim.updatePlaybackRate(speeds[index]);
   }
   function playLabel(on) {
@@ -400,6 +415,7 @@
   function seek(i) { pause();draw(Math.max(0,Math.min(i,frames.length-1)));playLabel(false); }
   function action(key) {
     if (key==='play') {
+      if (frames.length<2) return;
       if (playing) return pause();
       if (clock && clock.playState==='paused') {
         playing=true;
@@ -430,6 +446,7 @@
   function route() {
     pause();settle();root.classList.remove('expanded');
     if (document.fullscreenElement===root) document.exitFullscreen();
+    graph=null;
     current=labs.find(x=>x.id===location.hash.slice(1));
     if (current) editor(current);else gallery();
     updateMotion();

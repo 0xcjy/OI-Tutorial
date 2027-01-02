@@ -47,7 +47,7 @@ try {
   await size(360);
   const labURL = pathToFileURL('dist/animations.html').href;
   await page.goto(labURL);
-  assert.equal(await $('.lab-cards a').count(), 10);
+  assert.equal(await $('.lab-cards a').count(), labs.length);
   await $('.lab-search input').fill('快');
   assert.equal(await $('.lab-cards a:visible').count(), 1);
   await $('.lab-search input').fill('');
@@ -95,7 +95,7 @@ try {
   await $('[data-auto]').click();
   await page.emulateMedia({reducedMotion:'no-preference'});
   await $('#lab-root:not(.no-motion)').waitFor();
-  for (const { id, title } of labs) {
+  for (const { id, title } of labs.filter(x=>!x.graph)) {
     await page.goto(`${labURL}#${id}`);
     await page.waitForFunction(t => document.querySelector('#lab h1')?.textContent === t, title);
     await $('#lab-input [name=a]').fill('-3, 0, 0, 6, 8, 12');
@@ -125,6 +125,39 @@ try {
   await act('play').click();
   await act('play').click();
   assert.ok(await act('back').isEnabled());
+  for (const {id,title} of labs.filter(x=>x.graph)) {
+    await page.goto(`${labURL}#${id}`);
+    await page.waitForFunction(t=>document.querySelector('#lab h1')?.textContent===t,title);
+    assert.ok(await $('.graph-canvas [data-node]').count()>=6);
+    await act('next').click();
+    const first = await $('.lab-note').innerText();
+    await act('back').click();
+    await act('next').click();
+    assert.equal(await $('.lab-note').innerText(),first);
+    await act('last').click();
+    assert.equal(await $('.lab-note strong').innerText(),'完成');
+    await $('[data-g=random]').click();
+    assert.equal(await $('.graph-canvas [data-node]').count(),7);
+    await $('#theme').click();
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),360);
+    await $('#theme').click();
+  }
+  await page.goto(`${labURL}#dijkstra`);
+  await $('#graph-input summary').click();
+  const data = $('.graph-data textarea');
+  await data.fill('3 2 1 3\n1 2 -1\n2 3 2');
+  await $('[data-g=import]').click();
+  assert.match(await $('#graph-input [role=alert]').innerText(),/边权/);
+  await data.fill('3 2 1 3\n1 2 4\n2 3 2');
+  await $('[data-g=import]').click();
+  await act('last').click();
+  assert.match(await $('.lab-note').innerText(),/最短距离为 6/);
+  await $('[data-mode=edge]').click();
+  await $('[data-node="1"] circle').click();
+  await $('[data-node="3"] circle').click();
+  assert.match(await data.inputValue(),/1 3 1$/);
+  await $('[data-g=undo]').click();
+  assert.equal(await $('.graph-canvas [data-edge]').count(),2);
   await page.goto(pathToFileURL('dist/virtual-tree.html').href);
   const vt = key => $(`#vt-demo [data-${key}]`);
   for (const [steps, edges, length] of [[4, 2, 3], [6, 3, 3], [2, 1, 1]]) {

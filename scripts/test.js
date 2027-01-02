@@ -1262,7 +1262,7 @@ function checkAnimations() {
   const window = {};
   for (const file of ['lab-sorts', 'lab-basics']) runInNewContext(read(`assets/${file}.js`), {window});
   const rand = sequence(42001);
-  for (const { id, group } of labs) {
+  for (const { id, group } of labs.filter(x=>!x.graph)) {
     const { run, code } = window.labAlgorithms[id];
     const lines = code.split('\n');
     for (let k = 0; k < 72; ++k) {
@@ -1291,6 +1291,39 @@ function checkAnimations() {
     }
   }
 }
+function checkGraphs() {
+  const window={};
+  for(const name of ['graph-traversal','graph-weighted']) runInNewContext(read(`assets/${name}.js`),{window});
+  const run=(id,edges,n=4,directed=true)=>{
+    const {code,run}=window.labAlgorithms[id];
+    const lines=code.split('\n');
+    let last;
+    run({n,edges,directed,s:1,t:n,root:1},{},f=>{
+      assert.ok(lines[f.line-1]?.trim() && f.text,id);
+      if(f.edge!=null) assert.ok(edges[f.edge],id);
+      if(!last)assert.equal(f.action,'start');
+      last=f;
+    });
+    assert.equal(last.action,'end');
+    return structuredClone(last.result);
+  };
+  const edges=[[1,2,4],[1,3,1],[3,2,1],[2,4,2]];
+  assert.deepEqual(run('bfs',edges),[0,1,1,2]);
+  assert.deepEqual(run('dfs',edges),[1,2,4,3]);
+  assert.deepEqual(run('topological-sort',edges),[1,3,2,4]);
+  const cycle=[...edges,[4,1,-9]];
+  assert.deepEqual(run('topological-sort',cycle),[]);
+  assert.equal(new Set(run('scc',cycle)).size,1);
+  assert.equal(run('lca',edges.slice(1),4,false),1);
+  assert.deepEqual(run('dijkstra',edges),[0,2,1,4]);
+  assert.deepEqual(run('bellman-ford',edges),run('floyd',edges)[0]);
+  for(const id of ['floyd','bellman-ford'])assert.equal(run(id,cycle),null);
+  for(const id of ['prim','kruskal']){
+    assert.equal(run(id,edges,4,false),4);
+    assert.equal(run(id,edges,5,false),null);
+  }
+}
+checkGraphs();
 checkAnimations();
 
 const built = new Map(pages.map(p => [p.file, read(`dist/${p.file}`)]));
