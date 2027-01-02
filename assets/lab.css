@@ -89,8 +89,7 @@
 .lab-lines b { color:var(--green); font-weight:600 }
 .lab-lines .live { background:var(--mint); border-color:var(--green); color:var(--title) }
 #lab details.lab-help { margin-top:18px; font-size:14px; color:var(--muted) }
-#lab .lab-help summary { display:list-item; list-style:disclosure-closed; color:var(--green) }
-#lab .lab-help[open] summary { list-style:disclosure-open }
+#lab .lab-help summary { display:flex; list-style:none; color:var(--green) }
 #lab .lab-help p { margin-top:6px; font-size:14px }
 @media(max-width:940px),(max-width:1200px) and (min-width:901px){ .chat-open .lab-layout {grid-template-columns:minmax(0,1fr)} }
 @media(max-width:940px){.lab-layout {grid-template-columns:minmax(0,1fr)} .lab-lines {max-height:330px} }
@@ -149,8 +148,7 @@
 #lab .graph-params button,#lab .graph-tools button,#lab .graph-data button {border:1px solid var(--edge);background:var(--bg);min-height:34px}
 #lab .graph-params button:first-of-type {margin-left:auto}
 #lab .graph-tools button[aria-pressed=true],#lab .graph-data button.primary,#lab .graph-tools [data-g=apply] {background:var(--green);color:var(--bg)}
-#lab #graph-input summary {display:list-item;list-style:disclosure-closed;color:var(--green);font-size:14px;margin-top:8px;cursor:pointer}
-#lab #graph-input details[open] summary {list-style:disclosure-open}
+#lab #graph-input summary {display:flex;list-style:none;color:var(--green);font-size:14px;margin-top:8px;cursor:pointer}
 .graph-data {display:grid;grid-template-columns:1fr 1.4fr;gap:16px;margin-top:10px;font-size:14px}
 .graph-data textarea {width:100%;min-height:110px;background:var(--bg);color:var(--title);border:1px solid var(--edge);border-radius:8px;padding:8px 12px;font:15px/1.5 monospace;resize:vertical}
 .graph-data button {margin:8px 6px 0 0}
@@ -210,8 +208,7 @@
 #ds-input,.ds-tree-editor,.lab-compare,.lab-challenge {border:1px solid var(--edge);border-radius:14px;padding:14px;margin-bottom:14px;background:var(--panel)}
 #lab #ds-input details,#lab .ds-tree-editor {margin-top:10px}
 #lab .ds-tree-editor {padding:12px;border:1px solid var(--edge);margin-bottom:12px}
-#lab :is(#ds-input,.ds-tree-editor) summary {display:list-item;list-style:disclosure-closed;color:var(--green);font-size:14px}
-#lab :is(#ds-input,.ds-tree-editor) details[open] summary {list-style:disclosure-open}
+#lab :is(#ds-input,.ds-tree-editor) summary {display:flex;list-style:none;color:var(--green);font-size:14px}
 #lab .ds-controls{align-items:end}
 #lab #ds-input label{display:grid;gap:3px;min-width:0;color:var(--muted);font-size:13px}
 #lab #ds-input :is(input,select,textarea){font:15px/22px Consolas,monospace;background:var(--bg);border:1px solid var(--edge);color:var(--title);border-radius:8px;min-width:0;padding:7px 10px}
@@ -281,3 +278,8 @@
 #lab .ds-view .ds-scene {overflow:hidden}
 #lab .lab-timeline button {white-space:nowrap}
 #lab-root.teaching .lab-tools[hidden]{display:none}
+
+#lab details:not(.mobile-toc) > summary::before {content:'';flex:none;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);margin:0 5px 0 2px;font:inherit}
+#lab details[open]:not(.mobile-toc) > summary::before {transform:rotate(45deg) translate(-1px,-1px)}
+#lab .forest svg {margin-inline:auto;max-width:100%;height:auto;min-width:var(--tree-min,0px)}
+.laser-dot {position:fixed;z-index:12;pointer-events:none;width:14px;height:14px;border-radius:50%;background:#ef4032;box-shadow:0 0 0 4px #ef40322b,0 0 12px #ef403288;transform:translate(-50%,-50%)}

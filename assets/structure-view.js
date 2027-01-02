@@ -34,8 +34,8 @@
     const children=new Map(nodes.map(n=>[n.id,[]])), child=new Set(),pos=new Map();
     for(const [a,b] of edges)if(children.has(a)&&children.has(b)){children.get(a).push(b);child.add(b);}
     const binary=['splay','treap','bst'].includes(kind);
-    const width=Math.max(60,...nodes.map(n=>Math.max(...[n.label,n.sub,n.tag].map(t=>String(t??'').length))*8+16));
-    const step=nodes.some(n=>n.tag)?109:nodes.some(n=>n.sub)?91:76;
+    const width=Math.max(kind==='virtual-tree'&&nodes.some(n=>n.sub)?64:60,...nodes.map(n=>Math.max(...[n.label,n.sub,n.tag].map(t=>String(t??'').length))*8+16));
+    const step=kind==='virtual-tree'&&nodes.some(n=>n.sub)?88:nodes.some(n=>n.tag)?109:nodes.some(n=>n.sub)?91:76;
     let col=0,depth=0;
     const seen=new Set();
     function visit(u,d){
@@ -63,15 +63,21 @@
     const before=box.querySelectorAll('.forest');
     const offsets=Array.from(before,b=>[b.scrollLeft,b.scrollTop]);
     box.replaceChildren();
+    // 两个视图同时占好网格列，再读取各自可用宽度。
+    const panes=[f,f.second].filter(Boolean).map(scene=>{
+      const part=document.createElement('section');part.className='ds-scene';box.append(part);return part;
+    });
     for(const [i,scene] of [f,f.second].entries()){
       if(!scene)continue;
       const old=i?prev?.second:prev, layout=positions(scene,item.id),{pos,width,w,h}=layout;
       const last=old?positions(old,item.id):null;
-      const part=document.createElement('section');part.className='ds-scene';
+      const part=panes[i];
       const title=document.createElement('strong');title.textContent=scene.title||(i?'辅助结构':'结构视图');part.append(title);
-      const wrap=document.createElement('div');wrap.className='forest';part.append(wrap);box.append(part);
+      const wrap=document.createElement('div');wrap.className='forest';part.append(wrap);
       if(!scene.nodes.length){wrap.textContent='空结构';continue;}
+      const original=item.id==='virtual-tree' && i===0;
       const scale=Math.max(.77,Math.min(1,wrap.clientWidth/w));
+      wrap.style.setProperty('--tree-min',`${w*.77}px`);
       const center=Math.max(0,(wrap.clientWidth/scale-w)/2);
       const prior=last?Math.max(0,(wrap.clientWidth/scale-last.w)/2):0;
       const edgePath=(a,b)=>`M${a.x} ${a.y} L${b.x} ${b.y}`;
@@ -86,7 +92,8 @@
         const ht=lines.length*17+16;
         return `<g class="ds-node ${active.has(n.id)?'hot':''} ${!i&&selected.includes(n.id)?'picked':''}" data-id="${esc(n.id)}" transform="translate(${p.x} ${p.y})"><rect x="${-width/2}" y="${-ht/2}" width="${width}" height="${ht}" rx="${lines.length===1?16:9}"/>${lines.map((t,k)=>`<text class="d${k}" y="${(k-(lines.length-1)/2)*17+5}">${esc(t)}</text>`).join('')}</g>`;
       }).join('')}</g></svg>`;
-      wrap.scrollLeft=offsets[i]?.[0]||0;wrap.scrollTop=offsets[i]?.[1]||0;
+      wrap.scrollLeft=offsets[i]?.[0]??Math.max(0,(wrap.scrollWidth-wrap.clientWidth)/2);
+      wrap.scrollTop=offsets[i]?.[1]??0;
       const priorPoint=id=>{const a=last?.pos.get(id);return a?{x:a.x+prior-center,y:a.y}:pos.get(id);};
       wrap.querySelectorAll('.ds-node').forEach((el,j)=>{
         const n=scene.nodes[j],p=pos.get(n.id),q=priorPoint(n.id);
@@ -97,7 +104,7 @@
         else if(active.has(n.id))move(el.firstElementChild,[{transform:'scale(1)'},{transform:'scale(1.09)'},{transform:'none'}]);
       });
       const focus=pos.get(scene.active?.at(-1))||pos.get(scene.nodes[0]?.id);
-      if(focus){
+      if(focus&&!original){
         const x=(focus.x+center)*scale,y=focus.y*scale;
         if(x<wrap.scrollLeft+width/2||x>wrap.scrollLeft+wrap.clientWidth-width/2)wrap.scrollLeft=x-wrap.clientWidth/2;
         if(y<wrap.scrollTop+32||y>wrap.scrollTop+wrap.clientHeight-32)wrap.scrollTop=y-wrap.clientHeight/2;
