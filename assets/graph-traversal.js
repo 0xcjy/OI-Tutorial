@@ -18,7 +18,7 @@
       function frame(tag, action, text, vars = {}, extra = {}) {
         if (!lines[tag]) throw Error(`未找到代码行 ${tag}`);
         const { u, v, e } = vars;
-        emit({ ...state, line: lines[tag], action, text, vars,
+        emit({ ...state, event:tag, line: lines[tag], action, text, vars,
           ...(u != null && { u }), ...(v != null && { v }), ...(e != null && { edge: e }), ...extra });
       }
       execute({ n, s, t, root, adj, edges, state, frame, arr: (x = 0) => Array(n + 1).fill(x) });
@@ -41,9 +41,9 @@ push|      q.push(v);
 finish|  }
 end|  return dis;
 }`, ({ n, s, adj, state, frame, arr }) => {
-    const dis = arr(-1), q = state.list;
+    const dis = arr(-1), q = state.list, fa = arr();
     state.label = '队列（队首在左）';
-    const show = (...args) => { state.rows.dis = dis.slice(1); frame(...args); };
+    const show = (...args) => { state.rows = {dis:dis.slice(1),fa:fa.slice(1)}; frame(...args); };
     show('init', 'start', '按边数计算最短距离，忽略边权。初始距离 −1 表示尚未到达。', { n, s });
     dis[s] = 0;
     state.visited.push(s);
@@ -57,6 +57,7 @@ end|  return dis;
         show('check', 'compare', dis[v] < 0 ? `沿 ${u} → ${v} 首次到达 ${v}。` : `${v} 的距离已经确定为 ${dis[v]}，跳过这条边。`, vars);
         if (dis[v] >= 0) continue;
         dis[v] = dis[u] + 1;
+        fa[v] = u;
         state.chosen.push(e);
         state.visited.push(v);
         show('set', 'write', `从 ${u} 再走一步，dis[${v}] = ${dis[u]} + 1 = ${dis[v]}。`, vars);
@@ -85,9 +86,9 @@ vector<int> solve(int s) {
 seed|  dfs(s);
 end|  return ord;
 }`, ({ n, s, adj, state, frame, arr }) => {
-    const ord = state.visited, stack = state.list, num = arr();
+    const ord = state.visited, stack = state.list, num = arr(), exit = arr();
     state.label = '递归栈（栈顶在右）';
-    const show = (...args) => { state.rows['访问次序'] = num.slice(1); frame(...args); };
+    const show = (...args) => { state.rows = {'访问次序':num.slice(1),'退出次序':exit.slice(1)}; frame(...args); };
     show('seed', 'start', `从 ${s} 开始，按输入边的顺序递归访问尚未到达的邻点。`, { s, n });
     function visit(u) {
       stack.push(u);
@@ -100,10 +101,10 @@ end|  return ord;
         state.chosen.push(e);
         show('call', 'step', `沿树边 ${u} → ${v} 深入，暂时保留 ${u} 的扫描位置。`, vars);
         visit(v);
-        show('back', 'step', `从 ${v} 返回 ${u}，继续扫描下一条边。`, vars);
+        show('back', 'step', `从 ${v} 返回 ${u}，继续扫描下一条边。`, vars, {returning:true});
       }
       stack.pop();
-      state.done.push(u);
+      exit[u] = state.done.push(u);
       show('exit', 'step', `${u} 的所有邻边都已检查，退出本层递归。`, { u });
     }
     visit(s);
@@ -194,13 +195,15 @@ end|  return id;
 }`, ({ n, adj, state, frame, arr }) => {
     const dfn = arr(), low = arr(), id = arr(), st = state.list;
     let tim = 0, cnt = 0;
+    const calls=[];
     state.label = '分量栈（栈顶在右）';
     const show = (tag, action, text, vars, extra) => {
       state.rows = { dfn: dfn.slice(1), low: low.slice(1), id: id.slice(1) };
-      frame(tag, action, text, { ...vars, tim, cnt }, extra);
+      frame(tag, action, text, { ...vars, tim, cnt }, {calls:[...calls],returning:tag==='back',...extra});
     };
     show('init', 'start', '按点号检查所有连通区域。dfn 为访问次序，id 为分量编号，0 表示尚未分组。', { n });
     function visit(u) {
+      calls.push(u);
       dfn[u] = low[u] = ++tim;
       state.visited.push(u);
       st.push(u);
@@ -212,6 +215,7 @@ end|  return id;
           state.chosen.push(e);
           show('call', 'step', `沿树边递归处理 ${v}。`, vars);
           visit(v);
+          calls.pop();
           const old = low[u];
           low[u] = Math.min(old, low[v]);
           show('back', 'write', `从 ${v} 返回，low[${u}] = min(${old}, ${low[v]}) = ${low[u]}。`, vars);
@@ -236,6 +240,7 @@ end|  return id;
     for (let u = 1; u <= n; ++u) if (!dfn[u]) {
       show('seed', 'step', `从未访问的点 ${u} 开始搜索。`, { u });
       visit(u);
+      calls.pop();
     }
     show('end', 'end', `共找到 ${cnt} 个强连通分量，id 相同的点可以互相到达。`, { n }, { result: id.slice(1) });
   });
@@ -312,7 +317,7 @@ end|  return up[x][0];
     for (let j=3;j>=0;--j) {
       const d = dep[x]-dep[y], old=x;
       if (d >= (1<<j)) x=up[j][x];
-      query('align',old===x?'compare':'write',old===x ? `深度差 ${d} 小于 ${1<<j}，跳过这一档。` : `从 ${old} 向上跳 ${1<<j} 步到 ${x}。`,j);
+      query('align',old===x?'compare':'write',old===x ? `深度差 ${d} 小于 ${1<<j}，跳过这一档。` : `从 ${old} 向上跳 ${1<<j} 步到 ${x}。`,j,{jumps:old===x?[]:[[old,x]]});
     }
     if (x===y) {
       query('same','end',`深度对齐后两点重合，最近公共祖先是 ${x}。`,null,{result:x});
@@ -321,13 +326,14 @@ end|  return up[x][0];
     query('same','compare','两点同深且不同，从大到小尝试同步向上跳。',null,{key:true});
     for(let j=3;j>=0;--j) {
       const a=up[j][x], b=up[j][y];
-      query('test','compare',`向上 ${1<<j} 步分别到 ${a}、${b}，${a===b?'祖先相同，改试更小步长':'祖先不同，可以同步跳跃'}。`,j);
+      query('test','compare',`向上 ${1<<j} 步分别到 ${a}、${b}，${a===b?'祖先相同，改试更小步长':'祖先不同，可以同步跳跃'}。`,j,{probes:[[x,a],[y,b]]});
       if(a===b) continue;
+      const jumps=[[x,a],[y,b]];
       x=a; y=b;
-      query('jump','write',`两点同步上移至 ${x}、${y}，仍在公共祖先下方。`,j,{key:true});
+      query('jump','write',`两点同步上移至 ${x}、${y}，仍在公共祖先下方。`,j,{key:true,jumps});
     }
     const ans=up[0][x];
-    query('end','end',`${x}、${y} 的父亲相同，${s} 和 ${t} 的最近公共祖先是 ${ans}。`,null,{u:ans,result:ans});
+    query('end','end',`${x}、${y} 的父亲相同，${s} 和 ${t} 的最近公共祖先是 ${ans}。`,null,{u:ans,v:ans,result:ans,jumps:[[x,ans],[y,ans]]});
   });
 
   Object.assign(window.labAlgorithms ||= {}, { bfs, dfs, 'topological-sort': topo, scc, lca });

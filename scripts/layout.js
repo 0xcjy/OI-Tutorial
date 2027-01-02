@@ -131,11 +131,13 @@ export function layout(page, toc, body) {
   <link rel="stylesheet" href="assets/chat.css">
   <link rel="stylesheet" href="assets/community.css">
   ${home ? '<link rel="stylesheet" href="assets/home.css">' : ''}
-  ${lab ? `<link rel="stylesheet" href="assets/lab.css?v=ds2">
+  ${lab ? `<link rel="stylesheet" href="assets/lab.css?v=polish1">
+  <link rel="stylesheet" href="assets/persistent-view.css"><link rel="stylesheet" href="assets/array-polish.css"><link rel="stylesheet" href="assets/tree-polish.css"><link rel="stylesheet" href="assets/graph-polish.css">
+  <script defer src="assets/persistent-view.js"></script><script defer src="assets/array-polish.js"></script><script defer src="assets/tree-polish.js"></script>
   <script type="application/json" id="lab-list">${JSON.stringify(labs)}</script>
-  <script defer src="assets/lab-basics.js"></script><script defer src="assets/lab-sorts.js"></script><script defer src="assets/graph-traversal.js"></script><script defer src="assets/graph-weighted.js"></script>
-  <script defer src="assets/graph-editor.js?v=ds1"></script><script defer src="assets/structure-basic.js"></script><script defer src="assets/structure-advanced.js"></script><script defer src="assets/structure-view.js?v=ds2"></script>
-  <script defer src="assets/lab-tools.js?v=ds2"></script><script defer src="assets/lab.js?v=ds1"></script>` : ''}
+  <script defer src="assets/lab-basics.js?v=polish1"></script><script defer src="assets/lab-sorts.js?v=polish1"></script><script defer src="assets/graph-traversal.js?v=polish1"></script><script defer src="assets/graph-weighted.js?v=polish1"></script>
+  <script defer src="assets/graph-editor.js?v=polish1"></script><script defer src="assets/structure-basic.js?v=polish1"></script><script defer src="assets/structure-advanced.js?v=polish1"></script><script defer src="assets/structure-view.js?v=polish1"></script>
+  <script defer src="assets/lab-tools.js?v=polish1"></script><script defer src="assets/lab.js?v=polish1"></script>` : ''}
   <script defer src="assets/search.js"></script>
   <script defer src="assets/site.js"></script>
   <script defer src="assets/chat.js"></script>

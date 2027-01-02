@@ -32,7 +32,7 @@ using ll = long long;
       let op = 0, first = true;
       function frame(key, text, view, active = [], vars = {}, action = 'step', extra = {}) {
         check(lines.has(key), `找不到代码行 ${key}`);
-        emit({op, line:lines.get(key), text, ...view, active, vars, action, key:first, ...extra});
+        emit({op, line:lines.get(key), phase:key, text, ...view, active, vars, action, key:first, ...extra});
         first = false;
       }
       const execute = setup(split(input), frame, options);
@@ -341,10 +341,11 @@ sum 1 8`:`sum 2 5
 set 4 8
 sum 3 6`,lazy?['add l r x','set i x','sum l r']:['set i x','sum l r'],source,(tokens,frame)=>{
       const a=[0,...array(tokens,1,12)],n=a.length-1,seg=[],edges=[];
+      let operation;
       function show(key,text,u,vars={},action='step',extra={},active=[u]){
         const nodes=seg.filter(Boolean).map(({u,l,r,sum,tag})=>({id:u,label:`[${l},${r}]`,sub:`sum=${sum??'·'}`,...(lazy?{tag:`tag=${tag?signed(tag):0}`}:{})}));
         const {l,r}=seg[u];
-        frame(key,text,{nodes,edges,rows:{'逻辑值':a.slice(1)}},active,{u,l,r,...vars},action,extra);
+        frame(key,text,{nodes,edges,operation,rows:{'逻辑值':a.slice(1)}},active,{u,l,r,...vars},action,extra);
       }
       function pull(u){
         const left=seg[u*2].sum,right=seg[u*2+1].sum;
@@ -407,6 +408,7 @@ sum 3 6`,lazy?['add l r x','set i x','sum l r']:['set i x','sum l r'],source,(to
       return (cmd,s,b,c)=>{
         const L=integer(s,1,n),R=cmd==='set'?L:integer(b,L,n);
         const x=cmd==='sum'?0:integer(cmd==='set'?b:c);
+        operation={cmd,L,R,x};
         const ans=visit(1,cmd,L,R,x);
         if(cmd==='sum'){
           show(L===1&&R===n?'hit':'ret',`区间 [${L},${R}] 的和为 ${ans}。`,1,{L,R,ans},'end',result(ans));

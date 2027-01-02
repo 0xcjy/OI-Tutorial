@@ -146,6 +146,7 @@
     }
     const history=document.createElement('div');history.className='ds-history';get('.lab-stage').after(history);
     let data,selected=[],last,treeEditor;
+    const pst=item.id==='persistent-segment'?window.persistentLab.create({...ctx,box:panel,execute:line=>apply(data.initial,[...data.ops,line],'append')}):null;
     function change(){const [, ...parts]=cmd.value.split(' ');args.placeholder=parts.join(' ')||'无需参数';args.value='';args.disabled=!parts.length;selected=[];}
     cmd.onchange=change;change();
     function apply(initial,ops,how='start'){
@@ -162,7 +163,8 @@
         }
         history.querySelectorAll('button').forEach(b=>b.onclick=()=>seek(+b.dataset.step));
         const start=how==='append'?Math.max(0,steps.findIndex(f=>f.op===ops.length)-1):how==='end'?steps.length-1:how==='start'?Math.max(0,steps.findLastIndex(f=>!f.op)):0;
-        replace(steps,start);
+        const firstVersion=pst?.setup(steps);
+        replace(steps,pst&&how==='start'?firstVersion:start);
         if(how==='append'||how==='play')action('play');
         if(treeEditor&&how!=='tree')treeEditor.sync(data.initial);
         return true;
@@ -180,7 +182,11 @@
     }
     function draw(f,prev,reverse){
       last=f;
-      render(panel,f,prev,{...ctx,reverse,selected,choose:tree?choose:null});
+      if(pst)pst.draw(f,prev,reverse);
+      else {
+        render(panel,f,prev,{...ctx,reverse,selected,choose:tree?choose:null});
+        window.treePolish({item,box:panel,f,prev,esc,move:ctx.move,reverse});
+      }
       [...history.children].forEach((el,i)=>el.classList.toggle('here',i===f.op+1));
       get('#lab-stats').textContent=`操作 ${f.op} / ${data.ops.length} · ${data.ops[f.op-1]||'初始化'}`;
     }

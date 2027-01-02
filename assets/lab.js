@@ -122,6 +122,12 @@
       <div class="lab-buttons">${control('first','回到开始 (Home)')}${control('back','上一步 (←)')}${control('play','播放 (空格)')}${control('next','下一步 (→)')}${control('last','跳到结尾 (End)')}${control('round','下一轮或关键步骤')}<select aria-label="播放速度">${speeds.map(x=>`<option>${x}×</option>`).join('')}</select></div></div></div>
       <div class="lab-source"><div class="lab-top"><strong>C++ 核心代码</strong><button type="button" id="lab-copy">复制代码</button></div><div class="lab-lines" tabindex="0">${code.split('\n').map((s,i)=>`<div><i>${i+1}</i>${esc(s).replace(/\b(int|void|ll|for|while|return|if|else|bool|break|auto|const|using|namespace|vector|true|false)\b/g,'<b>$1</b>')}</div>`).join('')}</div></div></div>
       <details class="lab-help"><summary>键盘操作和统计说明</summary><p>空格播放或暂停，← / → 单步，↑ / ↓ 调速，Home / End 跳到首尾，F 全屏。双箭头跳到下一轮或关键步骤。输入框内使用原有编辑按键。</p><p>统计按演示中标出的比较、交换和写入步骤计数。浅色柱表示当前处理区间之外的元素，柱下数字为下标。负数向零线下方延伸。修改后点「载入数据」重新开始。</p></details>`;
+    root.dataset.algo=item.id;
+    const toggle=document.createElement('button');toggle.type='button';toggle.className='canvas-toggle';
+    const wide=item.id==='persistent-segment'||item.id==='hld'||item.id==='virtual-tree';
+    function expand(value){root.classList.toggle('canvas-wide',value);toggle.textContent=value?'显示代码':'放大画布';toggle.setAttribute('aria-pressed',value);}
+    expand(wide);toggle.onclick=()=>{expand(!root.classList.contains('canvas-wide'));if(frames?.length)seek(at);};
+    get('.lab-title').insertBefore(toggle,button('full'));
     get('.lab-top').after(get('.lab-player'));
     const form = get('form'), field = name => form.elements.namedItem(name);
     function load() {
@@ -393,6 +399,7 @@
         else if(playing) pause();
       };
     }
+    const reverse=i<at;
     at=i;
     if(!structure)get('#lab-stats').textContent=graph?graph.stats(f):`比较 ${f.stats.compare} · 交换 ${f.stats.swap} · 写入 ${f.stats.write}`+(f.depth?` · 深度 ${f.depth}`:'');
     get('#lab-vars').innerHTML=Object.entries(f.vars).map(([k,v])=>`<span>${esc(k)} <b>${esc(v)}</b></span>`).join('');
@@ -412,6 +419,7 @@
         if(prev.vars[k]!==v) move(vars.children[j],[{background:'var(--hotbg)',transform:'translateY(-3px)'},{background:'var(--panel)',transform:'none'}],.7);
       });
     }
+    if(!structure&&!graph)window.arrayPolish({item:current,box:get('#lab-visual'),f,prev,esc,move,reverse});
     playLabel(playing);
     tools?.update();
   }
@@ -464,6 +472,7 @@
     pause();settle();root.classList.remove('expanded');
     if (document.fullscreenElement===root) document.exitFullscreen();
     tools?.close();tools=null;structure=null;graph=null;data=null;
+    root.classList.remove('canvas-wide');delete root.dataset.algo;
     current=labs.find(x=>x.id===location.hash.slice(1).split('?')[0]);
     if (current) editor(current);else gallery();
     updateMotion();

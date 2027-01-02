@@ -172,6 +172,21 @@ try {
     await $('[data-tool=nextOp]').click();
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),360,id);
   }
+  await page.goto(`${labURL}#persistent-segment`);
+  await $('[data-version="1"]').click();
+  assert.equal(await $('.pst-node.fresh').count(),4);
+  await $('[data-pst=query]').click();
+  assert.equal(await $('.pst-options input').last().inputValue(),'3');
+  assert.match(await $('.pst-brief').innerText(),/5 − 1 = 4/);
+  await act('last').click();
+  assert.match(await $('.pst-brief').innerText(),/第 3 小的值为 2/);
+  await $('[data-pst=history]').click();
+  await $('[data-version="4"]').click();
+  const pids=await $('.pst-node').evaluateAll(nodes=>nodes.map(n=>n.dataset.pid).filter(x=>x!=='0'));
+  assert.equal(new Set(pids).size,pids.length);
+  assert.ok(await $('.pst-node.shared:not([data-pid="0"])').count()>0);
+  await $('.canvas-toggle').click();
+  assert.ok(await $('.lab-source').isVisible());
   await page.goto(`${labURL}#heap`);
   await $('#ds-input [name=args]').fill('82');
   await $('#ds-input .ds-controls .primary').click();

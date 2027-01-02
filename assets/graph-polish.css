@@ -1,0 +1,48 @@
+/* 图例和编辑器共享同一组语义色，形状与文字兜底。 */
+.graph-stage[data-graph] { --gp-blue:#315ea9; --gp-red:#b32442; --gp-tint:color-mix(in srgb,var(--gp-blue) 10%,var(--bg)); --gp-level:37% }
+[data-theme=dark] .graph-stage[data-graph] { --gp-blue:#8cb9ff; --gp-red:#ff91a0; --gp-level:71% }
+#lab .graph-stage .gp-legend { margin:4px 0 0; padding:7px 3px; gap:5px 15px; justify-content:flex-start; border-block:1px solid var(--line); font-size:13px; background:var(--bg) }
+#lab .graph-stage .gp-legend span { display:inline-flex; align-items:center; gap:6px }
+#lab .graph-stage .gp-legend span::before { content:''; display:block; width:10px; height:10px; border:2px solid var(--key); border-radius:50%; background:color-mix(in srgb,var(--key) 12%,var(--bg)); margin:0; box-sizing:border-box }
+.gp-active { --key:var(--hot) }
+.gp-seen,.gp-dash { --key:var(--gp-blue) }
+.gp-chosen,.gp-line { --key:var(--green) }
+.gp-removed { --key:var(--dim) }
+.gp-warning { --key:var(--gp-red) }
+.gp-blocks { --key:var(--gp-blue) }
+#lab .graph-stage .gp-legend .gp-blocks::before { border-color:var(--green) var(--gp-blue) var(--hot) var(--gp-red) }
+#lab .graph-stage .gp-legend :is(.gp-line,.gp-removed,.gp-dash)::before { width:19px; height:0; border:0; border-top:3px solid var(--key); border-radius:0 }
+#lab .graph-stage .gp-legend :is(.gp-removed,.gp-dash)::before { border-top-style:dashed }
+.graph-stage[data-graph] .graph-canvas { padding-block:8px 13px }
+.graph-stage[data-graph] .graph-canvas .gv .gp-value { font:650 16px system-ui,sans-serif; fill:var(--title); paint-order:stroke; stroke:var(--bg); stroke-width:5px; stroke-linejoin:round }
+.graph-stage[data-graph] .graph-canvas .gv .group-ring { fill:none; stroke:hsl(var(--gp-hue) 62% var(--gp-level)); stroke-width:3px; pointer-events:none }
+.graph-stage[data-graph] .graph-canvas .seen,.graph-stage[data-graph] .graph-canvas .candidate { --stroke:var(--gp-blue); --surface:var(--gp-tint) }
+.graph-stage[data-graph] .graph-canvas .warning { --stroke:var(--gp-red); --surface:color-mix(in srgb,var(--gp-red) 12%,var(--bg)) }
+.graph-stage[data-graph] .graph-canvas .removed { --stroke:var(--dim); --surface:var(--panel) }
+.graph-stage[data-graph] .ge.removed { opacity:.53 }
+.graph-stage[data-graph] .ge.removed .edge-line { stroke-dasharray:4 8 }
+.graph-stage[data-graph] .ge.candidate .edge-line,.graph-stage[data-graph] .gp-jump { stroke:var(--gp-blue); stroke-dasharray:8 5; stroke-width:3; fill:none }
+.graph-stage[data-graph] .ge.warning .edge-line { stroke-width:5 }
+.graph-stage[data-graph] .gv.active circle:first-child { filter:drop-shadow(0 0 5px color-mix(in srgb,var(--hot) 32%,transparent)) }
+.graph-stage[data-graph] .gp-phase { color:var(--title); font-size:14px; font-weight:650; padding:5px 7px; background:var(--tint); color:var(--green); border-left:3px solid var(--green) }
+.graph-stage[data-graph] .graph-readout { background:var(--bg); padding-top:0 }
+.graph-stage[data-graph] .graph-readout>strong { display:block; color:var(--green); margin-block:5px }
+.graph-stage[data-graph] .graph-list { margin:6px 0; font-size:13px }
+.graph-stage[data-graph] .graph-list span { font-size:13px; color:var(--gp-blue); background:var(--gp-tint) }
+.graph-stage[data-graph] .graph-list span.gp-group { border-left:4px solid hsl(var(--gp-hue) 62% var(--gp-level)); color:var(--title); background:var(--panel) }
+.graph-stage[data-graph] .graph-list .stale { text-decoration:line-through; color:var(--muted); background:var(--panel) }
+.graph-stage[data-graph] .graph-list .current { background:var(--hotbg); color:var(--hot); box-shadow:inset 0 0 0 1px var(--hot) }
+.graph-stage[data-graph] .graph-list .waiting { background:var(--panel); color:var(--ink) }
+.graph-stage[data-graph] .graph-list .picked { background:var(--mint); color:var(--green) }
+.graph-stage[data-graph] .gp-formula { font:14px/1.6 monospace; color:var(--ink); padding:5px 7px; background:var(--panel); margin-block:6px; border-radius:7px; overflow-wrap:anywhere }
+#lab .graph-stage .graph-table td.gp-read { box-shadow:inset 0 0 0 2px var(--gp-blue); color:var(--gp-blue); background:var(--gp-tint) }
+#lab .graph-stage .graph-table td.examined { box-shadow:inset 0 0 0 2px var(--hot) }
+#lab .graph-stage .graph-table th.gp-current { color:var(--hot); background:var(--hotbg) }
+#lab .graph-stage .graph-table td.gp-current:not(.updated) { background:color-mix(in srgb,var(--hotbg) 56%,var(--bg)) }
+#lab .graph-stage .graph-table :is(th,td) { font-variant-numeric:tabular-nums }
+#lab .graph-stage .graph-table th:first-child { position:sticky; left:0; z-index:1 }
+@media(max-width:600px){
+  #lab .graph-stage .gp-legend { gap:4px 10px; font-size:12px }
+  .graph-stage[data-graph] .graph-canvas .gv .gp-value { font-size:19px }
+  .graph-stage[data-graph] .graph-canvas .gv text:not(.node-role,.gp-value) { font-size:23px }
+}

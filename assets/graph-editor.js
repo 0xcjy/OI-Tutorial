@@ -10,6 +10,20 @@
     const marked=({bfs:[0,1],dfs:[0,3,7],dijkstra:[1,2,5,8],prim:[1,2,5,6,8],kruskal:[2,6,1],floyd:[0,5],scc:[2,3,6],lca:[2,3], 'bellman-ford':[0,3], 'topological-sort':[1,4,8]})[id];
     return `<svg viewBox="0 0 640 360" style="height:111px" aria-hidden="true">${edges.map(([a,b],i)=>`<path d="M${pts[a-1]} L${pts[b-1]}" stroke="currentColor" stroke-width="${marked.includes(i)?10:5}" opacity="${marked.includes(i)?1:.28}"/>`).join('')}${pts.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="26" stroke="currentColor" stroke-width="6" fill="${i===0?'currentColor':'var(--bg)'}"/>`).join('')}</svg>`;
   }
+  // 图例按算法选取，同一颜色在当前演示内只表达一种状态。
+  const guide={
+    bfs:['按层扩展','队列中','邻边已扫完','发现边','层号从 0 起。边的权值不参与 BFS。'],
+    dfs:['递归探索','调用栈中','已退出','搜索树边','点下方为访问次序。回溯时光点沿原树边返回调用者。'],
+    'topological-sort':['消除依赖','零入度队列','已输出','已移除依赖','点下方为剩余入度。队列为空时，未输出的点可能在环上，也可能仅受环阻塞。'],
+    scc:['分解强连通分量','分量栈中','已归组','DFS 树边','点下方为 dfn / low。递归返回时结点可能仍在分量栈内，C 表示已弹出的分量编号。'],
+    lca:['倍增求祖先','递归栈中','子树已完成','父子边','点下方为深度。虚线连接试跳的两端，实线高亮最终路径。'],
+    dijkstra:['确定最短距离','距离暂定','距离已定','前驱边','点下方为暂定距离，堆中划线的记录已经过期。'],
+    'bellman-ford':['逐轮松弛','本轮更新','最终可达','前驱边','点下方为距离。每轮按输入顺序处理，后面的边可以立即使用新距离。'],
+    floyd:['枚举中转点','本轮中转点','已枚举中转点','最短路径','矩阵的行是起点，列是终点。蓝框为两段距离，橙框为被比较的距离。'],
+    kruskal:['按权值选边','不同连通块','生成树完成','已选边','同一编号的点已连通。虚线表示会成环而被跳过的边。'],
+    prim:['逐点扩展生成树','可接入','已入树','已选边','点下方为单条接入边的权值。蓝色虚线标记树外各点当前最轻的接入边。']
+  };
+  function groupStyle(k){return `--gp-hue:${(k*137+34)%360}`;}
   function create({item,root,get,esc,move,pause,settle,load}) {
     const id=item.id, isTree=id==='lca', mst=['prim','kruskal'].includes(id);
     const fixed=isTree||mst||['topological-sort','scc'].includes(id);
@@ -32,8 +46,15 @@
     const visual=get('#lab-visual');
     get('.lab-scroll').setAttribute('aria-label','图形编辑器与算法执行状态');
     visual.innerHTML=`<div class="graph-tools">${Object.entries(modes).map(([k,v])=>`<button data-mode="${k}">${v}</button>`).join('')}${weighted?`<label>权值 <input type="number" min="${minW}" max="99" value="1" aria-label="边权"></label><button data-g="apply" hidden>确认</button>`:''}</div><div class="graph-tip" role="status"></div><div class="graph-canvas"><svg viewBox="0 0 640 360" aria-label="点击编辑图，拖动顶点改变布局" role="group"></svg></div><div class="graph-readout"></div>`;
-    get('.lab-legend').innerHTML='<span>当前访问</span><span>已处理 / 选中</span><span>待访问</span>';
-    get('.lab-help p:last-child').textContent='编辑顶点、边或参数后从头演示。只移动顶点会保留进度。橙色光点沿本步检查的边前进，蓝色虚线表示当前算法中的跳转。表格中的 ∞ 表示暂不可达。';
+    const embedded=!!root.closest('.ds-editor') || !item.graph;
+    const legend=get('.lab-legend'), [phase,seenLabel,doneLabel,edgeLabel,help]=guide[id];
+    if(!embedded){
+      get('.lab-stage').dataset.graph=id;
+      get('.graph-canvas').before(legend);
+      legend.insertAdjacentHTML('afterend','<div class="gp-phase"></div>');
+      legend.classList.add('gp-legend');
+    }else legend.hidden=true;
+    get('.lab-help p:last-child').textContent=`${help} 修改图结构或参数会重新开始，拖动顶点保留进度。∞ 表示暂不可达。`;
     get('.lab-player').after(get('.lab-note'));
     const svg=get('.graph-canvas svg'), text=get('.graph-data textarea'), alert=get('#graph-input [role=alert]');
     const pick=name=>get(`#graph-input [name=${name}]`),btn=k=>get(`[data-g=${k}]`);
@@ -155,49 +176,107 @@
       const p=trim(x,y,23),q=trim(a,b,g.directed?29:23);
       return {d:`M${p} Q${mid} ${q}`,x:(p[0]+2*mid[0]+q[0])/4,y:(p[1]+2*mid[1]+q[1])/4};
     }
+    function badge(f,u) {
+      if(!f.rows||embedded)return '';
+      const at=k=>f.rows[k]?.[u-1];
+      switch(id){
+        case 'scc':return at('id')?`C${at('id')}`:at('dfn')?`${at('dfn')} / ${at('low')}`:'';
+        case 'bfs':return at('dis')>=0?`第 ${at('dis')} 层`:'';
+        case 'dfs':return at('访问次序')?`#${at('访问次序')}`:'';
+        case 'topological-sort':return at('输出次序')?`第 ${at('输出次序')} 位`:`入 ${at('deg')}`;
+        case 'lca':return at('dep')>=0?`深 ${at('dep')}`:'';
+        case 'kruskal':return `组 ${at('代表')}`;
+        case 'prim':return u===g.s?'起点':format(at('dis'));
+        default:return format(at('dis'));
+      }
+    }
+    function links(path=[]) {
+      return path.slice(1).map((v,i)=>g.edges.findIndex(([a,b])=>(a===path[i]&&b===v)||(!g.directed&&a===v&&b===path[i]))).filter(i=>i>=0);
+    }
+    function branches(f){
+      const branch=u=>{
+        const path=[u];
+        while(u!==f.result&&path.length<=g.n){u=f.rows['1 步祖先'][u-1];path.push(u);}
+        return path;
+      };
+      return [...branch(g.s),...branch(g.t).reverse().slice(1)];
+    }
     function paint(f,anim,reverse=false) {
       const chosen=new Set(f.chosen), visited=new Set(f.visited), done=new Set(f.done);
-      const defs=['neutral','chosen','active'].map(k=>`<marker id="arrow-${k}" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path class="${k}" d="M0 0L10 5 0 10Z"/></marker>`).join('');
+      const topological=id==='topological-sort', final=f.action==='end';
+      const group=f.rows?.id||f.rows?.代表||[];
+      const via=new Set(links(f.viaPath)), bad=new Set(links(f.cycle));
+      const active=new Set([first,f.u,f.v]);
+      if(id==='floyd'&&f.vars.k){active.delete(f.vars.k);visited.add(f.vars.k);}
+      if(id==='dijkstra'||id==='prim')f.rows?.dis.forEach((d,i)=>{if(Number.isFinite(d))visited.add(i+1);});
+      if(topological){f.list?.forEach(u=>visited.add(u));f.rows?.['输出次序'].forEach((rank,i)=>{if(rank)done.add(i+1);});}
+      if(!embedded){
+        const items=[['active','当前操作'],['seen',seenLabel],['chosen',doneLabel],['line',f.path?.length?'答案路径':edgeLabel]];
+        if(id==='scc')items.push(['blocks','访问序 / low 或分量编号']);
+        if(id==='kruskal')items[1]=['blocks','组号区分连通块'];
+        if(id==='prim')items.push(['dash','候选接入边']);
+        if(id==='kruskal')items.push(['removed','跳过成环边']);
+        if(id==='lca')items.push(['dash','试跳 / 上移']);
+        if(id==='floyd')items.push(['dash','经中转点的路径']);
+        if(topological)items[3]=['removed',edgeLabel];
+        if(f.cycle)items.push(['warning','负环']);
+        if(topological&&final&&!f.result?.length)items.push(['warning','仍被阻塞']);
+        legend.innerHTML=items.map(([style,label])=>`<span class="gp-${style}">${label}</span>`).join('');
+      }
+      const defs=['neutral','chosen','active','candidate','removed','warning'].map(k=>`<marker id="arrow-${k}" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path class="${k}" d="M0 0L10 5 0 10Z"/></marker>`).join('');
       const edges=g.edges.map(([u,v,w],i)=>{
         const both=g.directed&&g.edges.some(([a,b])=>a===v&&b===u);
         const {d,x,y}=pathFor(u,v,both?43:0);
-        const k=i===f.edge||selected===i?'active':chosen.has(i)?'chosen':'neutral';
+        const k=selected===i?'active':bad.has(i)?'warning':i===f.edge?'active':chosen.has(i)?(topological?'removed':'chosen'):
+          f.rejected?.includes(i)?'removed':via.has(i)||f.candidates?.includes(i)?'candidate':'neutral';
         return `<g data-edge="${i}" class="ge ${k}"><path class="edge-line" d="${d}" ${g.directed?`marker-end="url(#arrow-${k})"`:''}/><path d="${d}" stroke="transparent" stroke-width="18" fill="none"/>${weighted?`<rect x="${x-18}" y="${y-13}" width="36" height="26" rx="8"/><text x="${x}" y="${y+6}">${w}</text>`:''}</g>`;
       });
       const vertices=nodes().map(u=>{
-        const [x,y]=pts[u-1];
-        const k=first===u||u===f.u||u===f.v?'active':done.has(u)?'chosen':visited.has(u)?'seen':'neutral';
-        const label=[source&&g.s===u&&(isTree?'u':'起'),target&&g.t===u&&(isTree?'v':'终'),isTree&&g.root===u&&'根'].filter(Boolean).join('·');
-        return `<g data-node="${u}" class="gv ${k}" transform="translate(${x} ${y})"><circle r="22"/><text y="7">${u}</text>${label?`<text class="node-role" y="-26">${label}</text>`:''}</g>`;
+        const [x,y]=pts[u-1],groupId=group[u-1];
+        const k=f.cycle?.includes(u)||topological&&final&&!done.has(u)?'warning':active.has(u)?'active':done.has(u)?'chosen':visited.has(u)?'seen':'neutral';
+        const role=[source&&g.s===u&&(isTree?'u':'起'),target&&g.t===u&&(isTree?'v':'终'),isTree&&g.root===u&&'根',isTree&&f.result===u&&'LCA',id==='floyd'&&f.vars.k===u&&'中转',id==='prim'&&f.vars.i&&f.vars.u===u&&'暂选'].filter(Boolean).join('·');
+        const value=badge(f,u);
+        const ring=groupId?`<circle class="group-ring" r="27" style="${groupStyle(groupId)}"/>`:'';
+        return `<g data-node="${u}" class="gv ${k}" transform="translate(${x} ${y})"><circle r="22"/>${ring}<text y="7">${u}</text>${role?`<text class="node-role" y="-27">${role}</text>`:''}${value?`<text class="gp-value" y="42">${value}</text>`:''}</g>`;
       });
       svg.innerHTML=`<defs>${defs}</defs>${edges.join('')}<g class="trail"></g>${vertices.join('')}`;
-      if(!anim)return;
-      let path=svg.querySelector(`[data-edge="${anim.edge}"] .edge-line`);
-      if(id==='floyd' && anim.vars.j && anim.vars.x!==undefined){
-        const {i,j,k}=anim.vars;
-        const route=[i,k,j].filter((v,t,a)=>!t||v!==a[t-1]);
-        if(route.length>1){
-          const d=route.map((v,t)=>(t?'L':'M')+pts[v-1].join(' ')).join(' ');
-          svg.querySelector('.trail').innerHTML=`<path d="${d}" fill="none" stroke="var(--bar)" stroke-width="3" stroke-dasharray="6 5"/>`;
-          path=svg.querySelector('.trail path');
-        }
-      }
-      if(!path && id!=='floyd' && anim.u && anim.v && anim.u!==anim.v && pts[anim.u-1]&&pts[anim.v-1]){
-        svg.querySelector('.trail').innerHTML=`<path d="${pathFor(anim.u,anim.v,28).d}" fill="none" stroke="var(--bar)" stroke-width="3" stroke-dasharray="6 5"/>`;
-        path=svg.querySelector('.trail path');
-      }
-      if(path){
-        const backwards=Boolean(g.edges[anim.edge] && g.edges[anim.edge][1]===anim.u)!==reverse;
+      const track=svg.querySelector('.trail');
+      const arrow=(path,backwards)=>{
         const len=path.getTotalLength();
-        const track=svg.querySelector('.trail');
         track.insertAdjacentHTML('beforeend',`<path class="trace-edge" d="${path.getAttribute('d')}" pathLength="1"/><circle class="trace-dot" r="7"/>`);
-        move(track.querySelector('.trace-edge'),[{strokeDashoffset:backwards?-1:1,opacity:1},{strokeDashoffset:0,opacity:.9},{strokeDashoffset:0,opacity:0}],.95);
-        move(track.querySelector('.trace-dot'),Array.from({length:25},(_,i)=>{
+        const dot=track.lastElementChild;
+        move(dot.previousElementSibling,[{strokeDashoffset:backwards?-1:1,opacity:1},{strokeDashoffset:0,opacity:.9},{strokeDashoffset:0,opacity:0}],.95);
+        move(dot,Array.from({length:25},(_,i)=>{
           const p=path.getPointAtLength(len*(backwards?1-i/24:i/24));
           return {transform:`translate(${p.x}px,${p.y}px)`,opacity:i===24?0:1};
         }),.85);
+      };
+      const jumps=f.jumps||f.probes||(f.event==='table'?[[f.u,f.v]]:[]);
+      for(const [u,v] of jumps)if(u!==v){
+        track.insertAdjacentHTML('beforeend',`<path d="${pathFor(u,v,38).d}" class="gp-jump" marker-end="url(#arrow-candidate)"/>`);
+        if(anim&&!reverse)arrow(track.lastElementChild,false);
       }
-      const el=svg.querySelector(`[data-node="${anim.v||anim.u}"] circle`);
+      if(!anim)return;
+      if(reverse)for(const [u,v] of anim.jumps||[])if(u!==v){
+        track.insertAdjacentHTML('beforeend',`<path d="${pathFor(u,v,38).d}" stroke="none" fill="none"/>`);arrow(track.lastElementChild,true);
+      }
+      const path=svg.querySelector(`[data-edge="${anim.edge}"] .edge-line`);
+      if(path){
+        const from=anim.returning?anim.v:anim.u;
+        arrow(path,(g.edges[anim.edge][1]===from)!==reverse);
+      }else if(anim.viaPath?.length>1){
+        // 沿实际路径移动，双向弧也沿图中那一条曲线行进。
+        let d='';
+        links(anim.viaPath).forEach((e,i)=>{
+          const [u,v]=g.edges[e],bend=g.directed&&g.edges.some(([a,b])=>a===v&&b===u)?43:0;
+          const [x,y]=pts[u-1],[a,b]=pts[v-1],len=Math.hypot(a-x,b-y)||1;
+          const end=pts[anim.viaPath[i+1]-1];
+          d+=`${i?'':'M'+pts[anim.viaPath[0]-1]} Q${(x+a)/2-(b-y)*bend/len},${(y+b)/2+(a-x)*bend/len} ${end} `;
+        });
+        if(d){track.insertAdjacentHTML('beforeend',`<path d="${d}" fill="none"/>`);arrow(track.lastElementChild,reverse);}
+      }
+      const dest=Boolean(anim.returning)!==reverse?anim.u:anim.v||anim.u;
+      const el=svg.querySelector(`[data-node="${dest}"] circle`);
       if(el)move(el,[{transform:'scale(1)'},{transform:'scale(1.18)'},{transform:'scale(1)'}],.45,path?.55:0);
     }
     // 用满足距离等式的边还原一条最短路。标记已访问点，零权环也不会造成回溯循环。
@@ -223,6 +302,7 @@
       return {chosen,path:path.reverse()};
     }
     function draw(f,prev,reverse) {
+      if(isTree&&f.action==='end'&&f.result){const path=branches(f);f={...f,path,chosen:links(path)};}
       if (f.action==='end' && target && !isTree && f.result!=null) f={...f,...shortest(f)};
       else if (f.rows?.fa && ['dijkstra','bellman-ford'].includes(id)) {
         const fa=f.rows.fa;
@@ -232,13 +312,87 @@
       const panel=get('.graph-readout');
       const rows=f.matrix?Object.fromEntries(f.matrix.map((row,i)=>[i+1,row])):f.rows||{};
       const old=prev?.matrix?Object.fromEntries(prev.matrix.map((row,i)=>[i+1,row])):prev?.rows||{};
-      const table=Object.entries(rows).map(([key,row])=>`<tr><th>${esc(key)}</th>${row.map((v,i)=>`<td class="${old[key]&&old[key][i]!==v?'updated':f.matrix&&+key===f.vars.i&&i+1===f.vars.j?'examined':''}">${format(v)}</td>`).join('')}</tr>`).join('');
-      const seq=f.list?`<div class="graph-list"><strong>${esc(f.label||'序列')}</strong>${f.list.map(v=>`<span>${format(v)}</span>`).join('')||'空'}</div>`:'';
-      let result='';
+      if(embedded){panel.replaceChildren();return;}
+      const {i,j,k}=f.vars;
+      const lcaRow=isTree&&j!=null?`${1<<j} 步祖先`:'';
+      const sources=new Set((f.jumps||f.probes||[]).map(pair=>pair[0]));
+      if(!sources.size)sources.add(f.u);
+      function cell(key,v,col){
+        const changed=old[key]&&old[key][col-1]!==v;
+        const pair=f.matrix&&+key===i&&col===j;
+        const via=f.matrix&&((+key===i&&col===k)||(+key===k&&col===j));
+        const read=via||key===lcaRow&&sources.has(col);
+        const focused=!f.matrix&&(col===f.u||col===f.v);
+        return `<td data-col="${col}" class="${changed?'updated ':''}${pair?'examined':read?'gp-read':focused?'gp-current':''}">${format(v)}</td>`;
+      }
+      const table=Object.entries(rows).map(([key,row])=>`<tr><th>${esc(key)}</th>${row.map((v,i)=>cell(key,v,i+1)).join('')}</tr>`).join('');
+      const groups=(list,prefix)=>{
+        const parts=new Map();
+        list.forEach((val,i)=>{if(!val)return;if(!parts.has(val))parts.set(val,[]);parts.get(val).push(i+1);});
+        return [...parts].map(([v,points])=>`<span class="gp-group" style="${groupStyle(v)}">${prefix}${v} · ${points.join('、')}</span>`).join('');
+      };
+      const strip=(name,content,extra='')=>`<div class="graph-list ${extra}"><strong>${esc(name)}</strong>${content||'空'}</div>`;
+      const chips=values=>values.map(v=>`<span>${format(v)}</span>`).join('');
+      let detail='',result='',stage=phase;
       if(f.action==='end'&&target&&!isTree&&f.result!=null){const d=f.matrix?f.matrix[g.s-1][g.t-1]:f.result[g.t-1];result=`<strong>${f.path.length?f.path.join(' → '):g.s+' → '+g.t}　${d===Infinity||d===-1&&id==='bfs'?'不可达':'最短距离 '+format(d)}</strong>`;}
-      panel.innerHTML=result+seq+(table?`<div class="graph-table"><table><thead><tr><th>${f.matrix?'起 / 终':'点号'}</th>${nodes().map(u=>`<th>${u}</th>`).join('')}</tr></thead><tbody>${table}</tbody></table></div>`:'');
+      if(id==='bfs'){
+        const dis=f.rows?.dis||[];
+        if(f.u&&dis[f.u-1]>=0)stage=`第 ${dis[f.u-1]} 层 · 从 ${f.u} 扩展`;
+        const layers=[...new Set(dis.filter(v=>v>=0))].sort((a,b)=>a-b);
+        detail=strip('按层分组',layers.map(d=>`<span>第 ${d} 层 · ${nodes().filter(u=>dis[u-1]===d).join('、')}</span>`).join(''));
+      }else if(id==='dfs'){
+        stage=`${f.returning?'回溯':'深度优先'} · 当前 ${f.list?.length||0} 层`;
+        detail=strip('进入顺序',chips(f.visited||[]));
+      }else if(id==='topological-sort'){
+        const seq=f.rows?.['输出次序']||[];
+        const ordered=nodes().filter(u=>seq[u-1]).sort((a,b)=>seq[a-1]-seq[b-1]);
+        stage=['init','count'].includes(f.event)?'统计入度':`已输出 ${ordered.length} / ${g.n} 个点`;
+        detail=strip('拓扑序',chips(ordered));
+        if(f.event==='cycle')detail+=strip('未输出的点（不一定全在环上）',chips(nodes().filter(u=>!seq[u-1])));
+      }else if(id==='scc'){
+        stage=`访问序 / low · 已归组 ${f.done?.length||0} 个点`;
+        detail=strip('递归栈',chips(f.calls||[]))+strip('按分量编号归组',groups(f.rows?.id||[],'C'));
+      }else if(isTree){
+        stage=f.vars.x!=null&&f.event!=='init'?`祖先查询${lcaRow?' · '+lcaRow:''}`:'预处理 · 填写倍增表';
+        if(f.path)detail=strip(`路径 · LCA = ${f.result}`,chips(f.path));
+      }else if(mst){
+        stage=`选入 ${f.chosen?.length||0} / ${Math.max(0,g.n-1)} 条边 · 权值和 ${f.vars.ans??0}`;
+        if(id==='kruskal')detail=strip('并查集',groups(f.rows?.代表||[],'组'));
+        else detail=strip('候选接入边',(f.candidates||[]).map(idx=>{const [a,b,w]=g.edges[idx];return `<span>${a}–${b} (${w})</span>`;}).join(''));
+      }else if(id==='floyd'&&k){
+        stage=`中转点 ${k} / ${g.n}${j?' · 比较 '+i+' → '+j:''}`;
+      }else if(id==='bellman-ford'&&k){
+        stage=`第 ${k} / ${g.n} 轮 · ${k===g.n?'检测负环':'尝试松弛'}`;
+        if(f.cycle?.length)detail=strip('可达负环',esc(f.cycle.join(' → ')));
+      }else if(id==='dijkstra')stage=`距离确定 ${f.done?.length||0} / ${g.n} · 堆中 ${f.list?.length||0} 项`;
+      if(f.relax){
+        const {old,candidate,left,right}=f.relax;
+        const expression=f.matrix?`${format(left)} + (${format(right)}) = `:'';
+        detail+=`<div class="gp-formula">${f.matrix?`d[${i}][${j}]`:`dis[${f.v}]`} · 原值 ${format(old)}　候选 ${expression}${format(candidate)}　<b>${candidate<old?'更小':'不更小'}</b></div>`;
+      }
+      const seq=f.list?strip(f.label||'序列',f.list.map((v,i)=>{
+        const index=f.order?.[i];
+        const style=f.queue?.[i]?.stale?'stale':index==null?'':index===f.edge?'current':f.rejected?.includes(index)?'stale':f.chosen?.includes(index)?'picked':'waiting';
+        return `<span class="${style}">${format(v)}</span>`;
+      }).join(''),'gp-seq'):'';
+      const prevTop=panel.querySelector('.graph-table')?.scrollTop||0;
+      const prevLeft=panel.querySelector('.graph-table')?.scrollLeft||0;
+      const step=get('.gp-phase');
+      step.textContent=!g.n?'添加顶点以开始演示':f.action==='end'?`完成 · ${stage}`:stage;
+      panel.innerHTML=result+seq+detail+(table?`<div class="graph-table"><table><thead><tr><th>${f.matrix?'起 / 终':'点号'}</th>${nodes().map(u=>`<th class="${u===f.u||u===f.v?'gp-current':''}">${u}</th>`).join('')}</tr></thead><tbody>${table}</tbody></table></div>`:'');
+      const scroller=panel.querySelector('.graph-table');
+      if(scroller){scroller.scrollLeft=prevLeft;scroller.scrollTop=prevTop;}
+      const reveal=el=>{
+        if(!el)return;
+        const box=el.closest('.graph-table,.gp-seq');
+        const a=box.getBoundingClientRect(),b=el.getBoundingClientRect();
+        if(b.right>a.right||b.left<a.left)box.scrollLeft+=b.left-a.left-(a.width-b.width)/2;
+        if(b.bottom>a.bottom||b.top<a.top)box.scrollTop+=b.top-a.top-(a.height-b.height)/2;
+      };
+      reveal(panel.querySelector('.gp-seq .current'));
+      reveal(panel.querySelector('td.examined')||panel.querySelector('td.updated')||panel.querySelector('td.gp-read'));
       panel.querySelectorAll('.updated').forEach(el=>move(el,[{background:'var(--hotbg)',transform:'translateY(-3px)'},{background:'var(--mint)',transform:'none'}]));
-      if(prev&&f.list)panel.querySelectorAll('.graph-list span').forEach((el,i)=>{
+      if(prev&&f.list)panel.querySelectorAll('.gp-seq span').forEach((el,i)=>{
         if(prev.list?.[i]!==f.list[i])move(el,[{opacity:.15,transform:'translateX(15px)'},{opacity:1,transform:'none'}]);
       });
     }

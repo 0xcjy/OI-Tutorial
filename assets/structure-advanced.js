@@ -154,25 +154,26 @@ int query(string op, int x) {
       const sz=u=>u?.size||0, pull=u=>{u.size=sz(u.c[0])+sz(u.c[1])+u.cnt;};
       function fix(u) {while(u){pull(u);u=u.p;}}
       function link(p,d,u){if(p)p.c[d]=u;else root=u;if(u)u.p=p;}
-      function show(k,text,on=[],vars={},action='step',result) {
+      function show(k,text,on=[],vars={},action='step',result,rotation) {
         const nodes=[],edges=[];
         for (const u of pool) {
           nodes.push({id:u.id,label:String(u.x),sub:`×${u.cnt}  sz:${u.size}`,...(!splay&&{tag:`优先级 ${u.pri}`})});
           u.c.forEach((v,j)=>{if(v)edges.push([u.id,v.id,j?'右':'左']);});
         }
-        emit({op,line:line(k),text,vars,nodes,edges,active:on.filter(Boolean).map(u=>u.id),action,key:action==='swap'||action==='end'||k==='new',...(result!==undefined&&{result:String(result)}),title:halves?'左树 ≤ 分界值，右树 > 分界值':splay?'Splay 伸展树':'Treap 小根堆'});
+        emit({op,line:line(k),phase:k,rotation,text,vars,nodes,edges,active:on.filter(Boolean).map(u=>u.id),action,key:action==='swap'||action==='end'||k==='new',...(result!==undefined&&{result:String(result)}),title:halves?'左树 ≤ 分界值，右树 > 分界值':splay?'Splay 伸展树':'Treap 小根堆'});
       }
-      function rot(u,kind,msg){
+      function rot(u,kind,msg,target=u){
         const p=u.p,z=p.p,d=+(p.c[1]===u);
-        show(kind,`${msg}，${u.x} 将升到 ${p.x} 的位置。`,[u,p],{x:u.x,y:p.x},'compare');
+        const rotation={up:u.id,down:p.id,above:z?.id,branch:u.c[1-d]?.id,target:target.id,left:Boolean(d),msg};
+        show(kind,`${msg}，${u.x} 将升到 ${p.x} 的位置。`,[u,p],{x:u.x,y:p.x},'compare',undefined,rotation);
         link(z,+(z?.c[1]===p),u);link(p,d,u.c[1-d]);link(u,1-d,p);pull(p);pull(u);
-        show('rotate',`${d?'左':'右'}旋后，${p.x} 成为 ${u.x} 的${d?'左':'右'}孩子，更新两个子树大小。`,[u,p],{x:u.x,y:p.x},'swap');
+        show('rotate',`${d?'左':'右'}旋后，${p.x} 成为 ${u.x} 的${d?'左':'右'}孩子，更新两个子树大小。`,[u,p],{x:u.x,y:p.x},'swap',undefined,rotation);
       }
       function adjust(u){
         while(u?.p){
           if (!splay){if(u.pri>=u.p.pri)break;rot(u,'up','孩子的优先级数值更小');continue;}
           const p=u.p,z=p.p;
-          if(z){const same=(z.c[1]===p)===(p.c[1]===u);rot(same?p:u,'double',same?'Zig-Zig 同向，先转父亲':'Zig-Zag 异向，先转当前点');}
+          if(z){const same=(z.c[1]===p)===(p.c[1]===u);rot(same?p:u,'double',same?'Zig-Zig 同向，先转父亲':'Zig-Zag 异向，先转当前点',u);}
           rot(u,'single',z?'完成双旋的第二步':'Zig 单旋');
         }
       }
@@ -281,7 +282,7 @@ int kth(int a, int b, int l, int r, int k) {
 int diff(int a, int b) {
 @diff   return sum[rt[b]] - sum[rt[a]];
 }`);
-  const persistent={code:pc.code,initial:'5 2 6 2',sample:'append 4\ncompare 2 5\nkth 2 5 3',commands:['append x','compare a b','kth l r k'],run(initial,ops,emit){
+  const persistent={code:pc.code,initial:'5 2 7 3 2 8 1 6',sample:'compare 1 7\nkth 2 7 3',commands:['append x','compare a b','kth l r k'],run(initial,ops,emit){
     const data=parts(initial).map(x=>integer(x,-99,99)),plan=[];
     const all=data.slice();
     instructions(ops,persistent.commands,(i,c,args)=>{
@@ -290,13 +291,13 @@ int diff(int a, int b) {
     });
     check(all.length<=20,'初始和追加的数据合计最多 20 个。');
     const keys=[...new Set(all)].sort((a,b)=>a-b),versions=[null],a=[];
-    let op=0,uid=0,old=0,now=0;
+    let op=0,uid=0,old=0,now=0,mode='build',startId=0,rank=0;
     const count=u=>u?.sum||0;
     function view(t,on,other){
       const nodes=[],edges=[];
       function visit(u){
         if(!u)return;
-        nodes.push({id:u.id,label:u.l===u.r?String(keys[u.l]):`[${keys[u.l]},${keys[u.r]}]`,sub:`计数 ${u.sum}`,tag:`#${u.id}${other.has(u.id)?' 共享':''}`});
+        nodes.push({id:u.id,lo:u.l,hi:u.r,count:u.sum,label:u.l===u.r?String(keys[u.l]):`[${keys[u.l]},${keys[u.r]}]`,sub:`计数 ${u.sum}`,tag:`#${u.id}${other.has(u.id)?' 共享':''}`});
         for(const v of u.c)if(v){edges.push([u.id,v.id]);visit(v);}
       }
       visit(versions[t]);return {nodes,edges,active:on?[on.id]:[],title:`版本 ${t} · 前 ${t} 项`};
@@ -305,15 +306,19 @@ int diff(int a, int b) {
       const before=view(old,p,new Set()),after=view(now,u,new Set(before.nodes.map(x=>x.id)));
       const shared=new Set(after.nodes.map(x=>x.id));
       for(const node of before.nodes)if(shared.has(node.id))node.tag+=' 共享';
-      emit({...before,second:after,line:pc.line(key),op,text,vars,action,rows:{序列:a,离散权值:keys},key:key==='cnt'||action==='end'||key==='copy',...(result!=null&&{result:String(result)})});
+      const focus=u||p;
+      const pst={mode,rank,phase:key,old,now,total:uid,added:uid-startId,all,
+        lo:focus?.l,hi:focus?.r,oldCount:count(p),newCount:count(u),
+        leftOld:count(p?.c[0]),leftNew:count(u?.c[0])};
+      emit({...before,second:after,pst,line:pc.line(key),op,text,vars,action,rows:{序列:a,离散权值:keys},key:key==='cnt'||action==='end'||key==='copy',...(result!=null&&{result:String(result)})});
     }
     function append(x){
-      a.push(x);old=a.length-1;now=a.length;const idx=keys.indexOf(x);
+      mode='build';startId=uid;a.push(x);old=a.length-1;now=a.length;const idx=keys.indexOf(x);
       function add(p,l,r,parent,d){
         const u={l,r,id:++uid,sum:count(p),c:p?p.c.slice():[null,null]};
         if(parent)parent.c[d]=u;else versions[now]=u;
         show('copy',`插入 ${x}，${p?'复制 #'+p.id:'从空树创建'}得到 #${u.id}，未修改的孩子仍与旧版本共享。`,p,u,{x,l:l+1,r:r+1},'write');
-        ++u.sum;show('inc',`新结点的计数增加到 ${u.sum}。`,p,u,{x},'write');
+        ++u.sum;show('inc',`新结点的计数增加到 ${u.sum}。${l===r?'到达叶子，V'+now+' 构建完成，旧版本保持不变。':''}`,p,u,{x},'write');
         if(l===r)return;
         const m=(l+r)>>1,right=+(idx>m);
         show(right?'right':'go',`${x} ${right?'>':'≤'} ${keys[m]}，只更新${right?'右':'左'}子树。`,p,u,{x,m:m+1},'compare');
@@ -327,16 +332,17 @@ int diff(int a, int b) {
       if(c==='append'){
         append(+args[0]);show('inc',`新版本 ${now} 包含 ${now} 项。`,null,versions[now],{},'end',now);
       }else if(c==='compare'){
-        [old,now]=args.map(x=>integer(x,0,n,'版本号'));
+        mode='history';[old,now]=args.map(x=>integer(x,0,n,'版本号'));
         show('diff',`相同编号表示同一个结点。版本 ${now} 减版本 ${old} 的总计数差为 ${now-old}。`,versions[old],versions[now],{a:old,b:now},'end',now-old);
       }else{
-        check(n,'空序列不能查询。');old=integer(args[0],1,n,'左端点')-1;now=integer(args[1],old+1,n,'右端点');
+        mode='query';check(n,'空序列不能查询。');old=integer(args[0],1,n,'左端点')-1;now=integer(args[1],old+1,n,'右端点');
         let k=integer(args[2],1,now-old,'排名'),p=versions[old],u=versions[now];
+        rank=k;
         while(u.l!==u.r){
           const c=count(u.c[0])-count(p?.c[0]);
           show('cnt',`版本 ${now} 与 ${old} 的左子树计数相减，${count(u.c[0])} − ${count(p?.c[0])} = ${c}。`,p,u,{k,c},'compare');
-          const d=+(k>c);if(d)k-=c;
-          p=p?.c[d];u=u.c[d];show(d?'next':'left',`两版本同步进入${d?'右':'左'}子树，继续找第 ${k} 小。`,p,u,{k});
+          const d=+(k>c),priorK=k;if(d)k-=c;
+          p=p?.c[d];u=u.c[d];show(d?'next':'left',`两版本同步进入${d?'右':'左'}子树，${d?`排名更新为 ${priorK} − ${c} = ${k}`:`排名仍为 ${k}`}。`,p,u,{k,priorK,c});
         }
         show('leaf',`到达叶子，原值为 ${keys[u.l]}。`,p,u,{k},'end',keys[u.l]);
       }
@@ -388,7 +394,7 @@ int build(vector<int> a) {
     const {ids,node,fa,dep,tin,anc,lca,order}=treeData(initial);
     let op=0,keys=[],a=[],st=[],links=[],kept=[],sum=0;
     function show(k,text,active=[],action='step',path=[]){
-      emit({op,line:vc.line(k),text,action,active,title:'原树 · ★ 关键点',vars:{sum},key:['sort','lca','edge','end'].includes(k),
+      emit({op,line:vc.line(k),phase:k,keys,text,action,active,title:'原树 · ★ 关键点',vars:{sum},key:['sort','lca','edge','end'].includes(k),
         nodes:ids.map(u=>({id:u,label:`${u}${keys.includes(u)?'★':''}`,sub:`tin ${tin[u]}`,tag:!keys.includes(u)&&a.includes(u)?'补入 LCA':''})),
         edges:ids.slice(1).map(u=>path.includes(u)?[fa[u],u,'',1]:[fa[u],u]),
         rows:{DFS序:order,候选:a,祖先栈:st},second:{title:'虚树 · 边长为原路径长度',active:active.filter(x=>kept.includes(x)),nodes:kept.map(u=>({id:u,label:`${u}${keys.includes(u)?'★':''}`})),edges:links},
@@ -476,7 +482,7 @@ ll subtree(int n, int u, ll x) {
   const hld={code:hc.code,initial:initialTree,sample:'add 6 8 3\nsum 5 8\nsubadd 2 -1\nsubsum 2',commands:['add u v x','sum u v','subadd u x','subsum u'],run(initial,ops,emit){
     const {n,ids,node,fa,dep,sz,son,adj,order}=treeData(initial);
     const dfn=array(n),rev=array(n),top=array(n),val=array(n),sum=array(4*n),tag=array(4*n),seg=[],edges=[],ready=new Set();
-    let op=0,tim=0,ans=0;
+    let op=0,tim=0,ans=0,pieceRange=null;
     function build(u,l,r){
       seg.push([u,l,r]);if(l===r)return;
       const m=(l+r)>>1;
@@ -484,11 +490,12 @@ ll subtree(int n, int u, ll x) {
     }
     build(1,1,n);
     function show(k,text,active=[],focus=[],vars={},action='step',result){
-      emit({op,line:hc.line(k),text,action,vars:{...vars,ans},active,key:['dfn','piece','last','sub','heavy'].includes(k)||action==='end',title:'原树 · 重边按链顶分组',
+      emit({op,line:hc.line(k),phase:k,chain:top.slice(1),pieceRange,text,action,vars:{...vars,ans},active,key:['dfn','piece','last','sub','heavy'].includes(k)||action==='end',title:'原树 · 重边按链顶分组',
         nodes:ids.map(u=>({id:u,label:String(u),sub:dfn[u]?`序 ${dfn[u]} 值 ${val[u]}`:ready.has(u)?`大小 ${sz[u]}`:'',tag:top[u]?`链顶 ${top[u]}`:''})),
         edges:ids.slice(1).map(v=>son[fa[v]]===v&&top[v]?[fa[v],v,'',top[v]]:ready.has(fa[v])&&son[fa[v]]===v?[fa[v],v,'重']:[fa[v],v]),
         rows:{DFS序:rev.slice(1).map(u=>u||'·'),点权:rev.slice(1).map(u=>u?val[u]:'·')},
-        second:{title:'线段树 · 区间按 DFS 序编号',active:focus,nodes:seg.map(([u,l,r])=>({id:u,label:`[${l},${r}]`,sub:`和 ${sum[u]}`,tag:tag[u]?`加 ${tag[u]}`:''})),edges},
+        second:{title:'线段树 · 区间按 DFS 序编号',active:focus,
+          transfers:k==='push'?focus.slice(1).map(v=>[focus[0],v,`${vars.d>0?'+':''}${vars.d}`]):[],nodes:seg.map(([u,l,r])=>({id:u,label:`[${l},${r}]`,sub:`和 ${sum[u]}`,tag:tag[u]?`加 ${tag[u]}`:''})),edges},
         ...(result!=null&&{result:String(result)})});
     }
     for(const u of order.slice().reverse()){
@@ -523,8 +530,10 @@ ll subtree(int n, int u, ll x) {
       op=i;ans=0;const sub=cmd.startsWith('sub'),x=cmd.endsWith('add')?integer(args.at(-1),-99,99,'增量'):0;
       let u=node(args[0]),v=sub?u:node(args[1]);
       function piece(k,a,b){
+        pieceRange=[a,b];
         show(k,`${sub?'子树':'链段'}映射到 DFS 序 [${a},${b}]。`,rev.slice(a,b+1),[],{u,v,a,b,x});
         ans+=range(1,1,n,a,b,x);
+        pieceRange=null;
       }
       if(sub)piece('sub',dfn[u],dfn[u]+sz[u]-1);
       else{

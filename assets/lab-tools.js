@@ -45,8 +45,8 @@
       if(!frames?.length)return;
       if(track!==frames){
         track=frames;other=null;compare.hidden=true;marks=[];
-        frames.forEach((f,i)=>{if(!i||i===frames.length-1||(item.structure?f.op!==frames[i-1].op:f.key))marks.push(i);});
-        timeline.querySelector('select').innerHTML=marks.map(i=>`<option value="${i}">${i} · ${i===0?'初始化':i===frames.length-1?'完成':item.structure?'操作 '+frames[i].op+' · ':''}${esc(frames[i].text.slice(0,24))}</option>`).join('');
+        frames.forEach((f,i)=>{if(!i||i===frames.length-1||(item.structure?f.op!==frames[i-1].op||f.pst?.now!==frames[i-1].pst?.now:f.key))marks.push(i);});
+        timeline.querySelector('select').innerHTML=marks.map(i=>`<option value="${i}">${i} · ${i===0?'初始化':i===frames.length-1?'完成':frames[i].pst?.mode==='build'?'V'+frames[i].pst.now+' · ':item.structure?'操作 '+frames[i].op+' · ':''}${esc(frames[i].text.slice(0,24))}</option>`).join('');
       }
       markAt=marks.findLastIndex(i=>i<=at);
       timeline.querySelector('select').selectedIndex=markAt;

@@ -57,7 +57,7 @@ vector<ll> dijkstra(int n, int s, const vector<vector<Edge>> &adj) {
       const {dis,fa,frame,finish}=single(g,emit), adj=Array.from({length:g.n+1},()=>[]);
       for(const e of arcs(g)) adj[e.u].push(e);
       const q=[[0,g.s]], done=[];
-      const view=()=>({visited:done,done,label:'优先队列（距离，点号）',list:q.map(([d,u])=>`(${d}, ${u})`)});
+      const view=()=>({visited:done,done,label:'优先队列（距离，点号）',list:q.map(([d,u])=>`(${d}, ${u})`),queue:q.map(([d,u])=>({u,stale:d!==dis[u]}))});
       frame(13,'start',`起点 ${g.s} 的距离为 0，先将它放入小根堆。`,{s:g.s},{u:g.s,...view()});
       while(q.length){
         const [d,u]=q.shift();
@@ -70,7 +70,7 @@ vector<ll> dijkstra(int n, int s, const vector<vector<Edge>> &adj) {
         frame(17,'step',`边权非负，点 ${u} 的最短距离确定为 ${d}。`,{u,d},{u,...view()});
         for(const e of adj[u]){
           const {v,w}=e, nd=d+w, better=nd<dis[v];
-          const state=()=>({...view(),...cursor(e)});
+          const old=dis[v], state=()=>({...view(),...cursor(e),relax:{old,candidate:nd}});
           frame(20,'compare',`检查 ${u} → ${v}，${d} + (${w}) = ${nd} ${better?'<':'≥'} ${fmt(dis[v])}，${better?'可以缩短距离':'无需更新'}。`,{u,v,w,d,'dis[v]':dis[v]},state());
           if(!better) continue;
           dis[v]=nd;fa[v]=u;
@@ -111,7 +111,7 @@ vector<ll> bellman(int n, int s, const vector<Edge> &a) {
         const view=()=>({visited:[...updated],label:'本轮距离缩短的点',list:[...updated]});
         frame(12,'step',`第 ${k} 轮，${k===g.n?'检查是否还有边能松弛':'依次检查所有方向的边'}。`,{k,ok:false},{...view(),key:true});
         for(const e of a){
-          const {u,v,w}=e, state=()=>({...cursor(e),...view()}), vars=()=>({k,u,v,w,'dis[u]':dis[u],'dis[v]':dis[v]});
+          const {u,v,w}=e, old=dis[v], candidate=dis[u]+w, state=()=>({...cursor(e),...view(),relax:{old,candidate}}), vars=()=>({k,u,v,w,'dis[u]':dis[u],'dis[v]':dis[v]});
           if(dis[u]===Infinity){
             frame(15,'compare',`尚未到达 ${u}，跳过 ${u} → ${v}。`,vars(),state());continue;
           }
@@ -119,7 +119,17 @@ vector<ll> bellman(int n, int s, const vector<Edge> &a) {
           frame(16,'compare',`检查 ${u} → ${v}，${dis[u]} + (${w}) = ${nd} ${better?'<':'≥'} ${fmt(dis[v])}。`,vars(),state());
           if(!better) continue;
           if(k===g.n){
-            frame(17,'end',`第 ${k} 轮仍可松弛，存在从 ${g.s} 可达的负环，表中数值不能作为最终距离。`,vars(),{...state(),result:null});return;
+            // 仅对副本补入这一条前驱边，沿前驱链找到可达负环。
+            const pred=fa.slice();pred[v]=u;
+            let z=v;
+            for(let i=0;i<g.n;i++)z=pred[z];
+            const cycle=[];
+            if(z){
+              let p=z;
+              do {cycle.push(p);p=pred[p];} while(p!==z);
+              cycle.push(z);cycle.reverse();
+            }
+            frame(17,'end',`第 ${k} 轮仍可松弛，存在从 ${g.s} 可达的负环，表中数值不能作为最终距离。`,vars(),{...state(),cycle,result:null});return;
           }
           dis[v]=nd;fa[v]=u;updated.add(v);
           frame(18,'write',`更新 dis[${v}] = ${nd}，后续边立即使用新距离。`,vars(),state());
@@ -153,11 +163,18 @@ vector<vector<ll>> floyd(int n, const vector<Edge> &a) {
 }`,
     run(g,params,emit) {
       const pts=points(g.n),d=pts.map(i=>pts.map(j=>i===j?0:Infinity)),done=[];
+      // 每一项只保留首跳，按需展开两段路径，负环时截断重复的点。
+      const next=pts.map(()=>Array(g.n).fill(0));
+      const route=(u,v)=>{
+        const path=[u];
+        while(u!==v){u=next[u-1][v-1];if(!u||path.includes(u))return [];path.push(u);}
+        return path;
+      };
       const frame=(line,action,text,vars,more={})=>emit({line,action,text,vars,matrix:d,done,...more});
       frame(9,'start','点到自己的距离为 0，其他位置先填 ∞。',{n:g.n});
       for(const e of arcs(g)){
         const {u,v,w}=e,better=w<d[u-1][v-1];
-        if(better)d[u-1][v-1]=w;
+        if(better){d[u-1][v-1]=w;next[u-1][v-1]=v;}
         frame(11,better?'write':'compare',`读入 ${u} → ${v}，${better?'写入边权 '+w:'保留已有的较小或相等距离'}。`,{u,v,w},cursor(e));
       }
       for(const k of pts){
@@ -170,8 +187,11 @@ vector<vector<ll>> floyd(int n, const vector<Edge> &a) {
             const state={u:i,v:j};
             if(via[j-1]===Infinity){frame(16,'compare',`${k} 无法到达 ${j}，跳过这一项。`,{k,i,j},state);continue;}
             const x=row[k-1]+via[j-1],prev=row[j-1];
+            const first=route(i,k),second=route(k,j);
+            state.viaPath=first.length&&second.length?[...first,...second.slice(1)]:[];
+            state.relax={old:prev,candidate:x,left:row[k-1],right:via[j-1]};
             frame(18,'compare',`${i} → ${k} → ${j} 的距离为 ${row[k-1]} + (${via[j-1]}) = ${x}，${x<prev?'小于':'不小于'}原距离 ${fmt(prev)}。`,{k,i,j,x},state);
-            if(x<prev){row[j-1]=x;frame(18,'write',`更新第 ${i} 行、第 ${j} 列，距离改为 ${x}。`,{k,i,j,x},state);}
+            if(x<prev){row[j-1]=x;next[i-1][j-1]=next[i-1][k-1]||next[k-1][j-1];frame(18,'write',`更新第 ${i} 行、第 ${j} 列，距离改为 ${x}。`,{k,i,j,x},state);}
           }
         }
         if(via[k-1]<0){frame(21,'end',`点 ${k} 回到自己的距离小于 0，图中存在负环。`,{k},{u:k,result:null});return;}
@@ -203,16 +223,17 @@ bool kruskal(int n, vector<Edge> a, ll &ans) {
   return cnt == n - 1;
 }`,
     run(g,params,emit) {
-      const pts=points(g.n),fa=[0,...pts],chosen=[],order=g.edges.map(([u,v,w],edge)=>({u,v,w,edge}));
+      const pts=points(g.n),fa=[0,...pts],chosen=[],rejected=[],order=g.edges.map(([u,v,w],edge)=>({u,v,w,edge}));
       const find=x=>fa[x]===x?x:(fa[x]=find(fa[x]));
       let ans=0;
-      const frame=(line,action,text,vars={},more={})=>emit({line,action,text,vars:{...vars,ans,cnt:chosen.length},chosen,rows:{fa:fa.slice(1)},label:'按权值排序的边',list:order.map(e=>`${e.u}–${e.v} (${e.w})`),...more});
+      const frame=(line,action,text,vars={},more={})=>emit({line,action,text,vars:{...vars,ans,cnt:chosen.length},chosen,rejected,order:order.map(e=>e.edge),rows:{fa:fa.slice(1),代表:pts.map(u=>{while(fa[u]!==u)u=fa[u];return u;})},label:'按权值排序的边',list:order.map(e=>`${e.u}–${e.v} (${e.w})`),...more});
       frame(12,'start','初始化并查集，每个点各自构成一个连通块。',{}, {label:'输入顺序'});
       order.sort((a,b)=>a.w-b.w);
       frame(13,'step','按边权从小到大排序，权值相同时保留输入顺序。');
       for(const e of order){
         const {u,v,w}=e,x=find(u),y=find(v),vars={u,v,w,x,y};
         frame(18,'step',`取边 ${u} — ${v}，两个端点的代表点为 ${x} 和 ${y}。`,vars,{...cursor(e),key:true});
+        if(x===y)rejected.push(e.edge);
         frame(19,'compare',x===y?'两个端点已连通，加入会成环，跳过。':'两个端点分属不同连通块，可以合并。',vars,cursor(e));
         if(x===y)continue;
         fa[y]=x;chosen.push(e.edge);ans+=w;
@@ -247,7 +268,7 @@ bool prim(int n, int s, const vector<vector<Edge>> &adj, ll &ans) {
     run(g,params,emit) {
       const s=g.s||g.root||1,pts=points(g.n),dis=Array(g.n+1).fill(Infinity),fa=Array(g.n+1).fill(0),idx=[],done=[],chosen=[],edges=arcs(g);
       let ans=0;dis[s]=0;
-      const frame=(line,action,text,vars,more={})=>emit({line,action,text,vars:{...vars,ans},rows:{dis:dis.slice(1),fa:fa.slice(1)},visited:done,done,chosen,label:'已加入的点',list:done,...more});
+      const frame=(line,action,text,vars,more={})=>emit({line,action,text,vars:{...vars,ans},rows:{dis:dis.slice(1),fa:fa.slice(1)},visited:done,done,chosen,candidates:pts.filter(v=>!done.includes(v)&&idx[v]!=null).map(v=>idx[v]),label:'已加入的点',list:done,...more});
       frame(10,'start',`从 ${s} 开始。dis 记录连接到树的最小边权，不累加路径长度。`,{s},{u:s});
       for(let k=1;k<=g.n;++k){
         let u=0;

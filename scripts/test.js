@@ -1326,7 +1326,18 @@ function checkGraphs() {
 function checkStructures() {
   const window={};
   for(const file of ['structure-basic','structure-advanced'])runInNewContext(read(`assets/${file}.js`),{window});
-  const expected={dsu:'8',heap:'7',fenwick:'36','segment-tree':'26','lazy-tree':'42',trie:'2',bst:'否',treap:'5',splay:'40','persistent-segment':'4',hld:'5','virtual-tree':'6'};
+  const rand=sequence(29293);
+  for(let trial=0;trial<80;trial++){
+    const n=1+rand(20),values=Array.from({length:n},()=>rand(9)-4);
+    const l=1+rand(n),r=l+rand(n-l+1),k=1+rand(r-l+1);
+    let answer;
+    window.structures['persistent-segment'].run(values.join(' '),[`kth ${l} ${r} ${k}`],f=>{
+      if(f.pst.mode==='query')assert.equal(f.pst.rank,k);
+      if(f.result!=null)answer=Number(f.result);
+    });
+    assert.equal(answer,values.slice(l-1,r).sort((a,b)=>a-b)[k-1]);
+  }
+  const expected={dsu:'8',heap:'7',fenwick:'36','segment-tree':'26','lazy-tree':'42',trie:'2',bst:'否',treap:'5',splay:'40','persistent-segment':'2',hld:'5','virtual-tree':'6'};
   for(const {id} of labs.filter(x=>x.structure)) {
     const def=window.structures[id],lines=def.code.split('\n'),answers=[];
     const ops=def.sample.split('\n');
