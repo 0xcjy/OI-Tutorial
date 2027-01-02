@@ -32,7 +32,7 @@
   const icons = {first:'M5 4v16M19 5l-10 7 10 7z',back:'M15 5l-7 7 7 7',play:'M6 4v16l13-8z',pause:'M8 5v14M16 5v14',next:'M9 5l7 7-7 7',last:'M19 4v16M5 5l10 7-10 7z',full:'M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6',search:'M18 18l4 4M18 10A8 8 0 1 1 2 10a8 8 0 1 1 16 0',round:'M4 6l6 6-6 6m9-12 6 6-6 6'};
   const icon = id => `<svg width="19" height="19" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="${icons[id]}"/></svg>`;
   const control = (id,label) => `<button type="button" data-act="${id}" aria-label="${label}" title="${label}">${icon(id)}</button>`;
-  let graph, at, frames, current, speed = 2, group = '全部', query = '';
+  let tools, structure, data, graph, at, frames, current, speed = 2, group = '全部', query = '';
   const button = id => get(`[data-act="${id}"]`);
   const classic = item => samples[labs.indexOf(item)].slice();
   function trace(item, values, params) {
@@ -58,13 +58,13 @@
     const field = get('input');
     field.value = query;
     for (const [i,item] of labs.entries()) {
-      const record = item.graph ? [] : trace(item,classic(item),{l:1,r:5,target:item.id==='binary-search'?4:14});
+      const record = item.graph||item.structure ? [] : trace(item,classic(item),{l:1,r:5,target:item.id==='binary-search'?4:14});
       const start = Math.max(0, record.findIndex(s=>s.active.length));
       const card = document.createElement('a');
       card.href = '#'+item.id;
       card.style.setProperty('--accent',colors[i%6]);
-      card.innerHTML = `<div class="mini">${item.graph ? window.graphLab.preview(item.id) : thumbnail(record[start])}</div><div class="lab-caption"><small>${item.group} · ${item.id.replaceAll('-',' ')}</small><strong>${item.title} ${icon('play')}</strong><p>${item.desc}</p></div>`;
-      if (item.graph) { get('.lab-cards').append(card); continue; }
+      card.innerHTML = `<div class="mini">${item.structure ? window.structureLab.preview(item.id) : item.graph ? window.graphLab.preview(item.id) : thumbnail(record[start])}</div><div class="lab-caption"><small>${item.group} · ${item.id.replaceAll('-',' ')}</small><strong>${item.title} ${icon('play')}</strong><p>${item.desc}</p></div>`;
+      if (item.graph||item.structure) { get('.lab-cards').append(card); continue; }
       let preview;
       card.onmouseenter = () => {
         if (motionOff()) return;
@@ -104,7 +104,7 @@
   }
   function editor(item) {
     const params = sorted(item.id) ? ['target'] : item.id==='prefix-sum' ? ['l','r'] : [];
-    const code = window.labAlgorithms[item.id].code;
+    const code = (item.structure?window.structures:window.labAlgorithms)[item.id].code;
     const labels = {target:'目标值',l:'左端 l',r:'右端 r'};
     document.title = `${item.title} · 动画广场 · OI-Tutorial`;
     root.innerHTML = `<div class="lab-title"><a href="#">← 动画广场</a><a href="${item.lesson}.html">阅读相关教程 ↗</a>${control('full','全屏演示 (F)')}</div>
@@ -137,7 +137,7 @@
       }
       if (p.l!==undefined && !(0<=p.l && p.l<=p.r && p.r<a.length)) return fail(`闭区间需满足 0 ≤ l ≤ r ≤ ${a.length-1}。`);
       get('[role=alert]').textContent='';
-      frames=trace(item,a,p);
+      data={a,p};frames=trace(item,a,p);
       get('input[type=range]').max=frames.length-1;
       get('#lab-bars').replaceChildren();
       get('.lab-scroll').scrollLeft=0;
@@ -170,7 +170,14 @@
     root.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{ action(b.dataset.act);b.blur(); });
     get('[data-motion]').onclick=()=>changeMotion(motionOff()?'on':'off');
     get('[data-auto]').onclick=()=>changeMotion('system');
-    if (item.graph) {
+    if (item.structure) {
+      structure=window.structureLab.create({item,root,get,esc,move,pause,settle,seek,action,replace(steps,start){
+        pause();settle();frames=steps;at=-1;
+        get('input[type=range]').max=steps.length-1;
+        button('play').disabled=steps.length<2;draw(start);
+      }});
+      structure.start();
+    } else if (item.graph) {
       graph=window.graphLab.create({item,root,get,esc,move,pause,settle,load(g,valid){
         pause();settle();at=-1;
         const stats={compare:0,write:0};frames=[];
@@ -185,6 +192,15 @@
       }});
       graph.start();
     } else sample('normal');
+    tools=window.labTools({root,get,esc,item,labs,seek,action,pause,setSpeed,trace,move,
+      state:()=>({at,frames,speed,playing,data:structure?structure.snapshot():graph?graph.snapshot():data}),
+      restore(d){
+        if(structure)return structure.restore(d);
+        if(graph)return graph.restore(d);
+        if(!Array.isArray(d.a)||d.a.length>24||!d.a.every(Number.isInteger))return false;
+        field('a').value=d.a.join(' ');for(const k of params)field(k).value=d.p[k];load();return !get('[role=alert]').textContent;
+      }});
+    tools.init();
   }
   // 每个动作都有独立的时间线。暂停、改变速度和单步都作用于这组动画。
   let motions=[], clock=null, playing=false, duration=0;
@@ -366,7 +382,7 @@
     const prev=Math.abs(i-at)===1?frames[at]:null;
     const step=i<at?prev:f;
     duration=prev?({swap:860,write:720,compare:510,end:480}[step.action] || (step.key?620:430)):0;
-    if(graph) graph.draw(f,prev,i<at); else plot(f,prev,i<at);
+    if(structure) structure.draw(f,prev,i<at); else if(graph) graph.draw(f,prev,i<at); else plot(f,prev,i<at);
     if (duration) {
       clock=get('#lab-visual').animate([{},{}],{duration:duration+(step.action==='compare'?230:150)});
       clock.playbackRate=speeds[speed];
@@ -378,7 +394,7 @@
       };
     }
     at=i;
-    get('#lab-stats').textContent=graph?graph.stats(f):`比较 ${f.stats.compare} · 交换 ${f.stats.swap} · 写入 ${f.stats.write}`+(f.depth?` · 深度 ${f.depth}`:'');
+    if(!structure)get('#lab-stats').textContent=graph?graph.stats(f):`比较 ${f.stats.compare} · 交换 ${f.stats.swap} · 写入 ${f.stats.write}`+(f.depth?` · 深度 ${f.depth}`:'');
     get('#lab-vars').innerHTML=Object.entries(f.vars).map(([k,v])=>`<span>${esc(k)} <b>${esc(v)}</b></span>`).join('');
     get('.lab-note strong').textContent=({compare:'比较',swap:'交换',write:'写入',start:'初始',end:'完成',step:'执行'})[f.action]||'执行';
     get('.lab-note div').textContent=f.text;
@@ -397,6 +413,7 @@
       });
     }
     playLabel(playing);
+    tools?.update();
   }
   function pause() {
     playing=false;
@@ -446,8 +463,8 @@
   function route() {
     pause();settle();root.classList.remove('expanded');
     if (document.fullscreenElement===root) document.exitFullscreen();
-    graph=null;
-    current=labs.find(x=>x.id===location.hash.slice(1));
+    tools?.close();tools=null;structure=null;graph=null;data=null;
+    current=labs.find(x=>x.id===location.hash.slice(1).split('?')[0]);
     if (current) editor(current);else gallery();
     updateMotion();
     scrollTo(0,0);

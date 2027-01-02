@@ -61,7 +61,7 @@ try {
   await page.reload();
   await $('.lab-col').first().waitFor();
   assert.equal(await $('#lab-root.no-motion').count(), 0);
-  await $('#lab select').selectOption({index:0});
+  await $('.lab-player .lab-buttons select').selectOption({index:0});
   const firstBar = () => $('.lab-col').first().evaluate(el => el.getBoundingClientRect().left);
   const startX = await firstBar();
   await act('next').click();
@@ -81,7 +81,7 @@ try {
   assert.ok(midX > startX);
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   assert.ok(Math.abs(await firstBar() - midX) < .1);
-  await $('#lab select').selectOption({index:5});
+  await $('.lab-player .lab-buttons select').selectOption({index:5});
   await page.evaluate(async () => {
     const play = document.querySelector('[data-act=play]');
     const swap = document.querySelector('.lab-col').getAnimations()[0];
@@ -91,11 +91,11 @@ try {
   });
   assert.ok(await firstBar() > midX);
   await act('first').click();
-  await $('#lab select').selectOption({index:2});
+  await $('.lab-player .lab-buttons select').selectOption({index:2});
   await $('[data-auto]').click();
   await page.emulateMedia({reducedMotion:'no-preference'});
   await $('#lab-root:not(.no-motion)').waitFor();
-  for (const { id, title } of labs.filter(x=>!x.graph)) {
+  for (const { id, title } of labs.filter(x=>!x.graph&&!x.structure)) {
     await page.goto(`${labURL}#${id}`);
     await page.waitForFunction(t => document.querySelector('#lab h1')?.textContent === t, title);
     await $('#lab-input [name=a]').fill('-3, 0, 0, 6, 8, 12');
@@ -158,6 +158,35 @@ try {
   assert.match(await data.inputValue(),/1 3 1$/);
   await $('[data-g=undo]').click();
   assert.equal(await $('.graph-canvas [data-edge]').count(),2);
+  for (const {id,title} of labs.filter(x=>x.structure)) {
+    await page.goto(`${labURL}#${id}`);
+    await page.waitForFunction(t=>document.querySelector('#lab h1')?.textContent===t,title);
+    await act('last').click();
+    assert.equal(await $('.lab-note strong').first().innerText(),'完成');
+    assert.ok(await $('.ds-view .ds-node').count()>0);
+    await act('back').click();
+    await $('[data-tool=quiz]').click();
+    await $('.lab-challenge button').first().click();
+    assert.ok(await $('.lab-challenge p').innerText());
+    await act('first').click();
+    await $('[data-tool=nextOp]').click();
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),360,id);
+  }
+  await page.goto(`${labURL}#heap`);
+  await $('#ds-input [name=args]').fill('82');
+  await $('#ds-input .ds-controls .primary').click();
+  await act('last').click();
+  assert.match(await $('.ds-history div').last().innerText(),/82/);
+  await $('[data-ds=undo]').click();
+  assert.ok(!(await $('.ds-history').innerText()).includes('82'));
+  await $('[data-tool=teach]').click();
+  await $('[data-tool=code]').click();
+  assert.ok(await $('.lab-source').isHidden());
+  await $('[data-tool=exit]').click();
+  await page.goto(`${labURL}#dsu`);
+  await $('[data-tool=compare]').click();
+  assert.equal(await $('.compare-panes>div').count(),2);
+  await $('[data-tool=stopCompare]').click();
   await page.goto(pathToFileURL('dist/virtual-tree.html').href);
   const vt = key => $(`#vt-demo [data-${key}]`);
   for (const [steps, edges, length] of [[4, 2, 3], [6, 3, 3], [2, 1, 1]]) {

@@ -267,7 +267,13 @@
       btn('export').onclick=async()=>{try{await navigator.clipboard.writeText(text.value);btn('export').textContent='已复制';setTimeout(()=>btn('export').textContent='复制边表',1400);}catch{text.select();document.execCommand('copy');}};
       btn('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text.value+'\n'],{type:'text/plain'}));a.download=id+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
     }
-    return {start,draw,stats:f=>`${g.n} 点 · ${g.edges.length} 边　比较 ${f.stats.compare} · 写入 ${f.stats.write}`};
+    function restore(d){
+      const a=d.g;
+      if(!a||typeof a.directed!=='boolean'||(fixed&&a.directed!==initialDir)||!Array.isArray(a.edges)||!a.edges.every(e=>Array.isArray(e)&&e.length===3&&e.every(Number.isInteger)&&(weighted||e[2]===1))||validate(a))return false;
+      if(!Array.isArray(d.pts)||d.pts.length!==a.n||!d.pts.every(p=>Array.isArray(p)&&p.length===2&&p.every(x=>Number.isFinite(x)&&x>=0&&x<=640)))return false;
+      g=a;pts=d.pts;refresh();return true;
+    }
+    return {start,draw,snapshot,restore,stats:f=>`${g.n} 点 · ${g.edges.length} 边　比较 ${f.stats.compare} · 写入 ${f.stats.write}`};
   }
   window.graphLab={create,preview};
 })();

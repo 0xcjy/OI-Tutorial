@@ -211,3 +211,18 @@ labs.push(...[
   ['scc','Tarjan 强连通分量','跟踪访问次序和 low 值，观察分量栈如何弹出。'],
   ['lca','LCA 最近公共祖先','选定树根，用倍增法对齐深度并向上试跳。']
 ].map(([id,title,desc,lesson=id])=>({id,title,desc,lesson,group:'图论',graph:true})));
+
+labs.push(...[
+  ['dsu','并查集','合并集合，沿父指针查找并压缩路径。'],
+  ['heap','二叉堆','观察大根堆插入上浮、删除堆顶与下沉。'],
+  ['fenwick','树状数组','追踪 lowbit 跳跃与区间求和。'],
+  ['segment-tree','线段树','从建树到单点修改，分解区间并回传答案。'],
+  ['lazy-tree','懒标记线段树','观察区间加、标记下传和区间合并。','segment-tree'],
+  ['trie','字典树 Trie','逐字符插入、删除，比较前缀与整词计数。'],
+  ['bst','二叉搜索树 BST','按键查找、插入和删除，用中序遍历核对顺序。','treap'],
+  ['treap','Treap 随机平衡树','观察随机优先级、旋转、分裂与合并。'],
+  ['splay','Splay 伸展树','跟踪单旋、双旋和访问后的树根变化。'],
+  ['persistent-segment','主席树','对比两个历史版本，沿复制路径查询第 k 小。'],
+  ['hld','树链剖分','观察重链、DFS 序和线段树如何协同处理路径。'],
+  ['virtual-tree','虚树','自选关键点，观察相邻 LCA、祖先栈与路径压缩。']
+].map(([id,title,desc,lesson=id])=>({id,title,desc,lesson,group:'数据结构',structure:true})));

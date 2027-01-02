@@ -131,10 +131,11 @@ export function layout(page, toc, body) {
   <link rel="stylesheet" href="assets/chat.css">
   <link rel="stylesheet" href="assets/community.css">
   ${home ? '<link rel="stylesheet" href="assets/home.css">' : ''}
-  ${lab ? `<link rel="stylesheet" href="assets/lab.css?v=graph1">
+  ${lab ? `<link rel="stylesheet" href="assets/lab.css?v=ds1">
   <script type="application/json" id="lab-list">${JSON.stringify(labs)}</script>
   <script defer src="assets/lab-basics.js"></script><script defer src="assets/lab-sorts.js"></script><script defer src="assets/graph-traversal.js"></script><script defer src="assets/graph-weighted.js"></script>
-  <script defer src="assets/graph-editor.js"></script><script defer src="assets/lab.js?v=graph1"></script>` : ''}
+  <script defer src="assets/graph-editor.js?v=ds1"></script><script defer src="assets/structure-basic.js"></script><script defer src="assets/structure-advanced.js"></script><script defer src="assets/structure-view.js"></script>
+  <script defer src="assets/lab-tools.js"></script><script defer src="assets/lab.js?v=ds1"></script>` : ''}
   <script defer src="assets/search.js"></script>
   <script defer src="assets/site.js"></script>
   <script defer src="assets/chat.js"></script>

@@ -19,3 +19,15 @@
 <span hidden id="topological-sort"></span>
 <span hidden id="scc"></span>
 <span hidden id="lca"></span>
+<span hidden id="dsu"></span>
+<span hidden id="heap"></span>
+<span hidden id="fenwick"></span>
+<span hidden id="segment-tree"></span>
+<span hidden id="lazy-tree"></span>
+<span hidden id="trie"></span>
+<span hidden id="bst"></span>
+<span hidden id="treap"></span>
+<span hidden id="splay"></span>
+<span hidden id="persistent-segment"></span>
+<span hidden id="hld"></span>
+<span hidden id="virtual-tree"></span>

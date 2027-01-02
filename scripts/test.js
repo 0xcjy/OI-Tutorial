@@ -1262,7 +1262,7 @@ function checkAnimations() {
   const window = {};
   for (const file of ['lab-sorts', 'lab-basics']) runInNewContext(read(`assets/${file}.js`), {window});
   const rand = sequence(42001);
-  for (const { id, group } of labs.filter(x=>!x.graph)) {
+  for (const { id, group } of labs.filter(x=>!x.graph&&!x.structure)) {
     const { run, code } = window.labAlgorithms[id];
     const lines = code.split('\n');
     for (let k = 0; k < 72; ++k) {
@@ -1323,6 +1323,28 @@ function checkGraphs() {
     assert.equal(run(id,edges,5,false),null);
   }
 }
+function checkStructures() {
+  const window={};
+  for(const file of ['structure-basic','structure-advanced'])runInNewContext(read(`assets/${file}.js`),{window});
+  const expected={dsu:'8',heap:'7',fenwick:'36','segment-tree':'26','lazy-tree':'42',trie:'2',bst:'否',treap:'5',splay:'40','persistent-segment':'4',hld:'5','virtual-tree':'6'};
+  for(const {id} of labs.filter(x=>x.structure)) {
+    const def=window.structures[id],lines=def.code.split('\n'),answers=[];
+    const ops=def.sample.split('\n');
+    def.run(def.initial,ops,f=>{
+      assert.ok(f.text && lines[f.line-1]?.trim(),id);
+      for(const scene of [f,f.second].filter(Boolean)) {
+        const ids=new Set(scene.nodes.map(n=>n.id));
+        assert.equal(ids.size,scene.nodes.length,id);
+        for(const [a,b] of scene.edges)assert.ok(ids.has(a)&&ids.has(b),id);
+      }
+      if(f.result!=null)answers.push(f.result);
+    });
+    assert.equal(answers.length,ops.length,id);
+    assert.equal(answers.at(-1),expected[id],id);
+    assert.throws(()=>def.run(def.initial,['invalid'],()=>{}));
+  }
+}
+checkStructures();
 checkGraphs();
 checkAnimations();
 
